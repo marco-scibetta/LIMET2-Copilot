@@ -1,0 +1,19 @@
+# Stato di sviluppo (AMB-02): LIMET2_HOME del repo
+.dev-home/
+
+# Ambienti e dipendenze locali
+.venv/
+node_modules/
+
+# Area di lavoro dei test
+tests/.work/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
