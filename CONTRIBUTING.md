@@ -51,7 +51,24 @@ uv run --project plugins/limet2-copilot --frozen pytest tests/<area>/test_x.py
 uv run --project plugins/limet2-copilot --frozen pytest tests/<area>/test_x.py::test_y
 ```
 
-Marcatori: `qdrant`, `postgres`, `ollama`, `copilot`, `slow`. Senza il servizio il test si salta con il motivo.
+Marcatori: `qdrant`, `postgres`, `ollama`, `copilot`, `slow`. Senza il servizio il test si salta con il motivo. Con `LIMET2_CI=1` il salto di `qdrant` o `postgres` diventa un errore.
+
+### Ambiente di test: variabili e fixture
+
+Variabili (tutte facoltative):
+
+| Variabile | Effetto |
+| --- | --- |
+| `LIMET2_CI=1` | Un test `qdrant` o `postgres` non si salta: fallisce se il servizio manca. |
+| `LIMET2_TEST_QDRANT_URL` | Qdrant dei test. Default `http://localhost:6333`. |
+| `LIMET2_TEST_OLLAMA_URL` | Ollama dei test. Default `http://127.0.0.1:11434`. |
+| `LIMET2_TEST_POSTGRES_URL` | PostgreSQL di prova. Senza, i test `postgres` si saltano. |
+
+Fixture (in `tests/conftest.py`): `run_id` (8 caratteri esadecimali), `limet2_home_tmp` (cartella con spazi e una lettera non ASCII), `albero_plugin_invariato` (il test fallisce se qualcosa cambia sotto `plugins/limet2-copilot/`), `snapshot_collection` (a fine sessione nomi e punti delle collection esistenti devono essere uguali a quelli iniziali), `qdrant_test_client` (accetta solo `CRB_l2c_test_<run>_*`, controlla il nome prima di ogni chiamata e a fine sessione cancella solo le collection di questa sessione) e `fake_ollama`.
+
+Le collection mai toccate dai test: `CRB_cosmo_bpmn_kit`, `CRB_csi_cosmo`, `CRB_helios`, `CRB_mudeopenbtcet`, `CRB_mudeopensrvet`, `CRB_mudeopensrvetsuap`, `project_docs`, `CRB_limet2_copilot`. Sulle collection esistenti si fanno solo chiamate GET.
+
+Ollama finto, anche da riga di comando: `python tests/fixtures/fake_ollama.py --port 11500`.
 
 ## Provare il plugin con Copilot CLI
 
