@@ -1,5 +1,8 @@
 """LIMET2_HOME resolution and layout tests (CD-01, CD-02; TST-01, TST-16, TST-22)."""
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -50,6 +53,27 @@ def test_resolve_dentro_plugin_rifiutato(monkeypatch):
         monkeypatch.setenv("LIMET2_HOME", str(dentro))
         with pytest.raises(h.HomeError, match="RF-16"):
             h.resolve()
+
+
+def _collegamento_a_cartella(link: Path, destinazione: Path) -> None:
+    """Create a directory link; on Windows fall back to a junction, which needs no privileges."""
+    try:
+        os.symlink(destinazione, link, target_is_directory=True)
+    except OSError:
+        if sys.platform != "win32":
+            pytest.skip("symlink not allowed on this system")
+        r = subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(destinazione)], capture_output=True)
+        if r.returncode != 0:
+            pytest.skip("neither symlink nor junction can be created here")
+
+
+def test_resolve_collegamento_verso_il_plugin_rifiutato(monkeypatch, tmp_path):
+    # A link outside the plugin that points inside it must not be a way around RF-16.
+    link = tmp_path / "scorciatoia"
+    _collegamento_a_cartella(link, PLUGIN)
+    monkeypatch.setenv("LIMET2_HOME", str(link / "dati"))
+    with pytest.raises(h.HomeError, match="RF-16"):
+        h.resolve()
 
 
 def test_resolve_accanto_al_plugin_ammesso(monkeypatch):
