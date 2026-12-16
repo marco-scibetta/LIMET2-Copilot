@@ -1,4 +1,4 @@
-"""Test di packaging del repository (TST-13). T01: .gitignore e albero; T16 aggiunge il resto."""
+"""Repository packaging tests (TST-13). T01: .gitignore and tree; T16 adds the rest."""
 
 import json
 import shutil
@@ -12,7 +12,7 @@ CATALOGO = RADICE / ".github" / "plugin" / "marketplace.json"
 MANIFEST = RADICE / "plugins" / "limet2-copilot" / "plugin.json"
 SCHEMA = RADICE / "tests" / "fixtures" / "schemas" / "plugin.schema.json"
 
-# Voci create da T01 (SPEC RM-01, DESIGN §2.1). Ogni task successivo aggiunge le proprie.
+# Entries created by T01 (SPEC RM-01, DESIGN §2.1). Each later task adds its own.
 CARTELLE = [
     ".github/plugin",
     ".github/workflows",
@@ -119,7 +119,7 @@ def test_plugin_json_schema():
     errori = [e.message for e in validatore.iter_errors(manifest)]
     assert not errori, f"plugin.json non valido: {errori}"
 
-    # Il validatore deve davvero rifiutare i casi sbagliati (RM-03).
+    # The validator must actually reject invalid cases (RM-03).
     con_icon = {**manifest, "icon": "x.png"}
     assert any("icon" in e.message for e in validatore.iter_errors(con_icon))
     nome_errato = {**manifest, "name": "LIMET2--Copilot"}

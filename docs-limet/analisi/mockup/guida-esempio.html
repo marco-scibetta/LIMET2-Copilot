@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<!--
+  LIMET2-Copilot · Guida utente HTML — PAGINA D'ESEMPIO (MOCKUP STATICO CON CONTENUTI DIMOSTRATIVI)
+  - Formato di riferimento per la documentazione utente (docs/ANALISI-FUNZIONALE.md §5.7, DOC-01…DOC-03).
+  - Nessuna risorsa esterna: CSS, JS, indice di ricerca e diagramma SVG sono inline; funziona aperta da file://.
+  - Pagina: Impostazioni › Repository remoti (GitHub/GitLab) — CFG-05; include l'appendice "Riferimento campi" (CFG-01…CFG-08)
+    usata dai link "?" della dashboard (dashboard.html).
+  - Data: 2026-12-16
+-->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Repository remoti (GitHub/GitLab) · Guida LIMET2-Copilot</title>
+<style>
+:root{
+  --bg:#141618; --bg-sidebar:#1a1d20; --surface:#202428; --surface-2:#282d32; --border:#32383e;
+  --text:#e6e8ea; --text-muted:#9aa1a9;
+  --accent:#22c55e; --accent-hover:#4ade80; --accent-dim:rgba(34,197,94,.14);
+  --warning:#f59e0b; --danger:#ef4444; --info:#38bdf8;
+  --danger-text:#f87171; --warning-text:#fbbf24; --info-text:#7dd3fc;
+  --font:system-ui,"Segoe UI",Roboto,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  --radius:12px; --hdr-h:58px; --nav-w:270px; --toc-w:240px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--hdr-h) + 16px)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:var(--accent-hover);text-decoration:underline}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+code,pre,kbd{font-family:var(--mono)}
+code{font-size:.86em;background:var(--surface-2);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:#c9f5d7;word-break:break-word}
+kbd{font-size:.8em;background:var(--surface-2);border:1px solid var(--border);border-bottom-width:2px;padding:1px 6px;border-radius:5px;color:var(--text)}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ic.sm{width:15px;height:15px}
+.muted{color:var(--text-muted)}
+.skip{position:fixed;left:12px;top:-80px;z-index:300;background:var(--accent);color:#06210f;padding:8px 14px;border-radius:8px;font-weight:650}
+.skip:focus{top:12px;color:#06210f}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:50;height:var(--hdr-h);display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(20,22,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:14px;color:var(--text);white-space:nowrap}
+.brand:hover{text-decoration:none;color:var(--text)}
+.brand .logo{width:26px;height:26px;border-radius:7px;background:var(--accent-dim);border:1px solid rgba(34,197,94,.35);display:grid;place-items:center;color:var(--accent)}
+.brand small{font-weight:500;color:var(--text-muted)}
+.icon-btn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid transparent;background:none;color:var(--text-muted);cursor:pointer}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.icon-btn.bordered{border-color:var(--border)}
+#navToggle{display:none}
+.search{position:relative;flex:1;max-width:520px;margin-left:auto}
+.search input{width:100%;height:36px;padding:0 64px 0 36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.search input::placeholder{color:#868e96}
+.search input:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.search .s-ic{position:absolute;left:10px;top:9px;color:var(--text-muted);pointer-events:none}
+.search .s-kbd{position:absolute;right:9px;top:8px;pointer-events:none}
+.results{position:absolute;left:0;right:0;top:42px;max-height:min(70vh,460px);overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:6px;margin:0;list-style:none;display:none}
+.results.open{display:block}
+.results li{margin:0}
+.results a{display:block;padding:8px 10px;border-radius:7px;color:var(--text)}
+.results a:hover,.results a[aria-selected="true"]{background:var(--accent-dim);text-decoration:none}
+.results .r-t{font-weight:600;font-size:13.5px}
+.results .r-g{font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+.results .r-x{font-size:12.5px;color:var(--text-muted);display:block;margin-top:2px}
+.results mark{background:rgba(34,197,94,.28);color:#eafff1;border-radius:3px;padding:0 1px}
+.results .r-empty{padding:12px 10px;color:var(--text-muted);font-size:13px}
+.results .r-foot{padding:6px 10px 3px;font-size:11.5px;color:var(--text-muted);border-top:1px solid var(--border);margin-top:4px}
+.lang{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:none;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--text-muted);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent-dim);color:var(--accent)}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;padding:6px 10px;border-radius:8px;border:1px solid var(--border);color:var(--text)}
+.back:hover{border-color:var(--accent);color:var(--accent-hover);text-decoration:none}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:var(--nav-w) minmax(0,1fr) var(--toc-w);min-height:calc(100vh - var(--hdr-h))}
+.nav{position:sticky;top:var(--hdr-h);height:calc(100vh - var(--hdr-h));overflow:auto;background:var(--bg-sidebar);border-right:1px solid var(--border);padding:18px 12px 24px}
+.nav h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin:4px 10px 10px;font-weight:650}
+.nav ol{list-style:none;margin:0;padding:0;counter-reset:g}
+.nav li{counter-increment:g}
+.nav a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;color:var(--text);font-size:13.5px;line-height:1.35}
+.nav a::before{content:counter(g);font-size:11px;color:var(--text-muted);min-width:16px;text-align:right;font-variant-numeric:tabular-nums}
+.nav a:hover{background:var(--surface-2);text-decoration:none}
+.nav a[aria-current="page"]{background:var(--accent-dim);color:var(--accent);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.nav a[aria-current="page"]::before{color:var(--accent)}
+.nav a.requested{outline:1px dashed rgba(56,189,248,.6)}
+.nav .tag{margin-left:auto;font-size:10.5px;color:var(--info-text);border:1px solid rgba(56,189,248,.45);border-radius:99px;padding:0 6px;white-space:nowrap}
+.nav .nav-foot{margin:18px 10px 0;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px}
+main{min-width:0;padding:26px 44px 60px;max-width:900px;width:100%;justify-self:center}
+.crumbs{font-size:13px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;padding:0;list-style:none}
+.crumbs li+li::before{content:"›";margin-right:6px;color:#6b737b}
+.crumbs a{color:var(--text-muted)}
+.crumbs a:hover{color:var(--accent-hover)}
+.crumbs [aria-current]{color:var(--text)}
+.toc{position:sticky;top:var(--hdr-h);height:calc(100vh - var(--hdr-h));overflow:auto;padding:26px 16px 24px 8px;font-size:13px}
+.toc h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin:0 0 10px 12px;font-weight:650}
+.toc ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
+.toc li a{display:block;padding:4px 10px 4px 12px;margin-left:-1px;border-left:2px solid transparent;color:var(--text-muted);line-height:1.4}
+.toc li.l3 a{padding-left:24px;font-size:12.5px}
+.toc li a:hover{color:var(--text);text-decoration:none}
+.toc li a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc .toc-actions{margin:16px 0 0 12px;display:flex;flex-direction:column;gap:6px}
+.toc .toc-actions a,.toc .toc-actions button{font-size:12.5px;color:var(--text-muted);background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.toc .toc-actions a:hover,.toc .toc-actions button:hover{color:var(--accent-hover)}
+.toc-mobile{display:none;margin:0 0 20px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.toc-mobile summary{padding:10px 14px;cursor:pointer;font-weight:600;font-size:13.5px}
+.toc-mobile ul{list-style:none;margin:0;padding:0 14px 12px}
+.toc-mobile li a{display:block;padding:3px 0;font-size:13px;color:var(--text-muted)}
+.toc-mobile li.l3 a{padding-left:14px}
+
+/* ---------- contenuto ---------- */
+.doc h1{font-family:var(--serif);font-weight:500;font-size:36px;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+.doc .lead{font-size:17px;color:#c3c8cd;margin:0 0 16px;max-width:70ch}
+.doc .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 24px;font-size:12.5px;color:var(--text-muted)}
+.doc h2{font-size:23px;margin:46px 0 12px;padding-top:6px;border-top:1px solid var(--border);line-height:1.3}
+.doc h2:first-of-type{border-top:0}
+.doc h3{font-size:17.5px;margin:30px 0 8px;line-height:1.35}
+.doc h4{font-size:15px;margin:20px 0 6px;color:#d5d9dc}
+.doc p,.doc li{max-width:75ch}
+.doc ul,.doc ol{padding-left:24px}
+.doc li{margin:3px 0}
+.anchor{opacity:0;margin-left:8px;font-weight:500;color:var(--text-muted);font-size:.85em;padding:0 4px;border-radius:4px}
+h2:hover .anchor,h3:hover .anchor,.anchor:focus-visible{opacity:1}
+.anchor:hover{color:var(--accent);text-decoration:none}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);white-space:nowrap;line-height:1.6}
+.pill.ok{color:var(--accent);border-color:rgba(34,197,94,.4);background:var(--accent-dim)}
+.pill.warn{color:var(--warning-text);border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.1)}
+.pill.err{color:var(--danger-text);border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.1)}
+.pill.info{color:var(--info-text);border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.1)}
+.pill.id{font-family:var(--mono);font-weight:500}
+
+/* callout */
+.callout{display:flex;gap:12px;margin:18px 0;padding:12px 16px;border:1px solid var(--border);border-left-width:4px;border-radius:10px;background:var(--surface)}
+.callout .c-ic{margin-top:3px}
+.callout .c-body{min-width:0}
+.callout .c-title{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 2px}
+.callout p{margin:4px 0}
+.callout.note{border-left-color:var(--info)}
+.callout.note .c-title,.callout.note .c-ic{color:var(--info-text)}
+.callout.tip{border-left-color:var(--accent)}
+.callout.tip .c-title,.callout.tip .c-ic{color:var(--accent)}
+.callout.warn{border-left-color:var(--warning);background:rgba(245,158,11,.06)}
+.callout.warn .c-title,.callout.warn .c-ic{color:var(--warning-text)}
+.callout.danger{border-left-color:var(--danger);background:rgba(239,68,68,.07)}
+.callout.danger .c-title,.callout.danger .c-ic{color:var(--danger-text)}
+.notice{margin:0 0 18px;padding:10px 14px;border-radius:10px;border:1px solid rgba(56,189,248,.45);background:rgba(56,189,248,.08);font-size:13.5px;display:none}
+.notice.show{display:block}
+
+/* code */
+.code{position:relative;margin:14px 0;border:1px solid var(--border);border-radius:10px;background:#0f1113;overflow:hidden}
+.code .c-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px 5px 14px;border-bottom:1px solid var(--border);background:var(--surface);font-size:11.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.code pre{margin:0;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.55;color:#d7f5e1;white-space:pre}
+.code pre .cm{color:#7f8a93}
+.code pre .pr{color:var(--accent);user-select:none}
+.copy-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:7px;padding:3px 9px;font-size:12px;cursor:pointer;text-transform:none;letter-spacing:0}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent-hover)}
+.copy-btn.done{color:var(--accent);border-color:rgba(34,197,94,.5)}
+
+/* tabs OS */
+.tabs{margin:14px 0}
+.tabs [role="tablist"]{display:flex;gap:4px;border-bottom:1px solid var(--border)}
+.tabs [role="tab"]{border:1px solid transparent;border-bottom:0;background:none;padding:6px 14px;border-radius:8px 8px 0 0;color:var(--text-muted);cursor:pointer;font-size:13px;font-weight:600;margin-bottom:-1px}
+.tabs [role="tab"]:hover{color:var(--text)}
+.tabs [role="tab"][aria-selected="true"]{color:var(--accent);border-color:var(--border);background:var(--bg)}
+.tabs [role="tabpanel"] .code{margin-top:10px}
+.tabs [role="tabpanel"][hidden]{display:none}
+
+/* tabelle */
+.tbl-wrap{overflow:auto;margin:14px 0;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--border)}
+th{background:var(--surface);font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);font-weight:650;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(255,255,255,.015)}
+tr:target td,.field:target{background:var(--accent-dim)!important}
+td code{white-space:nowrap}
+td.wrap code{white-space:normal}
+
+/* passi numerati */
+.steps{list-style:none;counter-reset:s;padding:0!important;margin:16px 0}
+.steps>li{counter-increment:s;position:relative;padding:0 0 18px 48px;max-width:none}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent-dim);border:1px solid rgba(34,197,94,.45);color:var(--accent);font-weight:700;font-size:13.5px;display:grid;place-items:center}
+.steps>li::after{content:"";position:absolute;left:14.5px;top:34px;bottom:4px;width:1px;background:var(--border)}
+.steps>li:last-child::after{display:none}
+.steps>li>strong:first-child{display:block;font-size:15px;margin-bottom:2px}
+
+/* card e campi */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0}
+.card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:14.5px;display:flex;gap:8px;align-items:center}
+.card p{margin:0;font-size:13.5px;color:#c3c8cd}
+.field{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:2px 18px 12px;margin:14px 0}
+.field h3{margin-top:14px}
+.field dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:8px 0;font-size:13.5px}
+.field dt{color:var(--text-muted)}
+.field dd{margin:0}
+.diagram{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:auto}
+.diagram svg{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}
+.diagram figcaption{font-size:12.5px;color:var(--text-muted);text-align:center;margin-top:8px}
+details.faq{border:1px solid var(--border);border-radius:10px;background:var(--surface);margin:10px 0;padding:0 16px}
+details.faq summary{cursor:pointer;padding:12px 0;font-weight:600;list-style-position:outside}
+details.faq[open] summary{border-bottom:1px solid var(--border);margin-bottom:8px}
+details.faq p{margin:8px 0 12px}
+
+/* prev/next e footer */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:48px 0 0}
+.pager a{display:block;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text)}
+.pager a:hover{border-color:var(--accent);text-decoration:none}
+.pager .p-l{display:block;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.pager .p-t{display:block;font-weight:650;margin-top:2px;color:var(--accent)}
+.pager .next{text-align:right}
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--surface-2);border:1px solid var(--border);border-left:4px solid var(--accent);padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13.5px;transition:opacity .18s,transform .18s;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.scrim{display:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:1200px){
+  .layout{grid-template-columns:var(--nav-w) minmax(0,1fr)}
+  .toc{display:none}
+  .toc-mobile{display:block}
+}
+@media (max-width:900px){
+  #navToggle{display:inline-grid}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .nav{position:fixed;left:0;top:var(--hdr-h);bottom:0;height:auto;width:min(86vw,300px);z-index:60;transform:translateX(-105%);transition:transform .2s ease;box-shadow:12px 0 40px rgba(0,0,0,.5)}
+  body.nav-open .nav{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:var(--hdr-h) 0 0 0;background:rgba(0,0,0,.5);z-index:55}
+  main{padding:20px 18px 48px}
+  .brand small,.back .b-t{display:none}
+  .doc h1{font-size:29px}
+  .pager{grid-template-columns:1fr}
+}
+@media (max-width:600px){ .search .s-kbd{display:none} .search input{padding-right:10px} .lang{display:none} }
+
+/* ---------- stampa ---------- */
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#f3f4f5;--border:#c9ced3;--text:#111;--text-muted:#444;--accent:#0f7a3a;--accent-dim:transparent}
+  body{background:#fff;color:#111;font-size:11pt}
+  .hdr,.nav,.toc,.toc-mobile,.pager,.copy-btn,.anchor,.notice,.toast,.scrim,.skip,.tabs [role="tablist"]{display:none!important}
+  .layout{display:block}
+  main{max-width:none;padding:0}
+  .tabs [role="tabpanel"][hidden]{display:block!important}
+  .tabs [role="tabpanel"]::before{content:attr(data-label);display:block;font-weight:700;font-size:10pt;margin-top:8px}
+  .code{background:#f6f8f7;break-inside:avoid}
+  .code pre{color:#111;white-space:pre-wrap}
+  code{color:#111;background:#f3f4f5}
+  .callout,.card,.field,table,.diagram{break-inside:avoid}
+  .doc h2,.doc h3{break-after:avoid}
+  a{color:#0f7a3a}
+  .doc a[href^="dashboard.html"]::after{content:" (dashboard)";font-size:9pt;color:#444}
+  .diagram svg text{fill:#111}
+  .diagram svg rect,.diagram svg polygon{fill:#fff}
+  details.faq{border-color:#c9ced3}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5M12 17v.01"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2Z"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+</svg>
+<a class="skip" href="#contenuto" data-i18n="skip">Vai al contenuto</a>
+
+<header class="hdr">
+  <button class="icon-btn bordered" id="navToggle" type="button" aria-label="Apri il catalogo delle guide" aria-controls="nav" aria-expanded="false" data-i18n-label="navToggle"><svg class="ic" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+  <a class="brand" href="#top" aria-label="LIMET2-Copilot, guida utente: inizio pagina">
+    <span class="logo"><svg class="ic sm" aria-hidden="true"><use href="#i-book"></use></svg></span>
+    LIMET2-Copilot <small data-i18n="brandSub">· Guida utente</small>
+  </a>
+  <div class="search" role="search">
+    <svg class="ic sm s-ic" aria-hidden="true"><use href="#i-search"></use></svg>
+    <label class="sr-only" for="q" data-i18n="searchLabel">Cerca nella documentazione</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Cerca nella documentazione…" data-i18n-ph="searchPh"
+      role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+    <span class="s-kbd"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
+    <ul class="results" id="results" role="listbox" aria-label="Risultati della ricerca"></ul>
+  </div>
+  <div class="lang" role="group" aria-label="Lingua / Language">
+    <button type="button" data-lang="it" aria-pressed="true">IT</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <a class="back" id="backLink" href="dashboard.html"><svg class="ic sm" aria-hidden="true"><use href="#i-back"></use></svg><span class="b-t" data-i18n="back">Torna alla dashboard</span></a>
+</header>
+
+<div class="layout">
+  <nav class="nav" id="nav" aria-label="Catalogo delle guide">
+    <h2 data-i18n="catalog">Guide</h2>
+    <ol id="navList"></ol>
+    <div class="nav-foot"><span data-i18n="navFoot">Versione della documentazione</span> 1.0.0 · <span data-i18n="navFoot2">aggiornata il</span> 2026-12-16</div>
+  </nav>
+  <div class="scrim" id="scrim"></div>
+
+  <main id="contenuto" tabindex="-1">
+    <ol class="crumbs" aria-label="Percorso">
+      <li><a href="dashboard.html#/documentazione" data-i18n="cDocs">Documentazione</a></li>
+      <li><a href="#riferimento-campi" data-i18n="cSettings">Impostazioni</a></li>
+      <li aria-current="page" data-i18n="cPage">Repository remoti (GitHub/GitLab)</li>
+    </ol>
+
+    <div class="notice" id="reqNotice" role="status"></div>
+    <div class="notice" id="langNotice" role="status"></div>
+
+    <details class="toc-mobile" id="tocMobile">
+      <summary data-i18n="tocTitle">In questa pagina</summary>
+      <ul id="tocMobileList"></ul>
+    </details>
+
+    <article class="doc" id="doc">
+      <header id="top">
+        <h1 data-en="Settings › Remote repositories (GitHub/GitLab)">Impostazioni › Repository remoti (GitHub/GitLab)</h1>
+        <p class="lead">Collega un progetto al suo repository su GitHub o GitLab per leggere le issue, aprire bug dai report e preparare pull request o merge request in bozza. L’integrazione è <strong>opzionale</strong>, è <strong>spenta di default</strong> e ogni scrittura passa da un’anteprima che confermi tu.</p>
+        <div class="meta">
+          <span class="pill id">CFG-05</span><span class="pill id">VCS-01…VCS-08</span>
+          <span class="pill info">Livello: intermedio</span>
+          <span>Tempo di lettura ~12 min</span>
+          <span>· Si applica a LIMET2-Copilot 1.0.0 · GitHub Copilot CLI ≥ 1.0.120</span>
+        </div>
+      </header>
+
+      <h2 id="cos-e" data-en="What it is and when to use it">Cos’è e quando usarlo</h2>
+      <p>LIMET2-Copilot lavora sul repository <em>locale</em>: legge i file, i documenti in <code>limet/</code> e la knowledge base. Il collegamento a un repository remoto aggiunge, per un singolo progetto, alcune operazioni sulla piattaforma che ospita il codice:</p>
+      <ul>
+        <li>leggere una issue (titolo, testo, etichette, commenti) e usarla come punto di partenza per <code>/limet2-copilot:limet-bug</code> o <code>/limet2-copilot:limet-new</code>;</li>
+        <li>creare una issue a partire da un <code>BUG_REPORT</code>, oppure commentare la issue quando la change viene archiviata;</li>
+        <li>aprire una pull request (GitHub) o una merge request (GitLab) <strong>in bozza</strong> dopo che <em>tu</em> hai fatto il push del branch;</li>
+        <li>tenere allineata, in un solo verso, la checklist di una issue con il <code>TASK_LIST</code> della change.</li>
+      </ul>
+      <div class="cards">
+        <div class="card"><h4><span class="pill ok">Usalo</span> se…</h4><p>il team traccia i bug e le richieste nelle issue e vuoi evitare il copia-incolla tra la piattaforma e Copilot CLI.</p></div>
+        <div class="card"><h4><span class="pill warn">Lascialo spento</span> se…</h4><p>il repository è solo locale, la piattaforma non è raggiungibile dalla tua rete o le policy aziendali non permettono token personali.</p></div>
+      </div>
+      <div class="callout note" role="note">
+        <svg class="ic c-ic" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="c-body"><p class="c-title">Nota</p>
+          <p>L’impostazione è <strong>per progetto</strong> (chiavi <code>projects.&lt;slug&gt;.vcs.*</code>) ed è <strong>disattivata di default</strong>. Finché resta spenta, nessun comando di LIMET2-Copilot contatta GitHub o GitLab e tutti gli altri campi della sezione sono ignorati.</p>
+        </div>
+      </div>
+
+      <h2 id="prerequisiti" data-en="Prerequisites">Prerequisiti</h2>
+      <ul>
+        <li>LIMET2-Copilot installato e configurato (vedi <a href="#installazione">Installazione</a> e <a href="#setup">Setup</a>), con il progetto già registrato in <a href="dashboard.html#/impostazioni/progetti">Impostazioni › Progetti</a>.</li>
+        <li>Un account sulla piattaforma con almeno il ruolo di lettura sul repository (GitHub: <em>Read</em>; GitLab: <em>Reporter</em>). Per scrivere servono <em>Triage</em>/<em>Write</em> su GitHub o <em>Developer</em> su GitLab.</li>
+        <li>Un token personale con i permessi minimi descritti in <a href="#permessi-minimi">Permessi minimi</a>.</li>
+        <li>La rete deve raggiungere l’URL delle API dalla tua macchina. Con un proxy che ispeziona il TLS, o con un server aziendale, ti serve il certificato della CA in formato PEM.</li>
+      </ul>
+      <div class="tbl-wrap"><table>
+        <caption class="sr-only">Provider supportati e relativi valori</caption>
+        <thead><tr><th scope="col">Provider</th><th scope="col">URL API predefinito</th><th scope="col">Identificativo repository</th><th scope="col">Token</th></tr></thead>
+        <tbody>
+          <tr><td>GitHub.com</td><td><code>https://api.github.com</code> <span class="pill">fisso</span></td><td><code>owner/nome</code></td><td>fine-grained PAT</td></tr>
+          <tr><td>GitHub Enterprise Server</td><td><code>https://HOST/api/v3</code> <span class="pill info">modificabile</span></td><td><code>owner/nome</code></td><td>fine-grained PAT (o classico, vedi FAQ)</td></tr>
+          <tr><td>GitLab.com</td><td><code>https://gitlab.com/api/v4</code> <span class="pill">fisso</span></td><td><code>gruppo/sottogruppo/progetto</code> o ID numerico</td><td>personal access token</td></tr>
+          <tr><td>GitLab self-managed</td><td><code>https://HOST/api/v4</code> <span class="pill info">modificabile</span></td><td><code>gruppo/sottogruppo/progetto</code> o ID numerico</td><td>personal access token</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="installazione" data-en="Installation">Installazione</h2>
+      <p>Se LIMET2-Copilot non è ancora installato, servono tre passi: <code>uv</code> (gestisce Python e le dipendenze del plugin), il plugin da marketplace e il setup.</p>
+      <h3 id="installa-uv" data-en="Install uv">1. Installa <code>uv</code></h3>
+      <div class="tabs" data-tabs="os">
+        <div role="tablist" aria-label="Sistema operativo">
+          <button role="tab" type="button" data-os="win">Windows</button>
+          <button role="tab" type="button" data-os="mac">macOS</button>
+          <button role="tab" type="button" data-os="linux">Linux</button>
+        </div>
+        <div role="tabpanel" data-os="win"><div class="code"><div class="c-head"><span>PowerShell</span></div><pre><code>winget install --id astral-sh.uv -e
+uv --version   # richiesto ≥ 0.8.0</code></pre></div></div>
+        <div role="tabpanel" data-os="mac"><div class="code"><div class="c-head"><span>Terminale</span></div><pre><code>brew install uv
+uv --version   # richiesto ≥ 0.8.0</code></pre></div></div>
+        <div role="tabpanel" data-os="linux"><div class="code"><div class="c-head"><span>Shell</span></div><pre><code>curl -LsSf https://astral.sh/uv/install.sh | sh
+uv --version   # richiesto ≥ 0.8.0</code></pre></div></div>
+      </div>
+      <h3 id="installa-plugin" data-en="Install the plugin">2. Installa il plugin in Copilot CLI</h3>
+      <div class="code"><div class="c-head"><span>Terminale · tutti i sistemi</span></div><pre><code>copilot plugin marketplace add marco-scibetta/LIMET2-Copilot
+copilot plugin install limet2-copilot@limet2-marketplace
+copilot plugin list   # deve mostrare limet2-copilot@limet2-marketplace 1.0.0 (enabled)</code></pre></div>
+      <div class="callout tip" role="note">
+        <svg class="ic c-ic" aria-hidden="true"><use href="#i-bulb"></use></svg>
+        <div class="c-body"><p class="c-title">Suggerimento</p>
+          <p>Se il plugin compare come <em>disabled</em>, abilitalo con <code>copilot plugin enable limet2-copilot@limet2-marketplace</code>. Per aggiornarlo usa <code>copilot plugin marketplace update limet2-marketplace</code> e <code>copilot plugin update limet2-copilot@limet2-marketplace</code>, poi esegui il setup con <code>--sync</code>.</p>
+        </div>
+      </div>
+      <h3 id="setup" data-en="Setup">3. Esegui il setup</h3>
+      <p>Il modo più semplice è avviare il setup guidato direttamente da Copilot CLI:</p>
+      <div class="code"><div class="c-head"><span>Copilot CLI</span></div><pre><code>/limet2-copilot:limet-setup</code></pre></div>
+      <p>In alternativa, da un terminale (utile in caso di problemi o per l’automazione):</p>
+      <div class="tabs" data-tabs="os">
+        <div role="tablist" aria-label="Sistema operativo">
+          <button role="tab" type="button" data-os="win">Windows</button>
+          <button role="tab" type="button" data-os="mac">macOS</button>
+          <button role="tab" type="button" data-os="linux">Linux</button>
+        </div>
+        <div role="tabpanel" data-os="win"><div class="code"><div class="c-head"><span>PowerShell</span></div><pre><code>uv run --no-project --no-config --managed-python --python 3.12 "C:\Users\marco\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\setup.py"</code></pre></div></div>
+        <div role="tabpanel" data-os="mac"><div class="code"><div class="c-head"><span>Terminale</span></div><pre><code>uv run --no-project --no-config --managed-python --python 3.12 ~/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/setup.py</code></pre></div></div>
+        <div role="tabpanel" data-os="linux"><div class="code"><div class="c-head"><span>Shell</span></div><pre><code>uv run --no-project --no-config --managed-python --python 3.12 ~/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/setup.py</code></pre></div></div>
+      </div>
+      <p>Il setup esegue 9 passi (prerequisiti, cartella dati, Python e dipendenze con uv, Graphify, Qdrant nativo, Ollama, configurazione, verifica finale, allineamento) ed è idempotente: puoi rilanciarlo quando vuoi. Le modalità disponibili:</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Opzione</th><th scope="col">Cosa fa</th><th scope="col">Quando usarla</th></tr></thead>
+        <tbody>
+          <tr><td><em>(nessuna)</em></td><td>Setup completo, interattivo.</td><td>Prima installazione.</td></tr>
+          <tr><td><code>--check</code></td><td>Solo verifica, non modifica nulla.</td><td>Per una diagnosi rapida; è ciò che fa <a href="dashboard.html#/altro/diagnostica">Altro › Diagnostica</a>.</td></tr>
+          <tr><td><code>--sync</code></td><td>Riallinea l’ambiente Python a <code>uv.lock</code>.</td><td>Dopo ogni <code>copilot plugin update</code>.</td></tr>
+          <tr><td><code>--repair</code></td><td>Ricrea l’ambiente e reinstalla Qdrant e Graphify, conservando i dati.</td><td>Ambiente corrotto o controlli in errore.</td></tr>
+          <tr><td><code>--uninstall</code></td><td>Rimuove ambiente e binari; conserva configurazione e indici.</td><td>Prima di disinstallare il plugin.</td></tr>
+          <tr><td><code>--uninstall --purge</code> <span class="pill err">distruttivo</span></td><td>Rimuove anche <code>LIMET2_HOME</code>: configurazione, segreti e collection Qdrant.</td><td>Solo per una pulizia definitiva.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout danger" role="note">
+        <svg class="ic c-ic" aria-hidden="true"><use href="#i-stop"></use></svg>
+        <div class="c-body"><p class="c-title">Pericolo</p>
+          <p><code>--uninstall --purge</code> cancella <code>C:\Users\marco\.limet2-copilot</code> con tutte le knowledge base indicizzate. L’operazione non è reversibile: esporta prima la configurazione da <a href="dashboard.html#/impostazioni/avanzate">Impostazioni › Avanzate</a>.</p>
+        </div>
+      </div>
+      <h2 id="creare-token" data-en="Create the token">Creare il token</h2>
+      <p>LIMET2-Copilot usa un token personale con i <strong>permessi minimi</strong> per l’operazione che ti serve. Crea un token dedicato, limitato al solo repository del progetto e con una scadenza: non riusare token con permessi più ampi.</p>
+
+      <h3 id="token-github" data-en="GitHub: fine-grained token">GitHub: token fine-grained</h3>
+      <ol class="steps">
+        <li><strong>Apri le impostazioni dei token</strong>Su GitHub: avatar › <em>Settings</em> › <em>Developer settings</em> › <em>Personal access tokens</em> › <em>Fine-grained tokens</em> › <em>Generate new token</em>.</li>
+        <li><strong>Nome, scadenza e proprietario</strong>Nome riconoscibile (es. <code>LIMET2-Copilot my-app</code>), scadenza di 90 giorni, <em>Resource owner</em> = l’organizzazione del repository (es. <code>acme</code>). Alcune organizzazioni richiedono l’approvazione di un amministratore.</li>
+        <li><strong>Limita l’accesso</strong><em>Repository access</em> › <em>Only select repositories</em> › seleziona solo <code>acme/my-app</code>.</li>
+        <li><strong>Imposta i permessi</strong>In <em>Repository permissions</em> imposta quelli della tabella <a href="#permessi-minimi">Permessi minimi</a>. <em>Metadata: Read</em> viene aggiunto da GitHub in automatico. <em>Contents: Read</em> serve per aprire la PR in bozza e per la revisione della PR (VCS-05, VCS-07).</li>
+        <li><strong>Genera e copia</strong>GitHub mostra il token una sola volta: incollalo subito nella dashboard (passo 6 di <a href="#configurare-dashboard">Configurare dalla dashboard</a>) o in una variabile d’ambiente.</li>
+      </ol>
+
+      <h3 id="token-gitlab" data-en="GitLab: personal access token">GitLab: personal access token</h3>
+      <ol class="steps">
+        <li><strong>Apri i token di accesso</strong>Su GitLab: avatar › <em>Edit profile</em> › <em>Access tokens</em> › <em>Add new token</em>.</li>
+        <li><strong>Nome e scadenza</strong>Es. <code>limet2-copilot-erp</code>, scadenza entro i limiti della policy dell’istanza.</li>
+        <li><strong>Scope</strong>Solo <code>read_api</code> per la sola lettura; <code>api</code> se vuoi creare issue, commenti e merge request.</li>
+        <li><strong>Crea e copia</strong>Il valore inizia con <code>glpat-</code> e viene mostrato una sola volta.</li>
+      </ol>
+      <div class="callout tip" role="note">
+        <svg class="ic c-ic" aria-hidden="true"><use href="#i-bulb"></use></svg>
+        <div class="c-body"><p class="c-title">Suggerimento</p>
+          <p>Su GitLab puoi usare un <em>project access token</em> al posto di quello personale: è legato al solo progetto, con ruolo <em>Reporter</em> per leggere o <em>Developer</em> per scrivere. È la scelta consigliata per i repository condivisi.</p>
+        </div>
+      </div>
+
+      <h3 id="permessi-minimi" data-en="Minimum permissions">Permessi minimi</h3>
+      <div class="tbl-wrap"><table>
+        <caption class="sr-only">Permessi minimi del token per modalità</caption>
+        <thead><tr><th scope="col">Modalità</th><th scope="col">GitHub (fine-grained)</th><th scope="col">GitLab</th></tr></thead>
+        <tbody>
+          <tr id="perm-read"><td><strong>Sola lettura</strong><br><span class="muted">VCS-01, VCS-02, report locale di VCS-07</span></td><td class="wrap">Metadata: <code>Read</code><br>Contents: <code>Read</code><br>Issues: <code>Read</code><br>Pull requests: <code>Read</code></td><td class="wrap">scope <code>read_api</code><br>ruolo ≥ Reporter</td></tr>
+          <tr id="perm-write"><td><strong>Lettura e scrittura</strong><br><span class="muted">VCS-01…VCS-08</span></td><td class="wrap">Metadata: <code>Read</code><br>Contents: <code>Read</code><br>Issues: <code>Read and write</code><br>Pull requests: <code>Read and write</code></td><td class="wrap">scope <code>api</code><br>ruolo ≥ Developer</td></tr>
+          <tr><td><strong>Mai necessari</strong></td><td class="wrap">Contents (write), Administration, Workflows, Secrets, Actions</td><td class="wrap"><code>write_repository</code>, <code>sudo</code>, <code>admin_mode</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout note" role="note">
+        <svg class="ic c-ic" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="c-body"><p class="c-title">Nota</p>
+          <p>Il permesso di scrittura sul codice (<em>Contents</em> o <code>write_repository</code>) non serve: LIMET2-Copilot <strong>non fa mai push</strong>. Il push del branch lo fai tu; il plugin apre soltanto la PR/MR in bozza su un branch che esiste già sul remoto.</p>
+        </div>
+      </div>
+
+      <h3 id="token-env" data-en="Use an environment variable">Usare una variabile d’ambiente</h3>
+      <p>In alternativa al segreto salvato, LIMET2-Copilot può leggere il token da una variabile d’ambiente (campo <a href="#cfg-05-token">Token</a> › <em>usa variabile d’ambiente</em>). I nomi di default sono <code>LIMET2_GITHUB_TOKEN</code> per GitHub e <code>LIMET2_GITLAB_TOKEN</code> per GitLab; puoi cambiarli nel campo. Per impostarla:</p>
+      <div class="tabs" data-tabs="os">
+        <div role="tablist" aria-label="Sistema operativo">
+          <button role="tab" type="button" data-os="win">Windows</button>
+          <button role="tab" type="button" data-os="mac">macOS</button>
+          <button role="tab" type="button" data-os="linux">Linux</button>
+        </div>
+        <div role="tabpanel" data-os="win"><div class="code"><div class="c-head"><span>PowerShell · variabile utente permanente</span></div><pre><code>[Environment]::SetEnvironmentVariable("LIMET2_GITHUB_TOKEN", "&lt;il-tuo-token&gt;", "User")
+# riapri il terminale, poi verifica senza stampare il valore:
+if ($env:LIMET2_GITHUB_TOKEN) { "impostata" } else { "mancante" }</code></pre></div></div>
+        <div role="tabpanel" data-os="mac"><div class="code"><div class="c-head"><span>zsh · ~/.zshrc</span></div><pre><code>echo 'export LIMET2_GITHUB_TOKEN="&lt;il-tuo-token&gt;"' &gt;&gt; ~/.zshrc
+source ~/.zshrc
+[ -n "$LIMET2_GITHUB_TOKEN" ] &amp;&amp; echo impostata || echo mancante</code></pre></div></div>
+        <div role="tabpanel" data-os="linux"><div class="code"><div class="c-head"><span>bash · ~/.bashrc</span></div><pre><code>echo 'export LIMET2_GITHUB_TOKEN="&lt;il-tuo-token&gt;"' &gt;&gt; ~/.bashrc
+source ~/.bashrc
+[ -n "$LIMET2_GITHUB_TOKEN" ] &amp;&amp; echo impostata || echo mancante</code></pre></div></div>
+      </div>
+      <div class="callout warn" role="note">
+        <svg class="ic c-ic" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <div class="c-body"><p class="c-title">Attenzione</p>
+          <p>Non usare <code>COPILOT_GITHUB_TOKEN</code>, <code>GH_TOKEN</code> o <code>GITHUB_TOKEN</code>: GitHub Copilot CLI li usa per autenticarsi e li fa prevalere sulle credenziali salvate (<code>GH_TOKEN</code> la legge anche <code>gh</code>). Un token fine-grained limitato a un solo repository, messo lì, diventa l’identità di Copilot CLI e può farne fallire l’accesso. Tieni il nome dedicato <code>LIMET2_GITHUB_TOKEN</code>.</p>
+        </div>
+      </div>
+
+      <h2 id="configurare-dashboard" data-en="Configure from the dashboard">Configurare dalla dashboard</h2>
+      <ol class="steps">
+        <li><strong>Apri la dashboard</strong>In Copilot CLI esegui <code>/limet2-copilot:limet-dashboard</code>: il browser si apre già autenticato con il token di sessione.</li>
+        <li><strong>Vai alla sezione</strong><kbd>Ctrl</kbd> <kbd>,</kbd> apre le Impostazioni; scegli <a href="dashboard.html#/impostazioni/repository">Repository remoti</a> (CFG-05) e, in alto, il progetto (es. <code>my-app</code>).</li>
+        <li><strong>Attiva l’integrazione</strong>Accendi <a href="#cfg-05-enabled">Abilita</a>. Finché è spento, gli altri campi restano grigi e non vengono usati.</li>
+        <li><strong>Scegli il provider</strong>Seleziona <a href="#cfg-05-provider">Provider</a>; l’<a href="#cfg-05-api-url">URL API</a> si compila da solo. Per GitHub Enterprise Server e GitLab self-managed sostituisci <code>HOST</code> con il nome del server.</li>
+        <li><strong>Indica il repository</strong>Premi <em>Rileva da git remote</em>: il campo <a href="#cfg-05-repo">Repository</a> si compila dal remote <code>origin</code> della root del progetto. Poi <em>Leggi via API</em> per il <a href="#cfg-05-branch">Branch predefinito</a>.</li>
+        <li><strong>Inserisci il token</strong>Incolla il token nel campo <a href="#cfg-05-token">Token</a> (sola scrittura), oppure scegli <em>usa variabile d’ambiente</em> e scrivi il nome della variabile.</li>
+        <li><strong>Prova la connessione</strong><a href="#cfg-05-test">Test connessione</a> mostra identità, accesso al repository, permessi effettivi e chiamate residue. Se un permesso manca per la modalità scelta, compare un avviso.</li>
+        <li><strong>Salva</strong><em>Salva</em> apre l’anteprima delle differenze (vecchio → nuovo, segreti mascherati). Con <em>Conferma</em> la configurazione va in <code>projects.json</code>, il token in <code>secrets.yaml</code>, e viene creato un backup automatico.</li>
+      </ol>
+      <div class="callout tip" role="note">
+        <svg class="ic c-ic" aria-hidden="true"><use href="#i-bulb"></use></svg>
+        <div class="c-body"><p class="c-title">Suggerimento</p>
+          <p>Inizia in <strong>sola lettura</strong>. Passa a lettura e scrittura solo quando ti serve davvero creare issue o PR/MR: il cambio di modalità richiede la conferma nell’anteprima di salvataggio.</p>
+        </div>
+      </div>
+
+      <h2 id="campi" data-en="Fields">Campi</h2>
+      <p>Tutti i campi sono per progetto e si trovano sotto <code>projects.&lt;slug&gt;.vcs</code> in <code>projects.json</code>; il token sta in <code>secrets.yaml</code>. Ogni campo della dashboard ha un badge che indica da dove arriva il valore: <span class="pill">default</span> <span class="pill ok">file</span> <span class="pill info">env</span>.</p>
+
+      <section class="field" id="cfg-05-enabled"><h3 data-en="Enable">Abilita</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.enabled</code></dd><dt>Default</dt><dd><code>false</code> (spento)</dd></dl>
+        <p>Attiva le operazioni VCS-01…VCS-08 per il progetto. Quando è spento non parte nessuna chiamata verso il provider e gli altri campi sono ignorati.</p></section>
+
+      <section class="field" id="cfg-05-provider"><h3 data-en="Provider">Provider</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.provider</code></dd><dt>Valori</dt><dd><code>github</code> · <code>ghes</code> · <code>gitlab</code> · <code>gitlab_sm</code></dd><dt>Default</dt><dd><code>github</code> (GitHub.com)</dd></dl>
+        <p>Determina l’URL API, il formato del repository e la variabile del token proposta. Se cambi provider, l’URL API viene reimpostato al valore di quel provider.</p></section>
+
+      <section class="field" id="cfg-05-api-url"><h3 data-en="API URL">URL API</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.api_url</code></dd><dt>Default</dt><dd><code>https://api.github.com</code></dd></dl>
+        <p>Automatico e non modificabile per GitHub.com e GitLab.com. Per GitHub Enterprise Server usa <code>https://HOST/api/v3</code>, per GitLab self-managed <code>https://HOST/api/v4</code>. Sono accettati solo URL <code>https</code>.</p></section>
+
+      <section class="field" id="cfg-05-repo"><h3 data-en="Repository">Repository</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.repo</code></dd><dt>Default</dt><dd>vuoto</dd><dt>Esempi</dt><dd><code>acme/my-app</code> · <code>erp/legacy/legacy-erp</code> · <code>4821</code></dd></dl>
+        <p>GitHub: <code>owner/nome</code>. GitLab: percorso completo del progetto, con eventuali sottogruppi, oppure l’ID numerico. <em>Rileva da git remote</em> legge <code>git remote get-url origin</code> nella root del progetto.</p></section>
+
+      <section class="field" id="cfg-05-branch"><h3 data-en="Default branch">Branch predefinito</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.branch</code></dd><dt>Default</dt><dd><code>main</code></dd></dl>
+        <p>Branch di destinazione delle PR/MR in bozza (VCS-05). <em>Leggi via API</em> lo recupera dalle proprietà del repository.</p></section>
+
+      <section class="field" id="cfg-05-token"><h3 data-en="Token">Token</h3>
+        <dl><dt>Chiavi</dt><dd><code>vcs.token_source</code> (<code>secret</code> | <code>env</code>), <code>vcs.token_env</code></dd><dt>Default</dt><dd><code>secret</code>; variabile <code>LIMET2_GITHUB_TOKEN</code> o <code>LIMET2_GITLAB_TOKEN</code></dd></dl>
+        <p><strong>Sola scrittura</strong>: dopo il salvataggio la dashboard mostra solo «•••• impostato il <em>data</em>», con <em>Sostituisci</em> e <em>Rimuovi</em>, e non lo rimanda mai al browser. Con <em>usa variabile d’ambiente</em> si salva solo il nome della variabile; il valore lo legge il backend al momento della chiamata. In entrambi i casi il token non compare nei log e non viene mai passato al modello.</p></section>
+
+      <section class="field" id="cfg-05-mode"><h3 data-en="Mode">Modalità</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.mode</code></dd><dt>Valori</dt><dd><code>read-only</code> · <code>read-write</code></dd><dt>Default</dt><dd><code>read-only</code></dd></dl>
+        <p>In sola lettura sono disponibili VCS-01 e VCS-02. In lettura e scrittura anche VCS-03…VCS-08, sempre con anteprima e conferma.</p></section>
+
+      <section class="field" id="cfg-05-preview"><h3 data-en="Mandatory preview">Anteprima obbligatoria</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.preview</code> (fissa)</dd><dt>Valore</dt><dd><span class="pill ok">sempre attiva</span> · non modificabile</dd></dl>
+        <p>Prima di ogni scrittura LIMET2-Copilot mostra esattamente cosa invierà (titolo, testo, etichette, destinazione) e aspetta un tuo OK esplicito. Vedi <a href="#flusso-scrittura">Flusso di una scrittura</a>.</p></section>
+
+      <section class="field" id="cfg-05-labels"><h3 data-en="Labels for bug issues">Etichette delle issue da BUG_REPORT</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.labels</code></dd><dt>Default</dt><dd><code>["bug"]</code></dd></dl>
+        <p>Etichette applicate alle issue create da un <code>BUG_REPORT</code> (VCS-03). Le etichette devono esistere già sul repository: quelle mancanti vengono segnalate nell’anteprima e non vengono create.</p></section>
+
+      <section class="field" id="cfg-05-sync"><h3 data-en="TASK_LIST → issue sync">Sync TASK_LIST → issue</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.sync_tasklist</code></dd><dt>Default</dt><dd><code>false</code></dd></dl>
+        <p>Una sola direzione: quando cambia il <code>TASK_LIST</code> della change, aggiorna la checklist della issue collegata (VCS-08). Le modifiche fatte sulla issue non tornano mai nel repository locale. Richiede la modalità lettura e scrittura.</p></section>
+
+      <section class="field" id="cfg-05-ca"><h3 data-en="Corporate CA (PEM)">CA aziendale (PEM)</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.ca_file</code></dd><dt>Default</dt><dd>vuoto (CA di sistema)</dd><dt>Esempio</dt><dd><code>C:\certs\acme-root-ca.pem</code></dd></dl>
+        <p>Percorso di un file <code>.pem</code> o <code>.crt</code> con la CA dei server interni o del proxy aziendale. La verifica TLS non si può disattivare.</p></section>
+
+      <section class="field" id="cfg-05-timeout"><h3 data-en="Timeout">Timeout</h3>
+        <dl><dt>Chiave</dt><dd><code>vcs.timeout</code></dd><dt>Default</dt><dd><code>20</code> secondi · intervallo 1–120</dd></dl>
+        <p>Tempo massimo di ogni chiamata API. Le chiamate in lettura vengono ritentate una volta; le scritture mai, per non creare duplicati.</p></section>
+
+      <section class="field" id="cfg-05-test"><h3 data-en="Connection test">Test connessione</h3>
+        <dl><dt>Azione</dt><dd>pulsante, non salva nulla</dd></dl>
+        <p>Usa i valori del modulo, anche se non ancora salvati, e mostra:</p>
+        <ul>
+          <li><strong>Identità</strong>: utente del token (GitHub <code>GET /user</code>, GitLab <code>GET /api/v4/user</code>);</li>
+          <li><strong>Accesso al repository</strong>: visibilità e branch predefinito;</li>
+          <li><strong>Permessi effettivi</strong>: confrontati con la modalità scelta, con un avviso se non bastano;</li>
+          <li><strong>Limite di chiamate</strong>: chiamate residue (<code>X-RateLimit-Remaining</code> o <code>RateLimit-Remaining</code>);</li>
+          <li><strong>Versione GitLab</strong> (solo GitLab, <code>GET /api/v4/version</code>) e l’esito della verifica TLS.</li>
+        </ul></section>
+      <h2 id="operazioni" data-en="Available operations">Operazioni disponibili</h2>
+      <p>Le operazioni si chiedono a voce alle skill (per esempio «inizia dalla issue 123» o «apri la PR in bozza»). La dashboard non le esegue: mostra solo lo stato del collegamento e prepara i comandi da copiare.</p>
+      <div class="tbl-wrap"><table>
+        <caption class="sr-only">Operazioni VCS-01…VCS-08</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Operazione</th><th scope="col">Modalità</th><th scope="col">GitHub</th><th scope="col">GitLab</th><th scope="col">Chi la usa</th></tr></thead>
+        <tbody>
+          <tr id="vcs-01"><td><span class="pill id">VCS-01</span></td><td>Leggere una issue: titolo, testo, etichette</td><td><span class="pill ok">lettura</span></td><td><code>GET /repos/{o}/{r}/issues/{n}</code></td><td><code>GET /projects/:id/issues/:iid</code></td><td><code>limet-new</code>, <code>limet-bug</code></td></tr>
+          <tr id="vcs-02"><td><span class="pill id">VCS-02</span></td><td>Leggere i commenti e cercare issue</td><td><span class="pill ok">lettura</span></td><td><code>GET …/issues/{n}/comments</code><br><code>GET /search/issues</code></td><td><code>GET …/issues/:iid/notes</code><br><code>GET /projects/:id/issues?search=</code></td><td><code>limet-new</code>, <code>limet-bug</code></td></tr>
+          <tr id="vcs-03"><td><span class="pill id">VCS-03</span></td><td>Creare una issue da un <code>BUG_REPORT</code>, con le <a href="#cfg-05-labels">etichette</a></td><td><span class="pill warn">scrittura</span></td><td><code>POST /repos/{o}/{r}/issues</code></td><td><code>POST /projects/:id/issues</code></td><td><code>limet-bug</code></td></tr>
+          <tr id="vcs-04"><td><span class="pill id">VCS-04</span></td><td>Commento di chiusura sulla issue all’archiviazione (la chiusura resta a te)</td><td><span class="pill warn">scrittura</span></td><td><code>POST …/issues/{n}/comments</code></td><td><code>POST …/issues/:iid/notes</code></td><td><code>limet-archive</code></td></tr>
+          <tr id="vcs-05"><td><span class="pill id">VCS-05</span></td><td>Aprire una PR/MR <strong>in bozza</strong>, dopo il tuo push</td><td><span class="pill warn">scrittura</span></td><td><code>POST /repos/{o}/{r}/pulls</code> (<code>draft: true</code>)</td><td><code>POST /projects/:id/merge_requests</code> (titolo <code>Draft:</code>)</td><td>su richiesta, a fine ciclo</td></tr>
+          <tr id="vcs-06"><td><span class="pill id">VCS-06</span></td><td>Descrizione della PR/MR dal testo preparato (UC-18)</td><td><span class="pill warn">scrittura</span></td><td><code>PATCH /repos/{o}/{r}/pulls/{n}</code></td><td><code>PUT …/merge_requests/:iid</code></td><td>con VCS-05</td></tr>
+          <tr id="vcs-07"><td><span class="pill id">VCS-07</span></td><td>Pubblicare il report di revisione come commento</td><td><span class="pill warn">scrittura</span></td><td><code>POST …/issues/{n}/comments</code> sulla PR</td><td><code>POST …/merge_requests/:iid/notes</code></td><td>revisione PR, passo separato</td></tr>
+          <tr id="vcs-08"><td><span class="pill id">VCS-08</span></td><td>Sync della checklist della issue dal <code>TASK_LIST</code>, in un solo verso</td><td><span class="pill warn">scrittura</span></td><td><code>PATCH …/issues/{n}</code></td><td><code>PUT …/issues/:iid</code></td><td>se <a href="#cfg-05-sync">Sync</a> è attivo</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout note" role="note">
+        <svg class="ic c-ic" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="c-body"><p class="c-title">Nota</p>
+          <p>In <strong>sola lettura</strong> ogni richiesta di scrittura viene rifiutata con un messaggio che spiega come cambiare la <a href="#cfg-05-mode">Modalità</a>. Nessuna operazione cancella issue, commenti, branch o PR/MR, e nessuna fa merge.</p>
+        </div>
+      </div>
+
+      <h2 id="sicurezza" data-en="Security">Sicurezza</h2>
+      <div class="cards">
+        <div class="card"><h4><svg class="ic sm" aria-hidden="true"><use href="#i-check"></use></svg>Anteprima e OK esplicito</h4><p>Ogni scrittura mostra destinazione, titolo e testo completi e parte solo dopo la tua conferma. Il campo <a href="#cfg-05-preview">Anteprima obbligatoria</a> non si può spegnere.</p></div>
+        <div class="card"><h4><svg class="ic sm" aria-hidden="true"><use href="#i-check"></use></svg>Mai push, mai merge</h4><p>Il codice lo spingi tu con i tuoi comandi. Il guardrail degli hook blocca comunque <code>git push</code> lanciato dall’agente.</p></div>
+        <div class="card"><h4><svg class="ic sm" aria-hidden="true"><use href="#i-check"></use></svg>Token mai al modello</h4><p>Il token lo legge solo il backend, al momento della chiamata. Non entra nel contesto della sessione, nei log, nelle esportazioni o nella vista YAML.</p></div>
+        <div class="card"><h4><svg class="ic sm" aria-hidden="true"><use href="#i-check"></use></svg>Opt-in per progetto</h4><p>Spento di default e attivabile un progetto alla volta. TLS sempre verificato; nessuna chiamata se il test di connessione non è mai riuscito.</p></div>
+      </div>
+
+      <h3 id="flusso-scrittura" data-en="Write flow">Flusso di una scrittura</h3>
+      <figure class="diagram">
+        <svg viewBox="0 0 760 230" role="img" aria-labelledby="flowT flowD">
+          <title id="flowT">Flusso di una scrittura verso GitHub o GitLab</title>
+          <desc id="flowD">La richiesta produce un’anteprima; se l’utente dà l’OK parte una sola chiamata API e si registra l’esito; se annulla non viene inviato nulla.</desc>
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#9aa1a9"/></marker>
+          </defs>
+          <g font-family="system-ui,Segoe UI,sans-serif" text-anchor="middle">
+            <rect x="10" y="40" width="140" height="60" rx="10" fill="#202428" stroke="#32383e"/>
+            <text x="80" y="66" fill="#e6e8ea" font-size="15" font-weight="600">Richiesta</text>
+            <text x="80" y="86" fill="#9aa1a9" font-size="12">es. «apri issue»</text>
+            <line x1="150" y1="70" x2="186" y2="70" stroke="#9aa1a9" stroke-width="1.6" marker-end="url(#arr)"/>
+            <rect x="190" y="40" width="150" height="60" rx="10" fill="rgba(34,197,94,.14)" stroke="#22c55e"/>
+            <text x="265" y="66" fill="#e6e8ea" font-size="15" font-weight="600">Anteprima</text>
+            <text x="265" y="86" fill="#9aa1a9" font-size="12">destinazione · titolo · testo</text>
+            <line x1="340" y1="70" x2="384" y2="70" stroke="#9aa1a9" stroke-width="1.6" marker-end="url(#arr)"/>
+            <polygon points="450,24 514,70 450,116 386,70" fill="#202428" stroke="#f59e0b"/>
+            <text x="450" y="68" fill="#e6e8ea" font-size="14" font-weight="600">OK</text>
+            <text x="450" y="85" fill="#e6e8ea" font-size="14" font-weight="600">utente?</text>
+            <line x1="514" y1="70" x2="566" y2="70" stroke="#9aa1a9" stroke-width="1.6" marker-end="url(#arr)"/>
+            <text x="540" y="61" fill="#4ade80" font-size="12" font-weight="600">Sì</text>
+            <rect x="570" y="40" width="180" height="60" rx="10" fill="#202428" stroke="#38bdf8"/>
+            <text x="660" y="66" fill="#e6e8ea" font-size="15" font-weight="600">Scrittura API</text>
+            <text x="660" y="86" fill="#9aa1a9" font-size="12">una sola chiamata, senza retry</text>
+            <line x1="450" y1="116" x2="450" y2="156" stroke="#9aa1a9" stroke-width="1.6" marker-end="url(#arr)"/>
+            <text x="490" y="141" fill="#f87171" font-size="12" font-weight="600">No / Annulla</text>
+            <rect x="360" y="160" width="180" height="56" rx="10" fill="rgba(239,68,68,.08)" stroke="#ef4444"/>
+            <text x="450" y="184" fill="#e6e8ea" font-size="14" font-weight="600">Annullato</text>
+            <text x="450" y="202" fill="#9aa1a9" font-size="12">nessuna chiamata inviata</text>
+            <line x1="660" y1="100" x2="660" y2="156" stroke="#9aa1a9" stroke-width="1.6" marker-end="url(#arr)"/>
+            <rect x="570" y="160" width="180" height="56" rx="10" fill="#202428" stroke="#32383e"/>
+            <text x="660" y="184" fill="#e6e8ea" font-size="14" font-weight="600">Esito e link</text>
+            <text x="660" y="202" fill="#9aa1a9" font-size="12">mostrati in sessione</text>
+          </g>
+        </svg>
+        <figcaption>Anteprima → OK utente → Scrittura API. In sola lettura la richiesta si ferma prima dell’anteprima.</figcaption>
+      </figure>
+      <div class="callout danger" role="note">
+        <svg class="ic c-ic" aria-hidden="true"><use href="#i-stop"></use></svg>
+        <div class="c-body"><p class="c-title">Pericolo</p>
+          <p>Non incollare mai il token nella chat di Copilot CLI o in un file del repository: finirebbe nel contesto della sessione o nella cronologia di git. Se succede, <strong>revocalo subito</strong> sulla piattaforma e creane uno nuovo.</p>
+        </div>
+      </div>
+
+      <h2 id="risoluzione-problemi" data-en="Troubleshooting">Risoluzione problemi</h2>
+      <p>Il primo passo è sempre <a href="#cfg-05-test">Test connessione</a>; per un controllo completo dell’ambiente usa <a href="dashboard.html#/altro/diagnostica">Altro › Diagnostica</a>.</p>
+      <h3 id="rp-vcs" data-en="Remote repository errors">Errori del repository remoto</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Sintomo</th><th scope="col">Causa probabile</th><th scope="col">Soluzione</th></tr></thead>
+        <tbody>
+          <tr id="rp-vcs-401"><td><code>401 Bad credentials</code> / <code>401 Unauthorized</code></td><td>Token scaduto, revocato, incollato male, oppure variabile d’ambiente vuota nel processo della dashboard.</td><td>Crea un nuovo token e usa <em>Sostituisci</em> nel campo <a href="#cfg-05-token">Token</a>. Con la variabile, riavvia il terminale e poi la dashboard.</td></tr>
+          <tr id="rp-vcs-403"><td><code>403 Resource not accessible by personal access token</code></td><td>Permessi insufficienti per l’operazione, token non ancora approvato dall’organizzazione o SSO SAML non autorizzato.</td><td>Controlla i <a href="#permessi-minimi">permessi minimi</a>; chiedi l’approvazione del token; su GitHub autorizza l’SSO dalla pagina del token.</td></tr>
+          <tr id="rp-vcs-404"><td><code>404 Not Found</code> sul repository</td><td>Nome sbagliato, oppure il token non include il repository (per i repository privati GitHub risponde 404, non 403).</td><td>Usa <em>Rileva da git remote</em>; aggiungi il repository all’elenco di quelli selezionati nel token.</td></tr>
+          <tr id="rp-vcs-scope"><td>GitLab: <code>403 insufficient_scope</code> in scrittura</td><td>Token con il solo scope <code>read_api</code> e modalità lettura e scrittura.</td><td>Crea un token con scope <code>api</code>, oppure torna alla sola lettura.</td></tr>
+          <tr id="rp-vcs-mode"><td>«Scrittura rifiutata: modalità sola lettura»</td><td><a href="#cfg-05-mode">Modalità</a> impostata su <code>read-only</code>.</td><td>È il comportamento atteso. Se ti serve scrivere, passa a <code>read-write</code> e salva.</td></tr>
+          <tr id="rp-vcs-rate"><td><code>403</code>/<code>429</code> con «rate limit exceeded»</td><td>Hai esaurito le chiamate disponibili nella finestra oraria.</td><td>Aspetta l’orario di reset mostrato dal test; con molte change aperte spegni la <a href="#cfg-05-sync">Sync TASK_LIST</a>.</td></tr>
+          <tr id="rp-vcs-tls"><td><code>CERTIFICATE_VERIFY_FAILED</code></td><td>Server con certificato interno, oppure proxy aziendale che ispeziona il TLS.</td><td>Imposta la <a href="#cfg-05-ca">CA aziendale (PEM)</a>. La verifica TLS non si disattiva.</td></tr>
+          <tr id="rp-vcs-timeout"><td>«Timeout dopo 20 s»</td><td>VPN spenta, proxy non configurato o server lento.</td><td>Verifica la VPN e le variabili <code>HTTPS_PROXY</code>/<code>NO_PROXY</code>; se serve, aumenta il <a href="#cfg-05-timeout">Timeout</a>.</td></tr>
+          <tr id="rp-vcs-labels"><td>«Etichetta non trovata» nell’anteprima</td><td>L’etichetta configurata non esiste sul repository.</td><td>Creala sulla piattaforma oppure correggi le <a href="#cfg-05-labels">etichette</a>. LIMET2-Copilot non crea etichette.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="rp-altri" data-en="Other environment checks">Altri controlli dell’ambiente</h3>
+      <p>Questi controlli compaiono in <a href="dashboard.html#/altro/diagnostica">Altro › Diagnostica</a>; il link «?» di ogni riga porta qui.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Controllo</th><th scope="col">Se fallisce</th><th scope="col">Rimedio</th></tr></thead>
+        <tbody>
+          <tr id="rp-uv"><td>uv alla versione minima</td><td><code>uv</code> assente o &lt; 0.8.0: gli hook non partono e il guardrail resta inattivo.</td><td>Installa o aggiorna uv (<a href="#installa-uv">Installa uv</a>), poi <code>uv --version</code>.</td></tr>
+          <tr id="rp-ambiente"><td>Ambiente del plugin</td><td>venv non allineato a <code>uv.lock</code>, di solito dopo un aggiornamento del plugin.</td><td>Chiudi la dashboard ed esegui il <a href="#setup">setup</a> con <code>--sync</code>.</td></tr>
+          <tr id="rp-config"><td>Cartella dati e configurazione</td><td><code>LIMET2_HOME</code> non scrivibile, oppure <code>config.yaml</code>, <code>secrets.yaml</code> o <code>projects.json</code> illeggibili.</td><td>Controlla i permessi della cartella; ripristina un backup da <a href="dashboard.html#/impostazioni/avanzate">Impostazioni › Avanzate</a>.</td></tr>
+          <tr id="rp-qdrant"><td>Qdrant del plugin</td><td>Nessuna risposta da <code>GET /readyz</code> su <code>127.0.0.1:6433</code>.</td><td>Integrazioni › Qdrant › <em>Avvia</em>; se persiste, setup con <code>--repair</code>.</td></tr>
+          <tr id="rp-ollama"><td>Ollama raggiungibile</td><td>Connessione rifiutata su <code>127.0.0.1:11434</code>.</td><td>Avvia <code>ollama serve</code> in un terminale e lascialo aperto.</td></tr>
+          <tr id="rp-modello"><td>Modello di embedding</td><td>Modello configurato (default <code>embeddinggemma</code>) assente o con dimensione diversa da 768, oppure Ollama più vecchio di 0.11.10.</td><td><code>ollama pull embeddinggemma</code>, oppure Integrazioni › Ollama › <em>Scarica modello</em>. Se la versione è troppo vecchia, aggiorna Ollama.</td></tr>
+          <tr id="rp-graphify"><td>Graphify integrato</td><td><code>graphifyy[mcp]</code> mancante nel venv del plugin.</td><td>Setup con <code>--repair</code>.</td></tr>
+          <tr id="rp-db"><td>Database raggiungibile</td><td>Host, porta o credenziali errati, oppure sessione non read-only.</td><td>Correggi in Impostazioni › Database e usa <em>Test</em>. È facoltativo.</td></tr>
+          <tr id="rp-plugin"><td>Plugin installato e abilitato</td><td><code>limet2-copilot@limet2-marketplace</code> assente o disabilitato.</td><td><code>copilot plugin list</code>, poi <code>copilot plugin enable limet2-copilot@limet2-marketplace</code>.</td></tr>
+          <tr id="rp-hook"><td>Hook del plugin</td><td>Gli hook non partono con uv nel venv del plugin.</td><td>Verifica uv; poi setup con <code>--sync</code>.</td></tr>
+          <tr id="rp-sessioni"><td>Elenco sessioni Copilot</td><td>Formato di <code>copilot sessions list --json</code> non riconosciuto (versione di Copilot CLI troppo vecchia o troppo nuova).</td><td>Aggiorna Copilot CLI; il pulsante «Riprendi» resta disponibile con l’ID copiato a mano.</td></tr>
+          <tr id="rp-estranei"><td>Componenti estranei</td><td>Qdrant in Docker su <code>:6333</code>, <code>graphify</code> nel PATH, variabili <code>QDRANT_URL</code>/<code>OLLAMA_URL</code>.</td><td>Nessuno: vengono ignorati. LIMET2-Copilot usa solo i propri componenti e le variabili <code>LIMET2_*</code>.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="faq" data-en="FAQ">FAQ</h2>
+      <details class="faq" id="faq-default"><summary>Perché l’integrazione è spenta di default?</summary><p>Perché è l’unica parte di LIMET2-Copilot che contatta un servizio esterno con le tue credenziali. Deve essere una tua scelta esplicita, progetto per progetto.</p></details>
+      <details class="faq" id="faq-push"><summary>LIMET2-Copilot può fare push o merge al posto mio?</summary><p>No. Il push lo fai sempre tu; il plugin può solo aprire una PR/MR in bozza su un branch che esiste già sul remoto. Il merge non è previsto.</p></details>
+      <details class="faq" id="faq-ghes"><summary>Il mio GitHub Enterprise Server non supporta i token fine-grained. Cosa uso?</summary><p>Un token classico con lo scope <code>repo</code>, limitato nel tempo. È più ampio del necessario: preferisci la sola lettura e revocalo quando non serve più.</p></details>
+      <details class="faq" id="faq-gh"><summary>Posso riusare il login di <code>gh</code> o di Copilot CLI?</summary><p>No. Il login memorizzato da <code>gh auth login</code> o da Copilot CLI non viene usato: LIMET2-Copilot legge solo il segreto o la variabile indicati nel campo <a href="#cfg-05-token">Token</a>, così i permessi restano minimi e separati da quelli del tuo account.</p></details>
+      <details class="faq" id="faq-progetti"><summary>Posso collegare progetti diversi a provider diversi?</summary><p>Sì. La configurazione è per progetto: per esempio <code>my-app</code> su GitHub.com e <code>legacy-erp</code> su GitLab self-managed, ognuno con il suo token.</p></details>
+      <details class="faq" id="faq-sync"><summary>Se spunto una voce nella checklist della issue, si aggiorna il TASK_LIST?</summary><p>No. La sync è in un solo verso, da <code>TASK_LIST</code> alla issue. Il riferimento resta il repository locale.</p></details>
+      <details class="faq" id="faq-rimuovi"><summary>Come scollego un repository?</summary><p>Spegni <a href="#cfg-05-enabled">Abilita</a> e, se vuoi, usa <em>Rimuovi</em> sul token. Poi revoca il token anche sulla piattaforma.</p></details>
+      <h2 id="riferimento-campi" data-en="Appendix · Settings field reference">Appendice · Riferimento campi delle Impostazioni</h2>
+      <p>Riepilogo di tutti i campi delle Impostazioni (CFG-01…CFG-08) con chiave, default e descrizione. È la destinazione dei link «?» della dashboard. Nella guida completa ogni sezione ha una pagina propria; in questo esempio sono raccolte qui. L’origine del valore (<span class="pill">default</span> <span class="pill ok">file</span> <span class="pill info">env</span>) è visibile accanto a ogni campo della dashboard.</p>
+
+      <h3 id="cfg-01" class="ref" data-en="CFG-01 General">CFG-01 Generale</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Campo</th><th scope="col">Chiave</th><th scope="col">Default</th><th scope="col">Descrizione</th></tr></thead>
+        <tbody>
+          <tr id="cfg-01-display-name"><td>Nome visualizzato</td><td><code>general.display_name</code></td><td>nome utente del sistema («marco»)</td><td>Compare nel saluto della Home e nel piè della barra laterale. Massimo 40 caratteri.</td></tr>
+          <tr id="cfg-01-language"><td>Lingua</td><td><code>general.language</code></td><td><code>it</code></td><td>Lingua di dashboard e guide (<code>it</code> | <code>en</code>); è condivisa con le skill.</td></tr>
+          <tr id="cfg-01-command-target"><td>Destinazione dei comandi</td><td><code>general.command_target</code></td><td><code>cli</code></td><td>Formato predefinito dei comandi preparati dalla Home: Copilot CLI (<code>copilot -C … -i "…"</code>) o VS Code (solo lo slash command).</td></tr>
+          <tr id="cfg-01-shell"><td>Shell per i comandi copiati</td><td><code>general.shell</code></td><td><code>auto</code></td><td>Decide le virgolette dei comandi copiati. «auto» = PowerShell su Windows, bash su macOS e Linux.</td></tr>
+          <tr id="cfg-01-port"><td>Porta della dashboard</td><td><code>general.dashboard.port</code></td><td><code>8787</code></td><td>Porta su <code>127.0.0.1</code>. La modifica richiede il riavvio della dashboard.</td></tr>
+          <tr id="cfg-01-open-browser"><td>Apri il browser all’avvio</td><td><code>general.dashboard.open_browser</code></td><td><code>true</code></td><td>Apre la dashboard nel browser predefinito quando la avvii.</td></tr>
+          <tr id="cfg-01-data-dir"><td>Cartella dati</td><td><code>LIMET2_HOME</code> <span class="pill info">env</span></td><td><code>~/.limet2-copilot</code></td><td>Contiene <code>config.yaml</code>, <code>secrets.yaml</code>, <code>projects.json</code>, job e backup. Sola lettura in dashboard: si cambia solo con la variabile d’ambiente <code>LIMET2_HOME</code>.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="cfg-02" class="ref" data-en="CFG-02 Infrastructure">CFG-02 Infrastruttura</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Campo</th><th scope="col">Chiave</th><th scope="col">Default</th><th scope="col">Descrizione</th></tr></thead>
+        <tbody>
+          <tr id="cfg-02-qdrant-managed"><td>Qdrant gestito dal plugin</td><td><code>infra.qdrant.managed</code></td><td><code>true</code></td><td>Usa il Qdrant nativo installato dal setup (<code>127.0.0.1</code>, dati in <code>LIMET2_HOME\qdrant</code>). Disattivalo solo per un Qdrant esterno, per esempio nello sviluppo: la diagnostica lo segnala come Avviso.</td></tr>
+          <tr id="cfg-02-qdrant-port"><td>Porta HTTP di Qdrant</td><td><code>infra.qdrant.port</code></td><td><code>6433</code></td><td>Porta su <code>127.0.0.1</code>, diversa da quella della dashboard. Il default evita il <code>6333</code> di un eventuale Qdrant in Docker.</td></tr>
+          <tr id="cfg-02-qdrant-autostart"><td>Avvio automatico all’accesso</td><td><code>infra.qdrant.autostart</code></td><td><code>false</code></td><td>Avvia Qdrant all’accesso al sistema. Se è spento, lo avviano la dashboard o il primo comando che ne ha bisogno.</td></tr>
+          <tr id="cfg-02-qdrant-version"><td>Versione installata</td><td>— <span class="pill">sola lettura</span></td><td><code>1.13.6</code></td><td>Versione del binario fissata dal plugin e verificata con SHA-256. Si aggiorna con il setup <code>--sync</code>.</td></tr>
+          <tr id="cfg-02-qdrant-url"><td>URL Qdrant esterno</td><td><code>infra.qdrant.url</code></td><td>vuoto</td><td>Solo con «Qdrant gestito dal plugin» spento. Va indicato esplicitamente: variabili generiche come <code>QDRANT_URL</code> non vengono mai lette.</td></tr>
+          <tr id="cfg-02-ollama-url"><td>URL Ollama</td><td><code>infra.ollama.url</code></td><td><code>http://127.0.0.1:11434</code></td><td>Servizio locale che calcola gli embedding; condiviso con il sistema, non gestito dal plugin. Si può impostare con <code>LIMET2_OLLAMA_URL</code> (origine <span class="pill info">env</span>).</td></tr>
+          <tr id="cfg-02-ollama-model"><td>Modello di embedding</td><td><code>infra.ollama.model</code></td><td><code>embeddinggemma</code></td><td>Deve essere presente in Ollama (per <code>embeddinggemma</code> serve Ollama 0.11.10 o successivo). Alternativa: <code>nomic-embed-text</code>, più leggero (circa 390 MB di RAM contro 690) ma meno preciso sulle domande in italiano su documenti in inglese. Se lo cambi, il setup aggiorna i prompt del modello e serve un Re-index <em>force</em>.</td></tr>
+          <tr id="cfg-02-ollama-dim"><td>Dimensione dei vettori</td><td><code>infra.ollama.dim</code></td><td><code>768</code></td><td>Rilevata con un embedding di prova; deve coincidere con quella delle collection.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="cfg-03" class="ref" data-en="CFG-03 Projects">CFG-03 Progetti</h3>
+      <p class="muted">Chiavi per progetto in <code>projects.json</code>, sotto <code>projects.&lt;slug&gt;</code>.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Campo</th><th scope="col">Chiave</th><th scope="col">Default</th><th scope="col">Descrizione</th></tr></thead>
+        <tbody>
+          <tr id="cfg-03-name"><td>Nome</td><td><code>name</code></td><td>—</td><td>Nome visualizzato del progetto.</td></tr>
+          <tr id="cfg-03-slug"><td>Slug</td><td><code>slug</code> <span class="pill">sola lettura</span></td><td>dal nome (minuscole, <code>_</code>)</td><td>Identificatore stabile nel registry e nella collection Qdrant (<code>CRB_&lt;slug&gt;</code>). Non si modifica.</td></tr>
+          <tr id="cfg-03-root"><td>Cartella root</td><td><code>root</code></td><td>—</td><td>Deve esistere. Le skill lavorano in questa cartella (<code>copilot -C</code>).</td></tr>
+          <tr id="cfg-03-docs"><td>Cartelle docs</td><td><code>docs</code></td><td><code>["docs"]</code></td><td>Percorsi relativi alla root indicizzati nella knowledge base; ogni voce deve esistere.</td></tr>
+          <tr id="cfg-03-include-limet"><td>Includi limet/changes e limet/archive</td><td><code>include_limet</code></td><td><code>true</code></td><td>Indicizza anche gli artefatti delle change, così sono ricercabili.</td></tr>
+          <tr id="cfg-03-modules"><td>Moduli del workspace</td><td><code>modules</code></td><td>tutti quelli rilevati</td><td>Moduli rilevati nella root; quelli selezionati vengono indicizzati.</td></tr>
+          <tr id="cfg-03-links"><td>Progetti collegati</td><td><code>links</code></td><td><code>[]</code></td><td>Il collegamento riguarda solo Qdrant: la ricerca include anche i progetti collegati.</td></tr>
+          <tr id="cfg-03-graphify"><td>Graphify attivo</td><td><code>graphify</code></td><td><code>true</code></td><td>Crea e aggiorna il knowledge graph del codice durante Init e Re-index.</td></tr>
+          <tr id="cfg-03-analyze"><td>Flag analisi</td><td><code>analyze</code></td><td><code>false</code></td><td>Abilita l’analisi del codice esistente (<code>limet-analyze</code>) per questo progetto.</td></tr>
+          <tr id="cfg-03-infra-override"><td>Override dell’infrastruttura (avanzato)</td><td><code>infra.override</code></td><td><code>false</code></td><td>Usa per questo progetto un Qdrant o un modello diversi da quelli globali (CFG-02).</td></tr>
+          <tr id="cfg-03-remove"><td>Rimuovi progetto <span class="pill err">zona pericolosa</span></td><td>—</td><td>—</td><td>Toglie il progetto dal registry con <strong>doppia conferma</strong>: la seconda chiede di digitare lo slug. La collection <code>CRB_&lt;slug&gt;</code> <strong>non viene mai cancellata</strong> in automatico; i file del progetto non vengono toccati.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="cfg-04" class="ref" data-en="CFG-04 Database">CFG-04 Database</h3>
+      <p class="muted">Facoltativo, per progetto, sotto <code>projects.&lt;slug&gt;.db</code>. Accesso sempre in sola lettura.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Campo</th><th scope="col">Chiave</th><th scope="col">Default</th><th scope="col">Descrizione</th></tr></thead>
+        <tbody>
+          <tr id="cfg-04-enabled"><td>Database abilitato</td><td><code>db.enabled</code></td><td><code>false</code></td><td>Se spento, gli agenti non hanno accesso al database.</td></tr>
+          <tr id="cfg-04-engine"><td>Motore</td><td><code>db.engine</code></td><td><code>postgresql</code></td><td>Al momento è supportato PostgreSQL.</td></tr>
+          <tr id="cfg-04-host"><td>Host</td><td><code>db.host</code></td><td><code>localhost</code></td><td>Nome o indirizzo del server.</td></tr>
+          <tr id="cfg-04-port"><td>Porta</td><td><code>db.port</code></td><td><code>5432</code></td><td>Porta del server PostgreSQL.</td></tr>
+          <tr id="cfg-04-database"><td>Database</td><td><code>db.database</code></td><td>vuoto</td><td>Nome del database.</td></tr>
+          <tr id="cfg-04-user"><td>Utente</td><td><code>db.user</code></td><td>vuoto</td><td>Usa un utente con soli permessi di lettura.</td></tr>
+          <tr id="cfg-04-password"><td>Password <span class="pill warn">segreto</span></td><td><code>db.password</code></td><td>—</td><td>Sola scrittura: salvata in <code>secrets.yaml</code>, mai mostrata, mai nei log, mai al modello. In dashboard compaiono solo «•••• impostato il …», <em>Sostituisci</em> e <em>Rimuovi</em>.</td></tr>
+          <tr id="cfg-04-sslmode"><td>sslmode</td><td><code>db.sslmode</code></td><td><code>prefer</code></td><td>Modalità TLS della connessione (<code>disable</code>, <code>prefer</code>, <code>require</code>, <code>verify-ca</code>, <code>verify-full</code>).</td></tr>
+          <tr id="cfg-04-row-limit"><td>Limite righe</td><td><code>db.row_limit</code></td><td><code>100</code></td><td>Numero massimo di righe restituite da ogni query.</td></tr>
+          <tr id="cfg-04-timeout"><td>Timeout della query</td><td><code>db.timeout</code></td><td><code>30</code> s</td><td>Oltre questo tempo la query viene annullata.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="cfg-05" class="ref" data-en="CFG-05 Remote repositories">CFG-05 Repository remoti</h3>
+      <p>Descritti in dettaglio in questa pagina: vedi <a href="#campi">Campi</a>.</p>
+
+      <h3 id="cfg-06" class="ref" data-en="CFG-06 Hooks">CFG-06 Hook</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Campo</th><th scope="col">Chiave</th><th scope="col">Default</th><th scope="col">Descrizione</th></tr></thead>
+        <tbody>
+          <tr id="cfg-06-reminder"><td>Promemoria a fine turno</td><td><code>hooks.reminder</code></td><td><code>true</code></td><td>A fine risposta ricorda il passo successivo del flusso (es. <code>limet-test</code> dopo l’ultimo task).</td></tr>
+          <tr id="cfg-06-intent"><td>Suggerimento del comando dall’intento</td><td><code>hooks.intent</code></td><td><code>true</code></td><td>Se scrivi «c’è un bug…» propone <code>/limet2-copilot:limet-bug</code>.</td></tr>
+          <tr id="cfg-06-changelog"><td>Change log automatico</td><td><code>hooks.changelog</code></td><td><code>true</code></td><td>Annota i file modificati nella change attiva.</td></tr>
+          <tr id="cfg-06-guardrail"><td>Guardrail dei comandi <span class="pill ok">sempre attivo</span></td><td><code>hooks/guardrail</code> (fisso)</td><td>attivo</td><td>Blocca i comandi lanciati dagli agenti che costruiscono, testano, rendono persistenti o distruggono: build e test (<code>mvn</code>, <code>npm test</code>, <code>pytest</code>, <code>cargo build|test</code>…), operazioni persistenti (<code>git commit</code>, <code>git push</code>, <code>git merge</code>, <code>terraform apply</code>…), distruttivi (<code>git reset --hard</code>, <code>git clean</code>, <code>rm -rf</code>…) e merge o chiusura di PR/MR (<code>gh pr merge|close</code>, <code>glab mr merge|close</code>). Non si disattiva; i comandi bloccati li esegui tu.</td></tr>
+          <tr id="cfg-06-snapshot"><td>Snapshot prima della compattazione e ripresa <span class="pill ok">sempre attivo</span></td><td>— (fisso)</td><td>attivo</td><td>Salva lo stato della change prima della compattazione della sessione e lo ripropone alla ripresa.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="cfg-07" class="ref" data-en="CFG-07 Copilot">CFG-07 Copilot</h3>
+      <p class="muted">Sezione informativa: i valori sono rilevati, non modificabili.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Campo</th><th scope="col">Origine</th><th scope="col">Esempio</th><th scope="col">Descrizione</th></tr></thead>
+        <tbody>
+          <tr id="cfg-07-cli"><td>Versione di Copilot CLI</td><td><code>copilot --version</code></td><td><code>1.0.126</code></td><td>Versione rilevata di GitHub Copilot CLI.</td></tr>
+          <tr id="cfg-07-plugin"><td>Stato del plugin</td><td><code>copilot plugin list --json</code></td><td><code>limet2-copilot@limet2-marketplace</code> 1.0.0 · enabled</td><td>Nome, marketplace, versione, stato e sorgente del plugin.</td></tr>
+          <tr id="cfg-07-marketplace"><td>Marketplace registrato</td><td><code>copilot plugin marketplace list</code></td><td><code>limet2-marketplace</code> → <code>marco-scibetta/LIMET2-Copilot</code></td><td>Sorgente da cui arrivano gli aggiornamenti del plugin.</td></tr>
+          <tr id="cfg-07-commands"><td>Comandi da copiare</td><td>—</td><td><code>copilot plugin update limet2-copilot@limet2-marketplace</code></td><td>Aggiornamento (<code>copilot plugin marketplace update limet2-marketplace</code> e <code>copilot plugin update</code>, seguiti dal setup <code>--sync</code>), verifica (<code>copilot plugin list</code>) e disinstallazione (<code>copilot plugin uninstall limet2-copilot@limet2-marketplace</code>, dopo il setup <code>--uninstall</code>).</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 id="cfg-08" class="ref" data-en="CFG-08 Advanced">CFG-08 Avanzate</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th scope="col">Funzione</th><th scope="col">Descrizione</th></tr></thead>
+        <tbody>
+          <tr id="cfg-08-effective"><td>Configurazione effettiva</td><td>Vista YAML in sola lettura dei valori in uso, con l’origine di ognuno (default, file, env). I segreti sono sempre mascherati.</td></tr>
+          <tr id="cfg-08-export"><td>Esporta</td><td>Scarica <code>config.yaml</code> e <code>projects.json</code> in un unico YAML, <strong>senza segreti</strong>.</td></tr>
+          <tr id="cfg-08-import"><td>Importa</td><td>Valida il file, mostra le differenze (vecchio → nuovo) e applica solo dopo conferma. I segreti non sono accettati.</td></tr>
+          <tr id="cfg-08-backup"><td>Backup</td><td>Creato in automatico a ogni salvataggio in <code>LIMET2_HOME\backups</code>; si tengono gli ultimi 10. <em>Ripristina</em> mostra prima le differenze.</td></tr>
+          <tr id="cfg-08-paths"><td>Percorsi dei file</td><td>Sola lettura: <code>config.yaml</code>, <code>secrets.yaml</code>, <code>projects.json</code>, job, backup, venv, Qdrant, log e cartella del plugin. Scrittura atomica: file temporaneo e poi rinomina.</td></tr>
+        </tbody>
+      </table></div>
+    </article>
+
+    <nav class="pager" aria-label="Guida precedente e successiva">
+      <a class="prev" id="pgPrev" href="guida-esempio.html?guida=riferimento-comandi#top"><span class="p-l" data-i18n="prev">← Precedente</span><span class="p-t" data-i18n="prevT">Riferimento comandi</span></a>
+      <a class="next" id="pgNext" href="guida-esempio.html?guida=vscode#top"><span class="p-l" data-i18n="next">Successiva →</span><span class="p-t" data-i18n="nextT">VS Code</span></a>
+    </nav>
+    <footer class="foot">
+      <span>LIMET2-Copilot 1.0.0 · <span data-i18n="footDoc">Guida utente</span> · <span data-i18n="footMock">pagina d’esempio con contenuti dimostrativi</span></span>
+      <span><a href="#top" data-i18n="toTop">Torna su ↑</a> · <a href="dashboard.html#/documentazione" data-i18n="allGuides">Tutte le guide</a></span>
+    </footer>
+  </main>
+
+  <aside class="toc" aria-label="In questa pagina">
+    <h2 data-i18n="tocTitle">In questa pagina</h2>
+    <ul id="tocList"></ul>
+    <div class="toc-actions">
+      <button type="button" id="btnPrint"><svg class="ic sm" aria-hidden="true"><use href="#i-print"></use></svg> <span data-i18n="print">Stampa / PDF</span></button>
+      <a href="#top"><svg class="ic sm" aria-hidden="true"><use href="#i-up"></use></svg> <span data-i18n="toTop2">Inizio pagina</span></a>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="searchIndex">
+[
+  {"g":"Repository remoti","t":"Cos’è e quando usarlo","a":"#cos-e","x":"Integrazione opzionale con GitHub e GitLab, spenta di default e per progetto: leggere issue, aprire bug, PR e MR in bozza."},
+  {"g":"Repository remoti","t":"Prerequisiti","a":"#prerequisiti","x":"Account con ruolo di lettura, token con permessi minimi, rete verso l’URL API, CA PEM. Provider GitHub.com, GitHub Enterprise Server, GitLab.com, GitLab self-managed."},
+  {"g":"Installazione","t":"Installazione del plugin","a":"#installazione","x":"uv, copilot plugin marketplace add marco-scibetta/LIMET2-Copilot, copilot plugin install limet2-copilot@limet2-marketplace, copilot plugin list."},
+  {"g":"Primo avvio e setup","t":"Setup e modalità","a":"#setup","x":"/limet2-copilot:limet-setup, setup.py con uv run, --check, --sync, --repair, --uninstall, --uninstall --purge."},
+  {"g":"Repository remoti","t":"Creare il token","a":"#creare-token","x":"Token dedicato, limitato al repository del progetto, con scadenza."},
+  {"g":"Repository remoti","t":"GitHub: token fine-grained","a":"#token-github","x":"Settings, Developer settings, Personal access tokens, Fine-grained tokens, Only select repositories, resource owner."},
+  {"g":"Repository remoti","t":"GitLab: personal access token","a":"#token-gitlab","x":"Access tokens, scope read_api per leggere, api per scrivere, glpat-, project access token Reporter o Developer."},
+  {"g":"Repository remoti","t":"Permessi minimi","a":"#permessi-minimi","x":"GitHub fine-grained: Issues Read and write, Pull requests Read and write, Contents Read, Metadata Read. GitLab: read_api in lettura, api in scrittura."},
+  {"g":"Repository remoti","t":"Usare una variabile d’ambiente","a":"#token-env","x":"LIMET2_GITHUB_TOKEN, LIMET2_GITLAB_TOKEN, non usare GH_TOKEN o GITHUB_TOKEN, SetEnvironmentVariable, export in .zshrc o .bashrc."},
+  {"g":"Repository remoti","t":"Configurare dalla dashboard","a":"#configurare-dashboard","x":"/limet2-copilot:limet-dashboard, Impostazioni, Repository remoti, Abilita, Rileva da git remote, Test connessione, Salva con anteprima delle differenze."},
+  {"g":"Repository remoti","t":"Campo Abilita","a":"#cfg-05-enabled","x":"vcs.enabled, default false, nessuna chiamata al provider quando è spento."},
+  {"g":"Repository remoti","t":"Campo Provider","a":"#cfg-05-provider","x":"vcs.provider: github, ghes, gitlab, gitlab_sm."},
+  {"g":"Repository remoti","t":"Campo URL API","a":"#cfg-05-api-url","x":"vcs.api_url, https://api.github.com, https://HOST/api/v3, https://gitlab.com/api/v4, https://HOST/api/v4."},
+  {"g":"Repository remoti","t":"Campo Repository","a":"#cfg-05-repo","x":"vcs.repo owner/nome oppure gruppo/progetto o ID numerico, Rileva da git remote origin."},
+  {"g":"Repository remoti","t":"Campo Token","a":"#cfg-05-token","x":"Segreto in sola scrittura in secrets.yaml oppure variabile d’ambiente; mai mostrato, mai nei log, mai al modello. Sostituisci, Rimuovi."},
+  {"g":"Repository remoti","t":"Campo Modalità","a":"#cfg-05-mode","x":"vcs.mode read-only (default) oppure read-write: sola lettura VCS-01 e VCS-02."},
+  {"g":"Repository remoti","t":"Anteprima obbligatoria","a":"#cfg-05-preview","x":"Sempre attiva: ogni scrittura mostra cosa verrà inviato e aspetta un OK esplicito."},
+  {"g":"Repository remoti","t":"Etichette delle issue","a":"#cfg-05-labels","x":"vcs.labels, default bug, issue create da BUG_REPORT."},
+  {"g":"Repository remoti","t":"Sync TASK_LIST → issue","a":"#cfg-05-sync","x":"vcs.sync_tasklist, una sola direzione, checklist della issue, VCS-08."},
+  {"g":"Repository remoti","t":"CA aziendale (PEM)","a":"#cfg-05-ca","x":"vcs.ca_file, certificato, proxy, TLS, file .pem o .crt."},
+  {"g":"Repository remoti","t":"Timeout delle chiamate","a":"#cfg-05-timeout","x":"vcs.timeout, default 20 secondi."},
+  {"g":"Repository remoti","t":"Test connessione","a":"#cfg-05-test","x":"Identità, accesso al repository, permessi effettivi, limite di chiamate rate limit, versione GitLab, TLS."},
+  {"g":"Repository remoti","t":"Operazioni VCS-01…VCS-08","a":"#operazioni","x":"Leggere issue, commenti, creare issue, commento di chiusura, PR/MR in bozza draft, descrizione, report di revisione, sync checklist."},
+  {"g":"Repository remoti","t":"Sicurezza","a":"#sicurezza","x":"Anteprima e OK esplicito, mai push, mai merge, token mai al modello, opt-in per progetto."},
+  {"g":"Repository remoti","t":"Flusso di una scrittura","a":"#flusso-scrittura","x":"Anteprima, OK utente, Scrittura API, Annulla: nessuna chiamata."},
+  {"g":"Risoluzione problemi","t":"401 Bad credentials","a":"#rp-vcs-401","x":"Token scaduto o revocato, variabile d’ambiente vuota: Sostituisci il token."},
+  {"g":"Risoluzione problemi","t":"403 Resource not accessible","a":"#rp-vcs-403","x":"Permessi insufficienti, approvazione dell’organizzazione, SSO SAML."},
+  {"g":"Risoluzione problemi","t":"404 Not Found sul repository","a":"#rp-vcs-404","x":"Nome del repository errato o non incluso nel token."},
+  {"g":"Risoluzione problemi","t":"CERTIFICATE_VERIFY_FAILED","a":"#rp-vcs-tls","x":"Certificato interno o proxy aziendale: imposta la CA aziendale PEM."},
+  {"g":"Risoluzione problemi","t":"Rate limit exceeded","a":"#rp-vcs-rate","x":"403 o 429, chiamate esaurite, attendi il reset."},
+  {"g":"Risoluzione problemi","t":"Ollama non raggiungibile","a":"#rp-ollama","x":"Connessione rifiutata su 127.0.0.1:11434: ollama serve."},
+  {"g":"Risoluzione problemi","t":"Qdrant del plugin","a":"#rp-qdrant","x":"GET /readyz su 127.0.0.1:6433, Integrazioni, Avvia, setup --repair."},
+  {"g":"Risoluzione problemi","t":"Ambiente del plugin non allineato","a":"#rp-ambiente","x":"venv e uv.lock dopo copilot plugin update: setup --sync."},
+  {"g":"FAQ","t":"Domande frequenti","a":"#faq","x":"Spento di default, push e merge, GitHub Enterprise Server senza fine-grained, login di gh, provider diversi, sync."},
+  {"g":"Impostazioni","t":"Porta della dashboard","a":"#cfg-01-port","x":"general.dashboard.port, default 8787, 127.0.0.1, riavvio."},
+  {"g":"Impostazioni","t":"Qdrant gestito dal plugin","a":"#cfg-02-qdrant-managed","x":"infra.qdrant.managed, Qdrant nativo, porta 6433, Qdrant esterno."},
+  {"g":"Impostazioni","t":"Password del database","a":"#cfg-04-password","x":"db.password segreto in sola scrittura, secrets.yaml."},
+  {"g":"Impostazioni","t":"Guardrail dei comandi","a":"#cfg-06-guardrail","x":"Sempre attivo: blocca build, test, git commit, git push, git reset --hard, merge di PR/MR."},
+  {"g":"Impostazioni","t":"Rimuovi progetto","a":"#cfg-03-remove","x":"Doppia conferma con lo slug, la collection CRB_ non viene cancellata."},
+  {"g":"Impostazioni","t":"Backup e ripristino","a":"#cfg-08-backup","x":"Backup automatico a ogni salvataggio, ultimi 10, Ripristina con differenze, Esporta senza segreti, Importa."},
+  {"g":"Workflow","t":"Ciclo di una change","a":"guida-esempio.html?guida=workflow#top","x":"limet-new, CHANGE_PROPOSAL, SPEC, PLAN, TASK_LIST, limet-task, limet-test, limet-archive."},
+  {"g":"Riferimento comandi","t":"Skill e comandi","a":"guida-esempio.html?guida=riferimento-comandi#top","x":"/limet2-copilot:limet-new, limet-bug, limet-task, limet-test, limet-archive, limet-analyze, copilot -C -i."},
+  {"g":"Project init e re-index","t":"Init e re-index di un progetto","a":"guida-esempio.html?guida=project-init#top","x":"Re-index incrementale, force, clean, Graphify, collection CRB_."},
+  {"g":"Dashboard","t":"Home e composer","a":"guida-esempio.html?guida=dashboard#top","x":"Composer, Prepara, Copia, azioni rapide, Ctrl+K Cerca, Ctrl+N Nuovo, Ctrl+, Impostazioni."},
+  {"g":"VS Code","t":"Uso da VS Code","a":"guida-esempio.html?guida=vscode#top","x":"Agent mode, slash command /limet2-copilot:limet-new, destinazione dei comandi VS Code."},
+  {"g":"Panoramica","t":"Cos’è LIMET2-Copilot","a":"guida-esempio.html?guida=panoramica#top","x":"Plugin di GitHub Copilot CLI, knowledge base Qdrant, Ollama, Graphify, artefatti limet/changes."},
+  {"g":"Note di rilascio","t":"Versione 1.0.0","a":"guida-esempio.html?guida=note-di-rilascio#top","x":"Prima versione: dashboard, setup con uv, Qdrant nativo, repository remoti opt-in."}
+]
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage non disponibile */ } };
+  const LS_LANG = 'limet2-guide-lang', LS_OS = 'limet2-guide-os';
+  const CURRENT = 'repository-remoti';
+  const GUIDES = [
+    { s: 'panoramica', it: 'Panoramica', en: 'Overview', a: 'top' },
+    { s: 'installazione', it: 'Installazione', en: 'Installation', a: 'installazione' },
+    { s: 'primo-avvio', it: 'Primo avvio e setup', en: 'First run and setup', a: 'setup' },
+    { s: 'dashboard', it: 'Dashboard', en: 'Dashboard', a: 'top' },
+    { s: 'impostazioni', it: 'Impostazioni', en: 'Settings', a: 'riferimento-campi' },
+    { s: 'project-init', it: 'Project init e re-index', en: 'Project init and re-index', a: 'top' },
+    { s: 'workflow', it: 'Workflow', en: 'Workflow', a: 'top' },
+    { s: 'riferimento-comandi', it: 'Riferimento comandi', en: 'Command reference', a: 'top' },
+    { s: 'repository-remoti', it: 'Repository remoti GitHub/GitLab', en: 'Remote repositories GitHub/GitLab', a: 'top' },
+    { s: 'vscode', it: 'VS Code', en: 'VS Code', a: 'top' },
+    { s: 'risoluzione-problemi', it: 'Risoluzione problemi', en: 'Troubleshooting', a: 'risoluzione-problemi' },
+    { s: 'faq', it: 'FAQ', en: 'FAQ', a: 'faq' },
+    { s: 'note-di-rilascio', it: 'Note di rilascio', en: 'Release notes', a: 'top' }
+  ];
+  const I18N = {
+    it: {
+      skip: 'Vai al contenuto', navToggle: 'Apri il catalogo delle guide', closeNav: 'Chiudi il catalogo delle guide', brandSub: '· Guida utente',
+      searchLabel: 'Cerca nella documentazione', searchPh: 'Cerca nella documentazione…', back: 'Torna alla dashboard', catalog: 'Guide',
+      navFoot: 'Versione della documentazione', navFoot2: 'aggiornata il', cDocs: 'Documentazione', cSettings: 'Impostazioni',
+      cPage: 'Repository remoti (GitHub/GitLab)', tocTitle: 'In questa pagina', prev: '← Precedente', next: 'Successiva →',
+      footDoc: 'Guida utente', footMock: 'pagina d’esempio con contenuti dimostrativi', toTop: 'Torna su ↑', allGuides: 'Tutte le guide',
+      print: 'Stampa / PDF', toTop2: 'Inizio pagina', title: 'Repository remoti (GitHub/GitLab) · Guida LIMET2-Copilot',
+      copy: 'Copia', copied: 'Copiato', toastCopy: 'Copiato negli appunti', toastLink: 'Link alla sezione copiato',
+      copyFail: 'Copia non riuscita: seleziona il testo e usa Ctrl+C', anchorLabel: 'Link permanente a questa sezione',
+      noRes: 'Nessun risultato per', resFoot: '↑↓ per scegliere · Invio per aprire · Esc per chiudere', results: 'risultati', result: 'risultato',
+      reqTag: 'richiesta', navLabel: 'Catalogo delle guide', crumbsLabel: 'Percorso', pagerLabel: 'Guida precedente e successiva', resLabel: 'Risultati della ricerca',
+      callout: { note: 'Nota', tip: 'Suggerimento', warn: 'Attenzione', danger: 'Pericolo' },
+      reqNotice: (t, a) => 'Hai aperto la guida «' + esc(t) + '». In questo mockup tutte le guide puntano a questa pagina d’esempio, che mostra il formato della documentazione.' + (a ? ' <a href="#' + a + '">Vai alla sezione corrispondente</a>.' : ''),
+      langNotice: ''
+    },
+    en: {
+      skip: 'Skip to content', navToggle: 'Open the guide catalog', closeNav: 'Close the guide catalog', brandSub: '· User guide',
+      searchLabel: 'Search the documentation', searchPh: 'Search the documentation…', back: 'Back to dashboard', catalog: 'Guides',
+      navFoot: 'Documentation version', navFoot2: 'updated on', cDocs: 'Documentation', cSettings: 'Settings',
+      cPage: 'Remote repositories (GitHub/GitLab)', tocTitle: 'On this page', prev: '← Previous', next: 'Next →',
+      footDoc: 'User guide', footMock: 'sample page with demo content', toTop: 'Back to top ↑', allGuides: 'All guides',
+      print: 'Print / PDF', toTop2: 'Top of page', title: 'Remote repositories (GitHub/GitLab) · LIMET2-Copilot guide',
+      copy: 'Copy', copied: 'Copied', toastCopy: 'Copied to clipboard', toastLink: 'Section link copied',
+      copyFail: 'Copy failed: select the text and press Ctrl+C', anchorLabel: 'Permanent link to this section',
+      noRes: 'No results for', resFoot: '↑↓ to choose · Enter to open · Esc to close', results: 'results', result: 'result',
+      reqTag: 'requested', navLabel: 'Guide catalog', crumbsLabel: 'Breadcrumb', pagerLabel: 'Previous and next guide', resLabel: 'Search results',
+      callout: { note: 'Note', tip: 'Tip', warn: 'Warning', danger: 'Danger' },
+      reqNotice: (t, a) => 'You opened the guide “' + esc(t) + '”. In this mockup every guide points to this sample page, which shows the documentation format.' + (a ? ' <a href="#' + a + '">Go to the matching section</a>.' : ''),
+      langNotice: 'English: navigation, headings and labels are translated. In this sample the body text is available in Italian only.'
+    }
+  };
+
+  const params = new URLSearchParams(location.search);
+  const pLang = params.get('lang');
+  let lang = pLang === 'en' || pLang === 'it' ? pLang : (lsGet(LS_LANG) === 'en' ? 'en' : 'it');
+  const T = () => I18N[lang];
+  const reqSlug = params.get('guida');
+  const req = GUIDES.find(g => g.s === reqSlug && g.s !== CURRENT) || null;
+  const curIdx = GUIDES.findIndex(g => g.s === CURRENT);
+  const gName = g => g[lang] || g.it;
+  const withLang = href => {
+    if (lang !== 'en') return href;
+    const h = href.indexOf('#'), base = h < 0 ? href : href.slice(0, h), frag = h < 0 ? '' : href.slice(h);
+    return base + (base.includes('?') ? '&' : '?') + 'lang=en' + frag;
+  };
+  const guideHref = g => withLang('guida-esempio.html' + (g.s === CURRENT ? '' : '?guida=' + g.s) + '#' + g.a);
+
+  /* ---------- toast e appunti ---------- */
+  let toastTimer = 0;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  async function copyText(text) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch (e) { /* fallback sotto */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- titoli: testo, ancore permanenti ---------- */
+  const headings = $$('.doc h1, .doc h2, .doc h3');
+  const hId = h => h.id || (h.parentElement && h.parentElement.id) || '';
+  headings.forEach(h => {
+    const span = document.createElement('span');
+    span.className = 'htext';
+    while (h.firstChild) span.appendChild(h.firstChild);
+    h.appendChild(span);
+    h.dataset.itHtml = span.innerHTML;
+    const id = hId(h);
+    if (id && h.tagName !== 'H1') {
+      const a = document.createElement('a');
+      a.className = 'anchor'; a.href = '#' + id; a.textContent = '#';
+      h.appendChild(a);
+    }
+  });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a.anchor');
+    if (!a) return;
+    e.preventDefault();
+    const id = a.getAttribute('href').slice(1);
+    if (location.hash !== '#' + id) location.hash = id;
+    copyText(location.href.split('#')[0] + '#' + id).then(ok => toast(ok ? T().toastLink : T().copyFail));
+  });
+
+  /* ---------- catalogo delle guide ---------- */
+  function renderNav() {
+    $('#navList').innerHTML = GUIDES.map(g => {
+      const cur = g.s === CURRENT, rq = req && g.s === req.s;
+      return '<li><a href="' + esc(guideHref(g)) + '"' + (cur ? ' aria-current="page"' : '') + (rq ? ' class="requested"' : '') + '>' +
+        '<span>' + esc(gName(g)) + '</span>' + (rq ? '<span class="tag">' + esc(T().reqTag) + '</span>' : '') + '</a></li>';
+    }).join('');
+  }
+
+  /* ---------- indice "In questa pagina" ---------- */
+  const tocItems = headings.filter(h => h.tagName !== 'H1' && !h.classList.contains('ref') && !h.closest('.field'))
+    .map(h => ({ h, id: hId(h), l: h.tagName === 'H2' ? 2 : 3 }));
+  function renderToc() {
+    const html = tocItems.map(it => '<li class="l' + it.l + '"><a href="#' + esc(it.id) + '">' + esc(it.h.querySelector('.htext').textContent) + '</a></li>').join('');
+    $('#tocList').innerHTML = html;
+    $('#tocMobileList').innerHTML = html;
+    spy();
+  }
+  let spyQueued = false;
+  function spy() {
+    spyQueued = false;
+    if (!tocItems.length) return;
+    const y = $('.hdr').offsetHeight + 28;
+    let cur = tocItems[0];
+    for (const it of tocItems) { if (it.h.getBoundingClientRect().top - y <= 0) cur = it; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = tocItems[tocItems.length - 1];
+    $$('#tocList a').forEach(a => {
+      const on = a.getAttribute('href') === '#' + cur.id;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+    const toc = $('.toc'), act = $('#tocList a.active');
+    if (act && toc.offsetParent !== null) {
+      const r = act.getBoundingClientRect(), tr = toc.getBoundingClientRect();
+      if (r.top < tr.top + 40 || r.bottom > tr.bottom - 40) toc.scrollTop += r.top - tr.top - tr.height / 2;
+    }
+  }
+  window.addEventListener('scroll', () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }, { passive: true });
+  $('#tocMobileList').addEventListener('click', e => { if (e.target.closest('a')) $('#tocMobile').open = false; });
+
+  /* ---------- schede per sistema operativo ---------- */
+  function detectOS() {
+    const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '';
+    if (/mac/i.test(p)) return 'mac';
+    if (/linux|x11|cros/i.test(p) && !/android/i.test(p)) return 'linux';
+    return 'win';
+  }
+  const groups = $$('.tabs').map((g, gi) => {
+    const tabs = $$('[role="tab"]', g), panels = $$('[role="tabpanel"]', g);
+    tabs.forEach(t => {
+      const p = panels.find(x => x.dataset.os === t.dataset.os);
+      t.id = 'tab-' + gi + '-' + t.dataset.os; p.id = 'panel-' + gi + '-' + t.dataset.os;
+      t.setAttribute('aria-controls', p.id); p.setAttribute('aria-labelledby', t.id); p.dataset.label = t.textContent;
+    });
+    return { tabs, panels };
+  });
+  function setOS(os) {
+    groups.forEach(({ tabs, panels }) => {
+      tabs.forEach(t => { const on = t.dataset.os === os; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+      panels.forEach(p => { p.hidden = p.dataset.os !== os; });
+    });
+    lsSet(LS_OS, os);
+  }
+  setOS(['win', 'mac', 'linux'].includes(lsGet(LS_OS)) ? lsGet(LS_OS) : detectOS());
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.tabs [role="tab"]');
+    if (!t) return;
+    const before = t.getBoundingClientRect().top;
+    setOS(t.dataset.os);
+    const after = t.getBoundingClientRect().top;
+    if (Math.abs(after - before) > 1) window.scrollBy(0, after - before);
+  });
+  document.addEventListener('keydown', e => {
+    const t = e.target.closest && e.target.closest('.tabs [role="tab"]');
+    if (!t || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const list = $$('[role="tab"]', t.parentElement), i = list.indexOf(t);
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+    setOS(list[n].dataset.os); list[n].focus();
+  });
+
+  /* ---------- blocchi di codice: Copia ---------- */
+  $$('.code').forEach(c => {
+    const head = $('.c-head', c);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'copy-btn';
+    btn.innerHTML = '<svg class="ic sm" aria-hidden="true"><use href="#i-copy"></use></svg><span></span>';
+    head.appendChild(btn);
+    btn.addEventListener('click', async () => {
+      const ok = await copyText($('pre', c).textContent.replace(/\n+$/, ''));
+      toast(ok ? T().toastCopy : T().copyFail);
+      if (!ok) return;
+      btn.classList.add('done'); $('span', btn).textContent = T().copied;
+      setTimeout(() => { btn.classList.remove('done'); $('span', btn).textContent = T().copy; }, 1600);
+    });
+  });
+
+  /* ---------- ricerca client-side ---------- */
+  const INDEX = JSON.parse($('#searchIndex').textContent);
+  const norm1 = c => { const n = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return n.length === 1 ? n : (n[0] || c); };
+  const normStr = s => s.split('').map(norm1).join('');
+  INDEX.forEach(e => { e.nt = normStr(e.t); e.nx = normStr(e.x); e.ng = normStr(e.g); e.here = e.a.charAt(0) === '#'; });
+  const q = $('#q'), ul = $('#results');
+  const sr = document.createElement('div');
+  sr.className = 'sr-only'; sr.setAttribute('aria-live', 'polite'); q.parentElement.appendChild(sr);
+  let res = [], sel = -1, toks = [];
+  function hl(orig, normed) {
+    const rs = [];
+    toks.forEach(tk => { let i = normed.indexOf(tk); while (i >= 0) { rs.push([i, i + tk.length]); i = normed.indexOf(tk, i + tk.length); } });
+    rs.sort((a, b) => a[0] - b[0]);
+    const m = [];
+    rs.forEach(r => { if (m.length && r[0] <= m[m.length - 1][1]) m[m.length - 1][1] = Math.max(m[m.length - 1][1], r[1]); else m.push(r.slice()); });
+    let out = '', p = 0;
+    m.forEach(([a, b]) => { out += esc(orig.slice(p, a)) + '<mark>' + esc(orig.slice(a, b)) + '</mark>'; p = b; });
+    return out + esc(orig.slice(p));
+  }
+  function snip(e) {
+    let first = -1;
+    toks.forEach(tk => { const i = e.nx.indexOf(tk); if (i >= 0 && (first < 0 || i < first)) first = i; });
+    const start = Math.max(0, (first < 0 ? 0 : first) - 40), end = Math.min(e.x.length, start + 130);
+    return (start > 0 ? '…' : '') + hl(e.x.slice(start, end), e.nx.slice(start, end)) + (end < e.x.length ? '…' : '');
+  }
+  function search() {
+    const raw = q.value.trim();
+    toks = normStr(raw).split(/[\s,;:]+/).filter(t => t.length >= 2);
+    if (!toks.length) { close(); return; }
+    res = INDEX.map(e => {
+      let s = 0;
+      for (const tk of toks) {
+        const inT = e.nt.includes(tk), inX = e.nx.includes(tk), inG = e.ng.includes(tk);
+        if (!inT && !inX && !inG) return null;
+        s += (inT ? 6 : 0) + (inX ? 2 : 0) + (inG ? 1 : 0) + (e.nt.startsWith(tk) ? 2 : 0);
+      }
+      return { e, s: s + (e.here ? 0.5 : 0) };
+    }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 8).map(r => r.e);
+    sel = res.length ? 0 : -1;
+    render(raw);
+  }
+  function render(raw) {
+    ul.innerHTML = res.length
+      ? res.map((e, i) => '<li role="none"><a role="option" id="res-' + i + '" href="' + esc(e.here ? e.a : withLang(e.a)) + '" aria-selected="' + (i === sel) + '">' +
+          '<span class="r-g">' + esc(e.g) + '</span><span class="r-t">' + hl(e.t, e.nt) + '</span><span class="r-x">' + snip(e) + '</span></a></li>').join('') +
+        '<li role="none" class="r-foot" aria-hidden="true">' + res.length + ' ' + (res.length === 1 ? T().result : T().results) + ' · ' + esc(T().resFoot) + '</li>'
+      : '<li role="none" class="r-empty">' + esc(T().noRes) + ' «' + esc(raw) + '»</li>';
+    ul.classList.add('open'); q.setAttribute('aria-expanded', 'true');
+    if (sel >= 0) q.setAttribute('aria-activedescendant', 'res-' + sel); else q.removeAttribute('aria-activedescendant');
+    sr.textContent = res.length ? res.length + ' ' + (res.length === 1 ? T().result : T().results) : T().noRes + ' ' + raw;
+  }
+  function move(d) {
+    if (!res.length) return;
+    sel = (sel + d + res.length) % res.length;
+    $$('[role="option"]', ul).forEach((a, i) => a.setAttribute('aria-selected', String(i === sel)));
+    q.setAttribute('aria-activedescendant', 'res-' + sel);
+    const a = $('#res-' + sel); if (a) a.scrollIntoView({ block: 'nearest' });
+  }
+  function close() { ul.classList.remove('open'); q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); }
+  function openTarget(id) {
+    const el = id && document.getElementById(id);
+    if (!el) return null;
+    const d = el.tagName === 'DETAILS' ? el : el.closest('details');
+    if (d) d.open = true;
+    return el;
+  }
+  function goTo(e) {
+    close();
+    if (!e.here) { location.href = withLang(e.a); return; }
+    const el = openTarget(e.a.slice(1));
+    if (location.hash === e.a && el) el.scrollIntoView(); else location.hash = e.a;
+  }
+  q.addEventListener('input', search);
+  q.addEventListener('focus', () => { if (q.value.trim()) search(); });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (!ul.classList.contains('open')) search(); else move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter') { if (res.length && ul.classList.contains('open')) { e.preventDefault(); goTo(res[sel < 0 ? 0 : sel]); } }
+    else if (e.key === 'Escape') { e.preventDefault(); if (ul.classList.contains('open')) close(); else { q.value = ''; q.blur(); } }
+  });
+  ul.addEventListener('mousedown', e => { if (e.target.closest('a')) e.preventDefault(); });
+  ul.addEventListener('click', e => {
+    const a = e.target.closest('a[role="option"]');
+    if (!a) return;
+    e.preventDefault(); goTo(res[Number(a.id.slice(4))]);
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.search')) close(); });
+
+  /* ---------- catalogo a scomparsa (< 900px) ---------- */
+  const navBtn = $('#navToggle');
+  function setNav(open) {
+    document.body.classList.toggle('nav-open', open);
+    navBtn.setAttribute('aria-expanded', String(open));
+    navBtn.setAttribute('aria-label', open ? T().closeNav : T().navToggle);
+    if (open) { const a = $('#navList a[aria-current]'); if (a) a.focus(); }
+  }
+  navBtn.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+  $('#scrim').addEventListener('click', () => setNav(false));
+  $('#nav').addEventListener('click', e => { if (e.target.closest('a')) setNav(false); });
+  window.addEventListener('resize', () => { if (window.innerWidth > 900 && document.body.classList.contains('nav-open')) setNav(false); });
+
+  /* ---------- scorciatoie globali ---------- */
+  const typing = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  document.addEventListener('keydown', e => {
+    if (((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing(e.target))) {
+      e.preventDefault(); q.focus(); q.select(); return;
+    }
+    if (e.key === 'Escape' && document.body.classList.contains('nav-open')) { setNav(false); navBtn.focus(); }
+  });
+
+  /* ---------- stampa ---------- */
+  let printState = [];
+  window.addEventListener('beforeprint', () => { printState = $$('details').map(d => [d, d.open]); printState.forEach(([d]) => { d.open = true; }); });
+  window.addEventListener('afterprint', () => { printState.forEach(([d, o]) => { d.open = o; }); printState = []; });
+  $('#btnPrint').addEventListener('click', () => window.print());
+
+  /* ---------- lingua IT/EN ---------- */
+  function applyLang(save) {
+    const D = T();
+    document.documentElement.lang = lang;
+    document.title = D.title;
+    $$('[data-i18n]').forEach(el => { const v = D[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
+    $$('[data-i18n-label]').forEach(el => { const v = D[el.dataset.i18nLabel]; if (typeof v === 'string') el.setAttribute('aria-label', v); });
+    $$('[data-i18n-ph]').forEach(el => { el.placeholder = D[el.dataset.i18nPh]; });
+    [['#nav', 'navLabel'], ['.crumbs', 'crumbsLabel'], ['.pager', 'pagerLabel'], ['#results', 'resLabel'], ['.toc', 'tocTitle']].forEach(([s, k]) => { const el = $(s); if (el) el.setAttribute('aria-label', D[k]); });
+    $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    headings.forEach(h => {
+      const span = $('.htext', h);
+      span.innerHTML = lang === 'en' && h.dataset.en ? esc(h.dataset.en) : h.dataset.itHtml;
+      const a = $('.anchor', h); if (a) a.setAttribute('aria-label', D.anchorLabel + ': ' + span.textContent);
+    });
+    $$('.callout').forEach(c => { const k = ['note', 'tip', 'warn', 'danger'].find(x => c.classList.contains(x)); const t = $('.c-title', c); if (k && t) t.textContent = D.callout[k]; });
+    $$('.copy-btn').forEach(b => { if (!b.classList.contains('done')) $('span', b).textContent = D.copy; b.setAttribute('aria-label', D.copy + ': ' + $('.c-head > span', b.parentElement).textContent); });
+    const prev = GUIDES[curIdx - 1], next = GUIDES[curIdx + 1];
+    $('#pgPrev').href = guideHref(prev); $('#pgPrev .p-t').textContent = gName(prev);
+    $('#pgNext').href = guideHref(next); $('#pgNext .p-t').textContent = gName(next);
+    navBtn.setAttribute('aria-label', document.body.classList.contains('nav-open') ? D.closeNav : D.navToggle);
+    const rn = $('#reqNotice');
+    if (req) { rn.innerHTML = D.reqNotice(gName(req), req.a !== 'top' ? req.a : ''); rn.classList.add('show'); }
+    const ln = $('#langNotice');
+    ln.textContent = D.langNotice; ln.classList.toggle('show', !!D.langNotice);
+    renderNav(); renderToc();
+    if (ul.classList.contains('open')) search();
+    if (save) {
+      lsSet(LS_LANG, lang);
+      const p = new URLSearchParams(location.search);
+      if (lang === 'en') p.set('lang', 'en'); else p.delete('lang');
+      const qs = p.toString();
+      try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) { /* file:// in alcuni browser */ }
+    }
+  }
+  $$('.lang button').forEach(b => b.addEventListener('click', () => { if (b.dataset.lang !== lang) { lang = b.dataset.lang; applyLang(true); } }));
+
+  /* ---------- avvio ---------- */
+  applyLang(false);
+  window.addEventListener('hashchange', () => { openTarget(decodeURIComponent(location.hash.slice(1))); });
+  if (location.hash.length > 1) {
+    const el = openTarget(decodeURIComponent(location.hash.slice(1)));
+    if (el) requestAnimationFrame(() => { el.scrollIntoView({ behavior: 'instant', block: 'start' }); spy(); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -20,7 +20,7 @@ Sviluppo di LIMET2-Copilot. Le regole qui vincolano lo sviluppo; gli utenti del 
 Dalla radice del repository, in PowerShell:
 
 ```powershell
-$env:UV_PROJECT_ENVIRONMENT = ".dev-home\venv"
+$env:UV_PROJECT_ENVIRONMENT = "$PWD\.dev-home\venv"
 uv sync --project plugins/limet2-copilot
 ```
 
