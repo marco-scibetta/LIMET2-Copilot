@@ -45,6 +45,8 @@ FILE = [
     "plugins/limet2-copilot/lib/limet2/registry.py",
     "plugins/limet2-copilot/lib/limet2/secrets.py",
     "tests/unit/test_secrets.py",
+    "plugins/limet2-copilot/lib/limet2/qdrant_ctl.py",
+    "tests/unit/test_qdrant_ctl.py",
     "pytest.ini",
 ]
 
