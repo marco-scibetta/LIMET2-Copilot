@@ -33,6 +33,11 @@ FILE = [
     ".github/plugin/marketplace.json",
     "plugins/limet2-copilot/plugin.json",
     "tests/fixtures/schemas/plugin.schema.json",
+    "plugins/limet2-copilot/pyproject.toml",
+    "plugins/limet2-copilot/uv.lock",
+    "plugins/limet2-copilot/qdrant.lock",
+    "tools/update_qdrant_lock.py",
+    "pytest.ini",
 ]
 
 IGNORATI = [

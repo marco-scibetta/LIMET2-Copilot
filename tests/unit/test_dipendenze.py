@@ -1,5 +1,6 @@
-"""Pinned dependency tests (ST-01, TST-13). T04 adds test_qdrant_lock_formato."""
+"""Pinned dependency tests (ST-01, ST-02, TST-13)."""
 
+import json
 import re
 import shutil
 import subprocess
@@ -10,6 +11,8 @@ import pytest
 
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "limet2-copilot"
 PYPROJECT = PLUGIN / "pyproject.toml"
+QDRANT_LOCK = PLUGIN / "qdrant.lock"
+CHIAVI_PIATTAFORMA = {"windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-aarch64"}
 
 
 def _nome(requisito: str) -> str:
@@ -32,6 +35,37 @@ def _controlla(dati: dict) -> list[str]:
     if mancanti:
         errori.append(f"gruppo dev incompleto: mancano {sorted(mancanti)}")
     return errori
+
+
+def _controlla_lock(dati: dict) -> list[str]:
+    errori = []
+    if not re.fullmatch(r"\d+\.\d+\.\d+", str(dati.get("version", ""))):
+        errori.append("version non valida")
+    assets = dati.get("assets", {})
+    if set(assets) != CHIAVI_PIATTAFORMA:
+        errori.append(f"piattaforme errate: {sorted(assets)}")
+    for chiave, voce in assets.items():
+        if not voce.get("name"):
+            errori.append(f"{chiave}: name mancante")
+        if not re.fullmatch(r"[0-9a-f]{64}", voce.get("sha256", "")):
+            errori.append(f"{chiave}: sha256 non valido")
+    return errori
+
+
+def test_qdrant_lock_formato():
+    dati = json.loads(QDRANT_LOCK.read_text(encoding="utf-8"))
+    assert _controlla_lock(dati) == []
+    assert dati["version"] == "1.20.4"
+    # Linux must use the static musl build (DEC-60).
+    assert "musl" in dati["assets"]["linux-x86_64"]["name"]
+    assert "musl" in dati["assets"]["linux-aarch64"]["name"]
+
+
+def test_qdrant_lock_formato_rileva_sha256_corto():
+    dati = json.loads(QDRANT_LOCK.read_text(encoding="utf-8"))
+    dati["assets"]["macos-aarch64"]["sha256"] = dati["assets"]["macos-aarch64"]["sha256"][:63]
+    errori = _controlla_lock(dati)
+    assert any("macos-aarch64" in e and "sha256" in e for e in errori)
 
 
 def test_pyproject_vincoli():
