@@ -1,6 +1,8 @@
-"""Repository packaging tests (TST-13). T01: .gitignore and tree; T16 adds the rest."""
+"""Repository packaging tests (TST-13): tree, catalog, manifest, versions, no Claude traces, no state."""
 
 import json
+import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -166,3 +168,120 @@ def test_plugin_json_schema():
     assert list(validatore.iter_errors(nome_errato)), "il pattern del nome non è applicato"
     senza_schema = {k: v for k, v in manifest.items() if k != "$schema"}
     assert list(validatore.iter_errors(senza_schema)), "$schema deve essere obbligatorio"
+
+
+PLUGIN = RADICE / "plugins" / "limet2-copilot"
+CONTRIBUTING = RADICE / "CONTRIBUTING.md"
+
+
+def _tracce_claude(radice: Path) -> list[str]:
+    """Every file or folder name and every line containing "claude", in any letter case (RM-04)."""
+    trovate = []
+    for percorso in sorted(radice.rglob("*")):
+        relativo = percorso.relative_to(radice).as_posix()
+        if "claude" in relativo.lower():
+            trovate.append(f"{relativo}: nel nome")
+        if percorso.is_file():
+            for n, riga in enumerate(percorso.read_bytes().lower().split(b"\n"), start=1):
+                if b"claude" in riga:
+                    trovate.append(f"{relativo}:{n}")
+    return trovate
+
+
+def test_nessuna_traccia_claude(tmp_path):
+    trovate = _tracce_claude(PLUGIN)
+    assert not trovate, "tracce di Claude nel plugin (RM-04): " + "; ".join(trovate)
+
+    # The guardrail must really catch the cases of RM-04.
+    (tmp_path / "setup.py").write_text("x = 1\n# come CLAUDE_PLUGIN_ROOT\n", encoding="utf-8")
+    assert _tracce_claude(tmp_path) == ["setup.py:2"]
+    (tmp_path / ".claude-plugin").mkdir()
+    (tmp_path / ".claude-plugin" / "plugin.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "CLAUDE.md").write_text("", encoding="utf-8")
+    nomi = [t for t in _tracce_claude(tmp_path) if t.endswith("nel nome")]
+    assert sorted(nomi) == [
+        ".claude-plugin/plugin.json: nel nome",
+        ".claude-plugin: nel nome",
+        "CLAUDE.md: nel nome",
+    ]
+
+
+def _errore_tag(tag: str, versione: str) -> str | None:
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        return f"il tag '{tag}' non ha la forma vX.Y.Z"
+    if tag[1:] != versione:
+        return f"il tag '{tag}' non coincide con la versione {versione}"
+    return None
+
+
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_REF_TYPE") != "tag",
+    reason="GITHUB_REF_TYPE non è 'tag': il controllo vale solo su un tag (RM-05)",
+)
+def test_tag_coerente():
+    errore = _errore_tag(os.environ.get("GITHUB_REF_NAME", ""), _json(MANIFEST)["version"])
+    assert errore is None, errore
+
+
+def test_errore_tag():
+    assert _errore_tag("v0.1.0", "0.1.0") is None
+    assert "non coincide" in _errore_tag("v0.2.0", "0.1.0")
+    assert "non ha la forma" in _errore_tag("0.1.0", "0.1.0")
+    assert "non ha la forma" in _errore_tag("v0.1", "0.1.0")
+    assert "non ha la forma" in _errore_tag("", "0.1.0")
+
+
+NOMI_DI_STATO = {".dev-home", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", "node_modules"}
+SUFFISSI_DI_STATO = {".pyc", ".tmp", ".log", ".db", ".sqlite", ".pid"}
+
+
+def _stato_nel_plugin(radice: Path) -> list[str]:
+    return [
+        p.relative_to(radice).as_posix()
+        for p in sorted(radice.rglob("*"))
+        if p.name in NOMI_DI_STATO or (p.is_file() and p.suffix.lower() in SUFFISSI_DI_STATO)
+    ]
+
+
+def test_bug_16_nessuno_stato_nel_plugin(albero_plugin_invariato, tmp_path):
+    stato = _stato_nel_plugin(albero_plugin_invariato)
+    assert not stato, "stato dentro la cartella del plugin (RM-06): " + ", ".join(stato)
+
+    # The check must really catch state (BUG-16: a venv created inside the plugin).
+    (tmp_path / ".dev-home" / "venv").mkdir(parents=True)
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / "x.pyc").write_bytes(b"")
+    (tmp_path / "lib" / "x.py").write_text("", encoding="utf-8")
+    assert _stato_nel_plugin(tmp_path) == [".dev-home", "lib/x.pyc"]
+
+
+COMANDI_CONTRIBUTING = [
+    '$env:UV_PROJECT_ENVIRONMENT = "$PWD\\.dev-home\\venv"',
+    "uv sync --project plugins/limet2-copilot --frozen",
+    "uv run --project plugins/limet2-copilot --frozen pytest tests/<area>/test_x.py",
+    "uv run --project plugins/limet2-copilot --frozen pytest tests/<area>/test_x.py::test_y",
+    "copilot --plugin-dir plugins/limet2-copilot",
+    "copilot plugin disable limet2-copilot",
+    "copilot plugin enable limet2-copilot",
+]
+
+
+def _problemi_contributing(testo: str) -> list[str]:
+    problemi = [f"manca il comando: {c}" for c in COMANDI_CONTRIBUTING if c not in testo]
+    problemi += [
+        f"riga {n}: pip install (solo uv, DEC-12)"
+        for n, riga in enumerate(testo.splitlines(), start=1)
+        if re.search(r"\bpip3?\s+install\b", riga, re.IGNORECASE)
+    ]
+    return problemi
+
+
+def test_contributing_comandi():
+    problemi = _problemi_contributing(CONTRIBUTING.read_text(encoding="utf-8"))
+    assert not problemi, "CONTRIBUTING.md: " + "; ".join(problemi)
+
+    # The check must really fail on a missing command and on pip install (AC-04).
+    completo = "\n".join(COMANDI_CONTRIBUTING)
+    assert _problemi_contributing(completo) == []
+    assert _problemi_contributing(completo.replace("--frozen", "")) != []
+    assert _problemi_contributing(completo + "\npip install pytest\n") == ["riga 8: pip install (solo uv, DEC-12)"]

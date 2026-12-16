@@ -21,14 +21,14 @@ Dalla radice del repository, in PowerShell:
 
 ```powershell
 $env:UV_PROJECT_ENVIRONMENT = "$PWD\.dev-home\venv"
-uv sync --project plugins/limet2-copilot
+uv sync --project plugins/limet2-copilot --frozen
 ```
 
 In bash (Linux, macOS):
 
 ```bash
 export UV_PROJECT_ENVIRONMENT="$PWD/.dev-home/venv"
-uv sync --project plugins/limet2-copilot
+uv sync --project plugins/limet2-copilot --frozen
 ```
 
 ### Il percorso del venv deve essere assoluto
@@ -82,7 +82,11 @@ Durante lo sviluppo disattiva la copia installata, altrimenti sono attive insiem
 copilot plugin disable limet2-copilot
 ```
 
-Controlla con `copilot plugin list` che sia caricato solo il plugin di `--plugin-dir`.
+Controlla con `copilot plugin list` che sia caricato solo il plugin di `--plugin-dir`. Finita la prova, riattiva la copia installata:
+
+```powershell
+copilot plugin enable limet2-copilot
+```
 
 ## Versioni
 
