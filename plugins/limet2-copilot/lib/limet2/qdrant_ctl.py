@@ -125,13 +125,18 @@ def port_free(port: int, host: str = "127.0.0.1") -> bool:
     """True if nothing holds ``port``: the test bind must succeed and nothing may accept a connection.
 
     On Windows a bind on 127.0.0.1 can succeed even if another process listens
-    on 0.0.0.0, so a connection attempt is made too.
+    on 0.0.0.0, so a connection attempt is made too. On POSIX the probe sets
+    SO_REUSEADDR, so connections left in TIME_WAIT by a stopped server do not
+    make the port look busy; a real listener still makes the bind fail. On
+    Windows the option would allow stealing a bound port, so it is not set there.
     """
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
         probe.settimeout(0.5)
         if probe.connect_ex((host, port)) == 0:
             return False
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        if os.name != "nt":
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             probe.bind((host, port))
         except OSError:
@@ -208,6 +213,23 @@ def _process_exe(pid: int) -> str | None:
     if not isinstance(pid, int) or pid <= 0:
         return None
     return _process_exe_windows(pid) if os.name == "nt" else _process_exe_posix(pid)
+
+
+def process_alive(pid: int) -> bool:
+    """True if a process with this pid runs (used for stale lock detection)."""
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+        return False
+    if os.name == "nt":
+        return _process_exe_windows(pid) is not None
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    return True
 
 
 def _same_exe(a: str, b: str) -> bool:

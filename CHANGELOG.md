@@ -14,3 +14,4 @@ Versioni SemVer `X.Y.Z`. Il tag `vX.Y.Z` coincide con la versione di `plugin.jso
 - Configurazione e registry dei progetti: schema unico delle chiavi, precedenza default < `config.yaml` < `LIMET2_*`, salvataggio validato e atomico con gli ultimi 10 backup, `projects.json` (modifica 0001-fondamenta, T06).
 - Segreti: `secrets.yaml` con permessi del solo utente (POSIX `0600`, Windows ACL), variabile `LIMET2_*` prioritaria, valori mai mostrati né registrati (modifica 0001-fondamenta, T07).
 - Controllo di Qdrant: `status`, `start` e `stop` del Qdrant del plugin; non termina né riusa mai un processo che non ha avviato (modifica 0001-fondamenta, T08).
+- Setup: base: `plugins/limet2-copilot/scripts/setup.py` con opzioni, ambiente ripulito per i processi figli, prerequisiti (S1), cartella dati con blocco e log (S2) e `--check` che non scrive nulla; corretta la verifica delle porte di `qdrant_ctl` su Linux e macOS (modifica 0001-fondamenta, T09).
