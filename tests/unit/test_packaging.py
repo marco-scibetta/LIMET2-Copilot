@@ -37,6 +37,8 @@ FILE = [
     "plugins/limet2-copilot/uv.lock",
     "plugins/limet2-copilot/qdrant.lock",
     "tools/update_qdrant_lock.py",
+    "plugins/limet2-copilot/lib/limet2/__init__.py",
+    "plugins/limet2-copilot/lib/limet2/home.py",
     "pytest.ini",
 ]
 
@@ -114,6 +116,23 @@ def test_marketplace_source_relativo():
         assert source.startswith("./plugins/"), f"{voce['name']}: source '{source}' fuori da ./plugins/"
         assert ".." not in source.split("/"), f"{voce['name']}: source '{source}' risale di cartella"
         assert (RADICE / source).is_dir(), f"{voce['name']}: la cartella '{source}' non esiste"
+
+
+def test_versioni_coerenti():
+    import tomllib
+
+    from limet2 import __version__
+
+    cat = _json(CATALOGO)
+    pyproject = tomllib.loads((RADICE / "plugins/limet2-copilot/pyproject.toml").read_text(encoding="utf-8"))
+    versioni = {
+        "plugin.json": _json(MANIFEST)["version"],
+        "marketplace metadata": cat["metadata"]["version"],
+        "marketplace plugins[0]": cat["plugins"][0]["version"],
+        "pyproject.toml": pyproject["project"]["version"],
+        "limet2.__version__": __version__,
+    }
+    assert len(set(versioni.values())) == 1, f"versioni diverse: {versioni}"
 
 
 def test_plugin_json_schema():
