@@ -43,6 +43,8 @@ FILE = [
     "plugins/limet2-copilot/lib/limet2/config_schema.py",
     "plugins/limet2-copilot/lib/limet2/config.py",
     "plugins/limet2-copilot/lib/limet2/registry.py",
+    "plugins/limet2-copilot/lib/limet2/secrets.py",
+    "tests/unit/test_secrets.py",
     "pytest.ini",
 ]
 
