@@ -8,6 +8,8 @@
 - Git.
 - [uv](https://docs.astral.sh/uv/). Python 3.12 lo gestisce uv: non serve un Python di sistema.
 
+Se vuoi sviluppare il plugin, e non solo usarlo, leggi [CONTRIBUTING.md](CONTRIBUTING.md): spiega come preparare l'ambiente di sviluppo e perché `UV_PROJECT_ENVIRONMENT` deve essere un percorso assoluto.
+
 ## Percorso A — marketplace git
 
 ```text

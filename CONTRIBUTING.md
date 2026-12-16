@@ -24,6 +24,25 @@ $env:UV_PROJECT_ENVIRONMENT = "$PWD\.dev-home\venv"
 uv sync --project plugins/limet2-copilot
 ```
 
+In bash (Linux, macOS):
+
+```bash
+export UV_PROJECT_ENVIRONMENT="$PWD/.dev-home/venv"
+uv sync --project plugins/limet2-copilot
+```
+
+### Il percorso del venv deve essere assoluto
+
+Non scrivere `UV_PROJECT_ENVIRONMENT=".dev-home\venv"` (relativo). Con `--project plugins/limet2-copilot`, uv calcola il percorso a partire dalla cartella del plugin, non dalla radice del repo. Il venv nascerebbe in `plugins/limet2-copilot/.dev-home/venv`, cioè dentro il plugin, che non deve contenere stato (regola RM-06, DC-16). `$PWD` lo rende assoluto, quindi lancia i comandi dalla radice del repo.
+
+Se hai già creato il venv nel posto sbagliato:
+
+```powershell
+Remove-Item -Recurse -Force plugins/limet2-copilot/.dev-home
+```
+
+Poi imposta la variabile con il percorso assoluto e rilancia `uv sync`. Per controllare, `uv run --project plugins/limet2-copilot --frozen python -c "import sys; print(sys.prefix)"` deve stampare un percorso che finisce con `.dev-home\venv` e non contiene `plugins`. La variabile vale solo nella finestra di PowerShell in cui la imposti: ripetila a ogni nuova finestra.
+
 Test (forma completa, DEC-59):
 
 ```powershell
