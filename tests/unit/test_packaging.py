@@ -49,6 +49,7 @@ FILE = [
     "tests/unit/test_qdrant_ctl.py",
     "plugins/limet2-copilot/scripts/setup.py",
     "tests/unit/test_setup_base.py",
+    "tests/unit/test_setup_venv.py",
     "pytest.ini",
 ]
 

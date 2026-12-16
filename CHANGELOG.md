@@ -15,3 +15,4 @@ Versioni SemVer `X.Y.Z`. Il tag `vX.Y.Z` coincide con la versione di `plugin.jso
 - Segreti: `secrets.yaml` con permessi del solo utente (POSIX `0600`, Windows ACL), variabile `LIMET2_*` prioritaria, valori mai mostrati né registrati (modifica 0001-fondamenta, T07).
 - Controllo di Qdrant: `status`, `start` e `stop` del Qdrant del plugin; non termina né riusa mai un processo che non ha avviato (modifica 0001-fondamenta, T08).
 - Setup: base: `plugins/limet2-copilot/scripts/setup.py` con opzioni, ambiente ripulito per i processi figli, prerequisiti (S1), cartella dati con blocco e log (S2) e `--check` che non scrive nulla; corretta la verifica delle porte di `qdrant_ctl` su Linux e macOS (modifica 0001-fondamenta, T09).
+- Setup: ambiente Python: S3 crea il venv con `uv sync` da `uv.lock`; S4 verifica Graphify 0.9.32 e `graphify-mcp` nel venv e scrive il marcatore `.limet2-env.json` (modifica 0001-fondamenta, T10).

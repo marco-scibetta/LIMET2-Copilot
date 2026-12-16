@@ -27,6 +27,12 @@ def st():
 
 
 @pytest.fixture(autouse=True)
+def solo_passi_base(st, monkeypatch):
+    # These tests cover S1 and S2 only; S3 and S4 have their own file.
+    monkeypatch.setattr(st, "PASSI", st.PASSI[:2])
+
+
+@pytest.fixture(autouse=True)
 def senza_variabili(monkeypatch):
     for nome in list(os.environ):
         if nome.startswith(("LIMET2_", "QDRANT__")):
@@ -101,7 +107,7 @@ def test_setup_solo_stdlib():
             if nodo.module == "limet2":
                 da_limet2 |= {a.name for a in nodo.names}
     assert radici - {"limet2"} <= permessi, radici - permessi
-    assert da_limet2 == {"home", "qdrant_ctl"}
+    assert da_limet2 == {"fsutil", "home", "qdrant_ctl"}
 
 
 def test_ambiente_figli_ripulito(st, monkeypatch):

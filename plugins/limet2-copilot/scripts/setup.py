@@ -6,8 +6,8 @@ Standard library only, plus the stdlib-only modules ``limet2.home`` and
 
 Steps are ``Step`` objects with ``check(ctx)`` (read only) and ``apply(ctx)``. External
 commands and HTTP go through ``ctx.run`` and ``ctx.http`` so tests can replace them.
-This module holds S1 (prerequisites) and S2 (folders, lock, log); the later steps plug
-into ``PASSI``.
+This module holds S1 (prerequisites), S2 (folders, lock, log), S3 (uv sync) and S4
+(Graphify check and environment marker); the later steps plug into ``PASSI``.
 
 Exit codes: 0 all steps OK; 1 at least one step in ERRORE; 2 invalid options or
 environment; 3 another setup is running.
@@ -16,6 +16,7 @@ environment; 3 another setup is running.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -36,6 +37,7 @@ _LIB = str(PLUGIN_DIR / "lib")
 if _LIB not in sys.path:
     sys.path.insert(0, _LIB)
 
+from limet2 import fsutil  # noqa: E402
 from limet2 import home as home_mod  # noqa: E402
 from limet2 import qdrant_ctl  # noqa: E402
 
@@ -50,6 +52,9 @@ UV_MINIMO = (0, 9)
 PORTA_QDRANT = 6433
 PORTA_DASHBOARD = 8787
 PORTA_MIN, PORTA_MAX = 1024, 65535
+PYTHON_VERSIONE = "3.12"
+GRAPHIFY_VERSIONE = "0.9.32"  # must match graphifyy in pyproject.toml
+TIMEOUT_SYNC = 1800.0
 
 LINK_UV = "https://docs.astral.sh/uv/getting-started/installation/"
 LINK_GIT = "https://git-scm.com/downloads"
@@ -228,8 +233,12 @@ class Ctx:
     machine: str = field(default_factory=platform.machine)
     lock_preso: bool = False
 
-    def esegui(self, cmd: Sequence[str]) -> Risultato:
-        r = self.run(cmd, None)
+    def esegui(
+        self, cmd: Sequence[str], extra_env: Mapping[str, str] | None = None, timeout: float | None = None
+    ) -> Risultato:
+        env = None if extra_env is None else {**os.environ, **extra_env}
+        opzioni = {} if timeout is None else {"timeout": timeout}
+        r = self.run(cmd, env, **opzioni)
         self.log.solo_file(f"$ {' '.join(cmd)} -> {r.returncode}")
         return r
 
@@ -403,7 +412,125 @@ class S2Cartelle(Passo):
         return Esito(OK, tuple(messaggi))
 
 
-PASSI: tuple[Passo, ...] = (S1Prerequisiti(), S2Cartelle())
+# --- S3, S4: Python environment, Graphify and marker (ST-06) -------------------
+
+
+def _percorso_venv(ctx: Ctx, nome_windows: str, nome_posix: str) -> Path:
+    if ctx.system.lower() == "windows":
+        return ctx.paths.venv / "Scripts" / nome_windows
+    return ctx.paths.venv / "bin" / nome_posix
+
+
+def python_venv(ctx: Ctx) -> Path:
+    return _percorso_venv(ctx, "python.exe", "python")
+
+
+def graphify_mcp_venv(ctx: Ctx) -> Path:
+    return _percorso_venv(ctx, "graphify-mcp.exe", "graphify-mcp")
+
+
+def impronta_lock(plugin_dir: Path) -> str:
+    return hashlib.sha256((plugin_dir / "uv.lock").read_bytes()).hexdigest()
+
+
+def leggi_marcatore(ctx: Ctx) -> dict | None:
+    try:
+        dati = json.loads(ctx.paths.venv_marker.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return dati if isinstance(dati, dict) else None
+
+
+def _coda(testo: str, righe: int = 12) -> tuple[str, ...]:
+    return tuple(r for r in testo.strip().splitlines()[-righe:] if r.strip())
+
+
+class S3Venv(Passo):
+    id = "S3"
+    titolo = "Ambiente Python (uv sync)"
+    dipende = ("S2",)
+
+    def check(self, ctx: Ctx) -> Esito:
+        try:
+            impronta = impronta_lock(ctx.plugin_dir)
+        except OSError as e:
+            return Esito(ERRORE, (f"uv.lock non leggibile: {e}",), ("reinstalla il plugin",))
+        marcatore = leggi_marcatore(ctx)
+        if marcatore is None or not python_venv(ctx).is_file():
+            return Esito(DA_FARE, ("l'ambiente Python sarà creato con uv sync",))
+        if marcatore.get("uv_lock_sha256") != impronta:
+            return Esito(DA_FARE, ("uv.lock è cambiato: l'ambiente Python sarà aggiornato",))
+        return Esito(OK, ("ambiente Python aggiornato",))
+
+    def apply(self, ctx: Ctx) -> Esito:
+        cmd = [
+            "uv", "sync", "--project", str(ctx.plugin_dir), "--frozen", "--no-dev",
+            "--no-install-project", "--managed-python", "--python", PYTHON_VERSIONE,
+        ]  # fmt: skip
+        r = ctx.esegui(cmd, {"UV_PROJECT_ENVIRONMENT": str(ctx.paths.venv)}, timeout=TIMEOUT_SYNC)
+        if r.returncode != 0:
+            return Esito(
+                ERRORE,
+                ("uv sync non è riuscito:", *_coda(r.stderr or r.stdout)),
+                (
+                    "controlla la connessione di rete e il proxy (HTTPS_PROXY), poi rilancia il setup",
+                    "se l'ambiente è rimasto a metà: setup.py --repair",
+                ),
+            )
+        return Esito(OK, ("ambiente Python creato",))
+
+
+class S4Graphify(Passo):
+    id = "S4"
+    titolo = "Graphify e marcatore dell'ambiente"
+    dipende = ("S3",)
+
+    def check(self, ctx: Ctx) -> Esito:
+        python = python_venv(ctx)
+        if not python.is_file():
+            return Esito(DA_FARE, ("si verifica dopo la creazione dell'ambiente Python",))
+        # Always the venv interpreter and script: never the graphify found on the PATH (BUG-36).
+        r = ctx.esegui([str(python), "-c", "import importlib.metadata as m; print(m.version('graphifyy'))"])
+        versione = r.stdout.strip()
+        if r.returncode != 0 or versione != GRAPHIFY_VERSIONE:
+            trovata = versione if r.returncode == 0 and versione else "assente"
+            return Esito(
+                ERRORE,
+                (f"graphifyy {GRAPHIFY_VERSIONE} richiesto, trovato: {trovata}",),
+                ("setup.py --repair",),
+            )
+        if not graphify_mcp_venv(ctx).is_file():
+            return Esito(
+                ERRORE,
+                (f"graphify-mcp non trovato: {graphify_mcp_venv(ctx)}",),
+                ("setup.py --repair",),
+            )
+        r = ctx.esegui([str(python), "-c", "import platform; print(platform.python_version())"])
+        versione_python = r.stdout.strip()
+        if r.returncode != 0 or not versione_python:
+            return Esito(ERRORE, ("versione di Python del venv non leggibile",), ("setup.py --repair",))
+        try:
+            versione_plugin = json.loads((ctx.plugin_dir / "plugin.json").read_text(encoding="utf-8"))["version"]
+            atteso = {
+                "uv_lock_sha256": impronta_lock(ctx.plugin_dir),
+                "plugin_version": versione_plugin,
+                "python": versione_python,
+                "graphify": versione,
+            }
+        except (OSError, ValueError, KeyError) as e:
+            return Esito(ERRORE, (f"plugin.json o uv.lock non leggibili: {e}",), ("reinstalla il plugin",))
+        self._atteso = atteso
+        messaggi = (f"Graphify {versione}, Python {versione_python}",)
+        if leggi_marcatore(ctx) == atteso:
+            return Esito(OK, messaggi)
+        return Esito(DA_FARE, (*messaggi, "il marcatore sarà scritto"))
+
+    def apply(self, ctx: Ctx) -> Esito:
+        fsutil.atomic_write_text(ctx.paths.venv_marker, json.dumps(self._atteso, indent=2) + "\n")
+        return Esito(OK, (f"marcatore scritto: {ctx.paths.venv_marker}",))
+
+
+PASSI: tuple[Passo, ...] = (S1Prerequisiti(), S2Cartelle(), S3Venv(), S4Graphify())
 
 
 # --- runner --------------------------------------------------------------------
@@ -419,15 +546,16 @@ def _mostra(ctx: Ctx, passo: Passo, esito: Esito) -> None:
         ctx.log.scrivi(f"        {a}")
 
 
-def esegui_passi(ctx: Ctx, passi: Sequence[Passo] = PASSI) -> int:
+def esegui_passi(ctx: Ctx, passi: Sequence[Passo] | None = None) -> int:
     try:
-        return _esegui_passi(ctx, passi)
+        return _esegui_passi(ctx, PASSI if passi is None else passi)
     finally:
         rilascia_lock(ctx)
 
 
 def _esegui_passi(ctx: Ctx, passi: Sequence[Passo]) -> int:
     esiti: dict[str, Esito] = {}
+    da_fare: list[str] = []
     solo_lettura = ctx.opts.modo == "check"
     for passo in passi:
         bloccante = next((d for d in passo.dipende if esiti.get(d) and esiti[d].stato in (ERRORE, SALTATO)), None)
@@ -435,6 +563,8 @@ def _esegui_passi(ctx: Ctx, passi: Sequence[Passo]) -> int:
             esito = Esito(SALTATO, (f"saltato: {bloccante} non è riuscito",))
         else:
             esito = passo.check(ctx)
+            if esito.stato == DA_FARE:
+                da_fare.append(passo.id)
             if not solo_lettura and esito.stato != ERRORE and (esito.stato == DA_FARE or passo.sempre_applica):
                 esito = passo.apply(ctx)
         esiti[passo.id] = esito
@@ -443,7 +573,10 @@ def _esegui_passi(ctx: Ctx, passi: Sequence[Passo]) -> int:
     if errori:
         ctx.log.scrivi(f"Esito: ERRORE ({', '.join(errori)})")
         return EXIT_ERRORE
-    ctx.log.scrivi("Esito: nessuna azione fatta (--check)" if solo_lettura else "Esito: OK")
+    if solo_lettura:
+        ctx.log.scrivi("Esito: nessuna azione fatta (--check)")
+    else:
+        ctx.log.scrivi("Esito: OK" if da_fare else "Esito: OK, nulla da fare")
     return EXIT_OK
 
 
