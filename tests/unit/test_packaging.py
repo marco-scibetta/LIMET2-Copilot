@@ -39,6 +39,10 @@ FILE = [
     "tools/update_qdrant_lock.py",
     "plugins/limet2-copilot/lib/limet2/__init__.py",
     "plugins/limet2-copilot/lib/limet2/home.py",
+    "plugins/limet2-copilot/lib/limet2/fsutil.py",
+    "plugins/limet2-copilot/lib/limet2/config_schema.py",
+    "plugins/limet2-copilot/lib/limet2/config.py",
+    "plugins/limet2-copilot/lib/limet2/registry.py",
     "pytest.ini",
 ]
 

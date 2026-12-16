@@ -11,3 +11,4 @@ Versioni SemVer `X.Y.Z`. Il tag `vX.Y.Z` coincide con la versione di `plugin.jso
 - `pyproject.toml` con Python 3.12 e dipendenze bloccate, `pytest.ini` con i marcatori (modifica 0001-fondamenta, T03).
 - `qdrant.lock` con Qdrant 1.20.4 e le impronte SHA-256, più `tools/update_qdrant_lock.py` per aggiornarlo (modifica 0001-fondamenta, T04).
 - Libreria `limet2.home`: risoluzione di `LIMET2_HOME` (variabile o `~/.limet2-copilot`, solo percorsi assoluti e fuori dal plugin) e layout dei percorsi (modifica 0001-fondamenta, T05).
+- Configurazione e registry dei progetti: schema unico delle chiavi, precedenza default < `config.yaml` < `LIMET2_*`, salvataggio validato e atomico con gli ultimi 10 backup, `projects.json` (modifica 0001-fondamenta, T06).

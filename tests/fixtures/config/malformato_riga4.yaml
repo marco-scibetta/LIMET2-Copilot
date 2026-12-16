@@ -1,0 +1,7 @@
+general:
+  language: it
+  dashboard:
+    port: 8787: x
+infra:
+  qdrant:
+    port: 6433

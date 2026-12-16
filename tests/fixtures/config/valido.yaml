@@ -1,0 +1,9 @@
+general:
+  language: en
+  dashboard:
+    port: 9000
+infra:
+  qdrant:
+    port: 6500
+hooks:
+  reminder: false
