@@ -1,6 +1,6 @@
 """Launcher of the MCP servers (ML-02…ML-05, GF-01 command part).
 
-Standard library only, plus ``home``, ``registry`` and ``mcp.project``: it runs
+Standard library only, plus ``home``, ``registry``, ``graph`` and ``mcp.project``: it runs
 under a system Python without packages (``uv run --no-project``). It never
 installs anything, never reads secrets and never falls back to a Python or a
 ``graphify-mcp`` found on the PATH (DEC-11, BUG-34). Standard output belongs to
@@ -19,6 +19,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
+from limet2 import graph as graph_mod
 from limet2 import home as home_mod
 from limet2 import registry
 from limet2.mcp import project as project_mod
@@ -58,7 +59,7 @@ def venv_graphify(paths: home_mod.HomePaths) -> Path:
 
 
 def graph_file(project_root: Path) -> Path:
-    return project_root / "graphify-out" / "graph.json"
+    return graph_mod.graph_json(project_root)
 
 
 def check_env(paths: home_mod.HomePaths, plugin_root: Path) -> None:

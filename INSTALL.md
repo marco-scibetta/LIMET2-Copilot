@@ -1,5 +1,7 @@
 # Installazione
 
+> English: [INSTALL-EN.md](INSTALL-EN.md)
+
 > Versione minima (modifica 0001). La guida completa, con aggiornamento e disinstallazione collaudati, arriva con la modifica 0008.
 
 ## Prerequisiti

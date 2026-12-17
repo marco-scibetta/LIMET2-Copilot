@@ -94,6 +94,10 @@ FILE = [
     "plugins/limet2-copilot/lib/limet2/mcp/db.py",
     "tests/unit/test_mcp_db.py",
     "tests/integration/test_db_postgres.py",
+    "plugins/limet2-copilot/lib/limet2/graph.py",
+    "tests/unit/test_graph.py",
+    "plugins/limet2-copilot/lib/limet2/mcp/graphify.py",
+    "tests/unit/test_mcp_graphify.py",
 ]
 
 IGNORATI = [

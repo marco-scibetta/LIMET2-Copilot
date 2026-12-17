@@ -46,14 +46,11 @@ Like a beehive: many small specialists, one goal. Each one has a single job, and
 
 ## The LIMET cycle
 
-```mermaid
-flowchart LR
-    P["1 · Propose<br/>/limet-new"] --> B["2 · Build<br/>/limet-task"] --> V["3 · Verify<br/>limet-gate"] --> T["4 · Test<br/>/limet-test"] --> A["5 · Archive<br/>/limet-archive"]
-    classDef step fill:#0f2a21,stroke:#34d399,stroke-width:2px,color:#ecfdf5
-    classDef gate fill:#3b2a06,stroke:#fbbf24,stroke-width:2px,color:#fffbeb
-    class P,B,T,A step
-    class V gate
-```
+<p align="center">
+  <a href="https://marco-scibetta.github.io/LIMET2-Copilot/#5">
+    <img src="docs-limet/presentazione/assets/img/limet-cycle-EN.svg" alt="The LIMET cycle: 1 Propose with /limet-new, 2 Build with /limet-task, 3 Verify with the limet-gate agent, 4 Test with /limet-test, 5 Archive with /limet-archive." width="100%">
+  </a>
+</p>
 
 The check in step 3 is done by a different agent from the one that wrote the work, just like a code review. Found a bug? `/limet-bug` opens a dedicated cycle. Lost? `/limet-status` tells you where you are and what comes next.
 
@@ -78,7 +75,7 @@ copilot plugin marketplace add marco-scibetta/LIMET2-Copilot
 copilot plugin install limet2-copilot@limet2-marketplace
 ```
 
-Then prepare the environment once. The setup checks the prerequisites, creates an isolated Python environment, installs Qdrant locally and connects Ollama (only with your confirmation).
+Then prepare the environment once. The setup checks the prerequisites, creates an isolated Python environment, installs Qdrant locally and connects Ollama, which it installs only if you confirm.
 
 ```powershell
 # Windows (PowerShell)
@@ -90,10 +87,12 @@ uv run --no-project --no-config --managed-python --python 3.12 "$HOME\.copilot\i
 uv run --no-project --no-config --managed-python --python 3.12 ~/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/setup.py
 ```
 
-The full guide is in [INSTALL.md](INSTALL.md) (in Italian).
+The full guide, with every setup option, is in [INSTALL-EN.md](INSTALL-EN.md). In italiano: [INSTALL.md](INSTALL.md).
 
 ## More
 
-- **Slides in Italian:** [docs-limet/presentazione](docs-limet/presentazione/README.md). Download the repository and open `index.html`.
+- **Slides:** [take the animated tour](https://marco-scibetta.github.io/LIMET2-Copilot/), 30 slides right in your browser.
+- **Slide in italiano:** [docs-limet/presentazione](docs-limet/presentazione/README.md). Scarica il repository e apri `index.html`.
+- **Installation:** [INSTALL-EN.md](INSTALL-EN.md). In italiano: [INSTALL.md](INSTALL.md).
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md) (in Italian).
 - **License:** MIT, see [LICENCE](LICENCE).
