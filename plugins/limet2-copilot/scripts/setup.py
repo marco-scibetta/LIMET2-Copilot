@@ -6,8 +6,10 @@ Standard library only, plus the stdlib-only modules ``limet2.home`` and
 
 Steps are ``Step`` objects with ``check(ctx)`` (read only) and ``apply(ctx)``. External
 commands and HTTP go through ``ctx.run`` and ``ctx.http`` so tests can replace them.
-This module holds S1 (prerequisites), S2 (folders, lock, log), S3 (uv sync) and S4
-(Graphify check and environment marker); the later steps plug into ``PASSI``.
+This module holds S1 (prerequisites), S2 (folders, lock, log), S3 (uv sync), S4
+(Graphify check and environment marker) and S5 (native Qdrant); the later steps plug
+into ``PASSI``. S1 and S5 read a few keys of ``config.yaml`` with a minimal reader
+(``leggi_infra``) because PyYAML is not available yet.
 
 Exit codes: 0 all steps OK; 1 at least one step in ERRORE; 2 invalid options or
 environment; 3 another setup is running.
@@ -24,10 +26,13 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Callable, Mapping, Sequence
+from urllib.parse import urlparse
 
 # The plugin folder must stay free of state (RM-06): no bytecode next to the sources.
 sys.dont_write_bytecode = True
@@ -55,6 +60,8 @@ PORTA_MIN, PORTA_MAX = 1024, 65535
 PYTHON_VERSIONE = "3.12"
 GRAPHIFY_VERSIONE = "0.9.32"  # must match graphifyy in pyproject.toml
 TIMEOUT_SYNC = 1800.0
+TIMEOUT_DOWNLOAD = 900  # seconds, curl --max-time
+QDRANT_REPO_URL = "https://github.com/qdrant/qdrant/releases/download"
 
 LINK_UV = "https://docs.astral.sh/uv/getting-started/installation/"
 LINK_GIT = "https://git-scm.com/downloads"
@@ -233,6 +240,10 @@ class Ctx:
     machine: str = field(default_factory=platform.machine)
     lock_preso: bool = False
 
+    def infra(self) -> "Infra":
+        """Effective Qdrant and dashboard settings, read again on every call (the file may appear during setup)."""
+        return leggi_infra(self.paths.config, os.environ)
+
     def esegui(
         self, cmd: Sequence[str], extra_env: Mapping[str, str] | None = None, timeout: float | None = None
     ) -> Risultato:
@@ -241,6 +252,236 @@ class Ctx:
         r = self.run(cmd, env, **opzioni)
         self.log.solo_file(f"$ {' '.join(cmd)} -> {r.returncode}")
         return r
+
+
+# --- minimal config.yaml reader (DC-22) ----------------------------------------
+#
+# setup.py is stdlib only and runs before PyYAML exists, so S1 and S5 read the few keys
+# they need with a small hand-written reader. It accepts an unambiguous subset of YAML:
+# nested ``key: value`` mappings with space indentation, plain or simply quoted scalars,
+# comments. Anything else on the path to these keys makes it ignore the whole file
+# (defaults plus a warning): a wrong guess would start Qdrant with settings that differ
+# from what the rest of the plugin reads with the real parser.
+
+CHIAVI_INFRA = ("infra.qdrant.managed", "infra.qdrant.port", "infra.qdrant.url", "general.dashboard.port")
+_PREFISSI_INFRA = {".".join(c.split(".")[:n]) for c in CHIAVI_INFRA for n in range(1, c.count(".") + 1)}
+_VERO = ("true", "yes", "on")
+_FALSO = ("false", "no", "off")
+_VERO_ENV = (*_VERO, "1")  # same words as limet2.config for LIMET2_* variables
+_FALSO_ENV = (*_FALSO, "0")
+_RIGA_CHIAVE = re.compile(r"^([A-Za-z0-9_][A-Za-z0-9_.-]*):(?:[ ]+(.*))?$")
+_NON_CAPITO = object()
+
+
+@dataclass(frozen=True)
+class Infra:
+    """Qdrant and dashboard settings as setup sees them (option, LIMET2_* variable, config.yaml)."""
+
+    managed: bool = True
+    port_config: int | None = None  # set explicitly in config.yaml or by a variable
+    url_config: str | None = None
+    dashboard_port: int = PORTA_DASHBOARD
+    avvisi: tuple[str, ...] = ()
+    errori: tuple[str, ...] = ()
+
+    def porta(self, opzione: int | None) -> int:
+        return opzione or self.port_config or PORTA_QDRANT
+
+    def url(self, opzione: int | None) -> str:
+        """URL of Qdrant: always local when managed, the configured one (or the default) when external."""
+        if self.managed or not self.url_config:
+            return f"http://127.0.0.1:{self.porta(opzione)}"
+        return self.url_config
+
+
+def _fine_valida(resto: str) -> bool:
+    return not resto.strip() or (resto[0] in " \t" and resto.strip().startswith("#"))
+
+
+def _valore_yaml(testo: str) -> tuple[str | None, bool] | None:
+    """Value of a plain or simply quoted scalar as ``(text, quoted)``; None if it is not understood."""
+    testo = testo.strip()
+    if not testo or testo.startswith("#"):
+        return None, False
+    iniziale = testo[0]
+    if iniziale == "'":
+        pezzi: list[str] = []
+        i = 1
+        while i < len(testo):
+            if testo[i] == "'":
+                if testo[i + 1 : i + 2] == "'":
+                    pezzi.append("'")
+                    i += 2
+                    continue
+                return ("".join(pezzi), True) if _fine_valida(testo[i + 1 :]) else None
+            pezzi.append(testo[i])
+            i += 1
+        return None
+    if iniziale == '"':
+        fine = testo.find('"', 1)
+        if fine < 0 or "\\" in testo[:fine]:
+            return None
+        return (testo[1:fine], True) if _fine_valida(testo[fine + 1 :]) else None
+    if iniziale in "&*!|>%@`{[" or testo.startswith(("- ", "? ")):
+        return None
+    semplice = re.split(r"\s#", testo, maxsplit=1)[0].strip()
+    if ": " in semplice or semplice.endswith(":"):
+        return None
+    return semplice, False
+
+
+def _scorri_yaml(testo: str) -> tuple[dict, str | None]:
+    """Find the CHIAVI_INFRA values. Returns ``(found, problem)``; a problem means "ignore the file"."""
+    pila: list[tuple[int, str]] = []
+    visti: set[str] = set()
+    trovati: dict = {}
+    ultimo = 0
+    con_chiavi = False
+    for numero, grezza in enumerate(testo.splitlines(), 1):
+        riga = grezza.rstrip()
+        sostanza = riga.lstrip(" ")
+        if not sostanza or sostanza.startswith("#") or sostanza in ("---", "..."):
+            continue
+        rientro = len(riga) - len(sostanza)
+        if "\t" in riga[:rientro]:
+            return {}, f"riga {numero}: tabulazione nel rientro"
+        if sostanza.startswith("- ") or sostanza == "-":
+            if not con_chiavi:
+                return {}, f"riga {numero}: la radice non è una mappa"
+            continue
+        trovata = _RIGA_CHIAVE.match(sostanza)
+        if trovata is None:
+            if rientro > ultimo:  # continuation of a multi-line scalar
+                continue
+            return {}, f"riga {numero}: sintassi non gestita dal lettore minimo"
+        chiave, resto = trovata.group(1), trovata.group(2)
+        while pila and pila[-1][0] >= rientro:
+            pila.pop()
+        percorso = ".".join([k for _, k in pila] + [chiave])
+        if percorso in visti:
+            return {}, f"riga {numero}: chiave duplicata ({percorso})"
+        visti.add(percorso)
+        con_chiavi = True
+        ultimo = rientro
+        valore = (None, False) if resto is None else _valore_yaml(resto)
+        if valore is None:
+            if percorso in _PREFISSI_INFRA:
+                return {}, f"riga {numero}: valore non gestito su {percorso}"
+            if percorso in CHIAVI_INFRA:
+                trovati[percorso] = _NON_CAPITO
+            continue
+        if valore == (None, False):
+            pila.append((rientro, chiave))
+        elif percorso in _PREFISSI_INFRA:
+            return {}, f"riga {numero}: {percorso} dovrebbe essere una mappa"
+        if percorso in CHIAVI_INFRA:
+            trovati[percorso] = valore
+    return trovati, None
+
+
+def _porta_valida(valore: int) -> bool:
+    return PORTA_MIN <= valore <= PORTA_MAX
+
+
+def _da_file(chiave: str, trovato) -> object:
+    """Typed value of a key read from the file, or ``_NON_CAPITO``."""
+    if trovato is _NON_CAPITO:
+        return _NON_CAPITO
+    testo, citato = trovato
+    if testo is None or citato and chiave != "infra.qdrant.url":
+        return _NON_CAPITO
+    if chiave == "infra.qdrant.managed":
+        if testo.lower() in _VERO:
+            return True
+        return False if testo.lower() in _FALSO else _NON_CAPITO
+    if chiave.endswith(".port"):
+        if re.fullmatch(r"[+-]?\d+", testo) and _porta_valida(int(testo)):
+            return int(testo)
+        return _NON_CAPITO
+    return testo if _url_valido(testo) else _NON_CAPITO
+
+
+def _url_valido(testo: str) -> bool:
+    try:
+        analizzato = urlparse(testo)
+    except ValueError:
+        return False
+    return analizzato.scheme in ("http", "https") and bool(analizzato.netloc)
+
+
+def _da_variabile(chiave: str, testo: str) -> object:
+    """Typed value of a ``LIMET2_*`` variable, or ``_NON_CAPITO`` (the real loader rejects it)."""
+    basso = testo.strip().lower()
+    if chiave == "infra.qdrant.managed":
+        if basso in _VERO_ENV:
+            return True
+        return False if basso in _FALSO_ENV else _NON_CAPITO
+    if chiave.endswith(".port"):
+        try:
+            valore = int(testo.strip())
+        except ValueError:
+            return _NON_CAPITO
+        return valore if _porta_valida(valore) else _NON_CAPITO
+    return testo if _url_valido(testo) else _NON_CAPITO
+
+
+def nome_variabile(chiave: str) -> str:
+    """``infra.qdrant.url`` -> ``LIMET2_INFRA__QDRANT__URL`` (DC-04)."""
+    return "LIMET2_" + chiave.upper().replace(".", "__")
+
+
+def leggi_infra(percorso: Path, ambiente: Mapping[str, str]) -> Infra:
+    """Effective settings: ``LIMET2_*`` variable over ``config.yaml`` over the defaults (as ``limet2.config``)."""
+    avvisi: list[str] = []
+    errori: list[str] = []
+    trovati: dict = {}
+    try:
+        testo = percorso.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        testo = None
+    except (OSError, UnicodeDecodeError) as e:
+        testo = None
+        avvisi.append(f"avviso: {percorso.name} non leggibile ({type(e).__name__}): uso i valori predefiniti")
+    if testo is not None:
+        trovati, problema = _scorri_yaml(testo)
+        if problema:
+            avvisi.append(f"avviso: {percorso.name}, {problema}: uso i valori predefiniti")
+            trovati = {}
+
+    valori: dict[str, object] = {}
+    for chiave in CHIAVI_INFRA:
+        if chiave in trovati:
+            valore = _da_file(chiave, trovati[chiave])
+            if valore is _NON_CAPITO:
+                avvisi.append(f"avviso: {percorso.name}, {chiave}: valore non valido o non gestito: uso il predefinito")
+            else:
+                valori[chiave] = valore
+        da_ambiente = ambiente.get(nome_variabile(chiave), "")
+        if da_ambiente.strip():
+            valore = _da_variabile(chiave, da_ambiente)
+            if valore is _NON_CAPITO:
+                errori.append(f"{nome_variabile(chiave)} non valida: {da_ambiente!r}")
+            else:
+                valori[chiave] = valore
+
+    managed = valori.get("infra.qdrant.managed", True)
+    port = valori.get("infra.qdrant.port")
+    url = valori.get("infra.qdrant.url")
+    if managed and url:
+        try:
+            porta_url = urlparse(str(url)).port
+        except ValueError:
+            porta_url = None
+        if porta_url != (port or PORTA_QDRANT):
+            avvisi.append(f"avviso: infra.qdrant.url ({url}) non coincide con la porta di Qdrant: il setup usa la porta")
+    return Infra(
+        managed=bool(managed),
+        port_config=port if isinstance(port, int) else None,
+        url_config=str(url) if url else None,
+        dashboard_port=int(valori.get("general.dashboard.port", PORTA_DASHBOARD)),
+        avvisi=tuple(avvisi),
+        errori=tuple(errori),
+    )
 
 
 # --- S1: prerequisites (ST-04) -------------------------------------------------
@@ -295,19 +536,25 @@ class S1Prerequisiti(Passo):
             problemi.append("git non trovato")
             rimedi.append(f"installa git: {LINK_GIT}")
 
-        problema = self._piattaforma(ctx)
-        if problema:
-            problemi.append(problema[0])
-            rimedi.append(problema[1])
+        infra = ctx.infra()
+        avvisi.extend(infra.avvisi)
+        for errore in infra.errori:
+            problemi.append(errore)
+            rimedi.append("correggi o rimuovi la variabile d'ambiente")
 
-        porta = ctx.opts.qdrant_port or PORTA_QDRANT
-        if not ctx.port_free(porta):
-            if not self._qdrant_nostro(ctx, porta):
-                problemi.append(f"porta {porta} occupata")
-                rimedi.append(f"libera la porta oppure scegline un'altra con --qdrant-port N ({PORTA_MIN}-{PORTA_MAX})")
-        if not ctx.port_free(PORTA_DASHBOARD):
-            problemi.append(f"porta {PORTA_DASHBOARD} occupata")
-            rimedi.append(f"libera la porta {PORTA_DASHBOARD} oppure cambia general.dashboard.port in config.yaml")
+        if infra.managed:
+            problema = self._piattaforma(ctx)
+            if problema:
+                problemi.append(problema[0])
+                rimedi.append(problema[1])
+            self._porta_qdrant(ctx, infra, problemi, rimedi)
+        elif ctx.opts.qdrant_port:
+            avvisi.append("avviso: --qdrant-port ignorata: infra.qdrant.managed è no")
+
+        dashboard = infra.dashboard_port
+        if not ctx.port_free(dashboard):
+            problemi.append(f"porta {dashboard} occupata")
+            rimedi.append(f"libera la porta {dashboard} oppure cambia general.dashboard.port in config.yaml")
 
         if ctx.esegui(["copilot", "--version"]).returncode != 0:
             avvisi.append("avviso: GitHub Copilot CLI (`copilot`) non trovato nel PATH")
@@ -315,6 +562,20 @@ class S1Prerequisiti(Passo):
         if problemi:
             return Esito(ERRORE, tuple(problemi), tuple(rimedi), tuple(avvisi))
         return Esito(OK, ("prerequisiti soddisfatti",), (), tuple(avvisi))
+
+    def _porta_qdrant(self, ctx: Ctx, infra: Infra, problemi: list[str], rimedi: list[str]) -> None:
+        opzione = ctx.opts.qdrant_port
+        if opzione and infra.port_config and opzione != infra.port_config:
+            problemi.append(f"--qdrant-port {opzione} diverge da infra.qdrant.port: {infra.port_config}")
+            rimedi.append("togli l'opzione oppure cambia infra.qdrant.port in config.yaml (o LIMET2_INFRA__QDRANT__PORT)")
+            return
+        porta = infra.porta(opzione)
+        if porta == infra.dashboard_port:
+            problemi.append(f"la porta {porta} è anche quella della dashboard")
+            rimedi.append(f"scegli un'altra porta per Qdrant (--qdrant-port N, {PORTA_MIN}-{PORTA_MAX})")
+        elif not ctx.port_free(porta) and not self._qdrant_nostro(ctx, porta):
+            problemi.append(f"porta {porta} occupata")
+            rimedi.append(f"libera la porta oppure scegline un'altra con --qdrant-port N ({PORTA_MIN}-{PORTA_MAX})")
 
     @staticmethod
     def _piattaforma(ctx: Ctx) -> tuple[str, str] | None:
@@ -530,7 +791,278 @@ class S4Graphify(Passo):
         return Esito(OK, (f"marcatore scritto: {ctx.paths.venv_marker}",))
 
 
-PASSI: tuple[Passo, ...] = (S1Prerequisiti(), S2Cartelle(), S3Venv(), S4Graphify())
+# --- S5: native Qdrant (ST-07) -------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AssetQdrant:
+    versione: str
+    nome: str
+    sha256: str
+    binario: str  # file name of the executable inside the archive
+
+
+def asset_qdrant(ctx: Ctx) -> AssetQdrant:
+    """The release asset of ``qdrant.lock`` for this platform. Raises ValueError if it cannot be found."""
+    chiave = chiave_piattaforma(ctx.system, ctx.machine)
+    try:
+        lock = json.loads((ctx.plugin_dir / "qdrant.lock").read_text(encoding="utf-8"))
+        asset = lock["assets"][chiave]
+        versione, nome, impronta = str(lock["version"]), asset["name"], asset["sha256"].lower()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise ValueError(f"qdrant.lock illeggibile o senza asset per {chiave}") from None
+    if not re.fullmatch(r"[0-9A-Za-z.+_-]+", versione) or Path(nome).name != nome or not nome:
+        raise ValueError("qdrant.lock: versione o nome dell'asset non validi")
+    return AssetQdrant(versione, nome, impronta, "qdrant.exe" if chiave.startswith("windows") else "qdrant")
+
+
+def testo_config_qdrant(paths: home_mod.HomePaths, porta: int) -> str:
+    """``qdrant/config.yaml``: local only, no telemetry, no API key (DEC-45), data under ``qdrant/``."""
+
+    def stringa(valore: Path) -> str:
+        return json.dumps(str(valore), ensure_ascii=False)  # a JSON string is a valid YAML double-quoted scalar
+
+    return (
+        "# Generated by the LIMET2-Copilot setup. Do not edit: the setup rewrites it.\n"
+        "service:\n"
+        "  host: 127.0.0.1\n"
+        f"  http_port: {porta}\n"
+        "  grpc_port: null\n"
+        "  enable_cors: false\n"
+        "storage:\n"
+        f"  storage_path: {stringa(paths.qdrant_storage)}\n"
+        f"  snapshots_path: {stringa(paths.qdrant_snapshots)}\n"
+        "telemetry_disabled: true\n"
+    )
+
+
+def _sha256_file(percorso: Path) -> str:
+    h = hashlib.sha256()
+    with open(percorso, "rb") as f:
+        for blocco in iter(lambda: f.read(1 << 20), b""):
+            h.update(blocco)
+    return h.hexdigest()
+
+
+def _controlla_nome(nome: str) -> None:
+    """Reject absolute paths, drive letters and ``..`` in an archive entry [DEDOTTO: path traversal]."""
+    normale = nome.replace("\\", "/")
+    if (
+        PurePosixPath(normale).is_absolute()
+        or PureWindowsPath(nome).is_absolute()
+        or PureWindowsPath(nome).drive
+        or ".." in normale.split("/")
+    ):
+        raise ValueError(f"percorso non ammesso nell'archivio: {nome}")
+
+
+def _estrai(archivio: Path, destinazione: Path, nome_asset: str) -> None:
+    destinazione.mkdir(parents=True)
+    if nome_asset.endswith(".zip"):
+        with zipfile.ZipFile(archivio) as z:
+            for voce in z.infolist():
+                _controlla_nome(voce.filename)
+            z.extractall(destinazione)
+        return
+    with tarfile.open(archivio, "r:*") as t:
+        membri = t.getmembers()
+        for membro in membri:
+            _controlla_nome(membro.name)
+            if not (membro.isfile() or membro.isdir()):
+                raise ValueError(f"voce non ammessa nell'archivio: {membro.name}")
+        t.extractall(destinazione, members=membri, filter="data")
+
+
+RIMEDI_DOWNLOAD = (
+    "controlla la rete e il proxy (HTTPS_PROXY); un antivirus può bloccare il download o il file",
+    "oppure usa un Qdrant esterno: infra.qdrant.managed: no e infra.qdrant.url in config.yaml",
+)
+
+
+@dataclass(frozen=True)
+class _Piano:
+    asset: AssetQdrant
+    porta: int
+    url: str
+    binario: Path
+    config: str
+    scarica: bool
+    scrivi_config: bool
+    riavvia: bool
+    azioni: tuple[str, ...]
+
+
+class S5Qdrant(Passo):
+    id = "S5"
+    titolo = "Qdrant (database vettoriale locale)"
+    dipende = ("S2",)
+
+    def check(self, ctx: Ctx) -> Esito:
+        infra = ctx.infra()
+        if not infra.managed:
+            return self._esterno(ctx, infra)
+        piano = self._piano(ctx, infra)
+        if isinstance(piano, Esito):
+            return piano
+        if not piano.azioni:
+            return Esito(OK, (f"Qdrant {piano.asset.versione} attivo su {piano.url}",))
+        return Esito(DA_FARE, piano.azioni)
+
+    def apply(self, ctx: Ctx) -> Esito:
+        infra = ctx.infra()
+        if not infra.managed:
+            return self._esterno(ctx, infra)
+        piano = self._piano(ctx, infra)
+        if isinstance(piano, Esito):
+            return piano
+        messaggi: list[str] = []
+        qdir = ctx.paths.qdrant
+        if piano.scarica:
+            errore = self._installa(ctx, piano.asset, piano.binario)
+            if errore:
+                return errore
+            messaggi.append(f"Qdrant {piano.asset.versione} installato in {piano.binario.parent}")
+        try:
+            if piano.riavvia:
+                qdrant_ctl.stop(qdir)
+            if piano.scrivi_config:
+                fsutil.atomic_write_text(ctx.paths.qdrant_config, piano.config)
+                messaggi.append(f"configurazione scritta: {ctx.paths.qdrant_config}")
+            stato = qdrant_ctl.start(qdir, piano.binario, ctx.paths.qdrant_config, piano.url)
+        except (qdrant_ctl.QdrantCtlError, OSError) as e:
+            return Esito(
+                ERRORE,
+                tuple(str(e).splitlines()) or (type(e).__name__,),
+                (f"guarda il log: {ctx.paths.logs / 'qdrant.log'}", "poi rilancia il setup"),
+            )
+        messaggi.append(f"Qdrant attivo su {piano.url} (pid {stato.pid})")
+        return Esito(OK, tuple(messaggi))
+
+    @staticmethod
+    def _esterno(ctx: Ctx, infra: Infra) -> Esito:
+        url = infra.url(None)
+        stato = qdrant_ctl.status(ctx.paths.qdrant, url, managed=False)
+        if stato.state == qdrant_ctl.ATTIVO:
+            return Esito(OK, (f"Qdrant esterno raggiungibile: {url}",))
+        return Esito(
+            ERRORE,
+            (f"Qdrant esterno non raggiungibile: {url}",),
+            ("avvia il servizio, oppure correggi infra.qdrant.url in config.yaml",),
+        )
+
+    @staticmethod
+    def _piano(ctx: Ctx, infra: Infra) -> "_Piano | Esito":
+        try:
+            asset = asset_qdrant(ctx)
+        except ValueError as e:
+            return Esito(ERRORE, (str(e),), ("reinstalla il plugin, oppure usa infra.qdrant.managed: no",))
+        porta = infra.porta(ctx.opts.qdrant_port)
+        url = infra.url(ctx.opts.qdrant_port)
+        try:
+            stato = qdrant_ctl.status(ctx.paths.qdrant, url, managed=True)
+        except qdrant_ctl.QdrantCtlError as e:
+            return Esito(ERRORE, (str(e),))
+        if stato.state == qdrant_ctl.ESTRANEO:
+            return Esito(
+                ERRORE,
+                (f"porta {porta} occupata da un processo estraneo",),
+                (f"libera la porta oppure scegline un'altra con --qdrant-port N ({PORTA_MIN}-{PORTA_MAX})",),
+            )
+        binario = ctx.paths.qdrant_version_dir(asset.versione) / asset.binario
+        config = testo_config_qdrant(ctx.paths, porta)
+        try:
+            config_attuale = ctx.paths.qdrant_config.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            config_attuale = None
+        scarica = not binario.is_file()
+        scrivi_config = config_attuale != config
+        attivo = stato.state == qdrant_ctl.ATTIVO
+        versione_diversa = attivo and stato.ready and stato.version is not None and stato.version != asset.versione
+        riavvia = attivo and (scarica or scrivi_config or versione_diversa)
+        azioni: list[str] = []
+        if scarica:
+            azioni.append(f"Qdrant {asset.versione} sarà scaricato ({asset.nome}) e verificato con SHA-256")
+        if scrivi_config:
+            azioni.append("la configurazione di Qdrant sarà scritta")
+        if riavvia:
+            azioni.append("Qdrant sarà riavviato")
+        elif not attivo:
+            azioni.append(f"Qdrant sarà avviato su {url}")
+        elif not stato.ready:
+            azioni.append("Qdrant non risponde ancora a /readyz: si attende")
+        return _Piano(asset, porta, url, binario, config, scarica, scrivi_config, riavvia, tuple(azioni))
+
+    @staticmethod
+    def _installa(ctx: Ctx, asset: AssetQdrant, binario: Path) -> Esito | None:
+        """Download, verify, extract. Returns an ERRORE ``Esito``, or None on success. Nothing is left behind on failure."""
+        qdir = ctx.paths.qdrant
+        qdir.mkdir(parents=True, exist_ok=True)
+        for residuo in qdir.iterdir():  # leftovers of an interrupted run (never ``storage`` or ``snapshots``)
+            if residuo.is_file() and residuo.name.endswith(".part"):
+                residuo.unlink(missing_ok=True)
+            elif residuo.is_dir() and ".tmp-" in residuo.name:
+                shutil.rmtree(residuo, ignore_errors=True)
+        pid = os.getpid()
+        temporaneo = qdir / f"{asset.nome}.{pid}.part"
+        estratto = qdir / f"{asset.versione}.tmp-{pid}"
+        finale = binario.parent
+        url = f"{QDRANT_REPO_URL}/v{asset.versione}/{asset.nome}"
+        cmd = [
+            "curl", "-fL", "--proto", "=https", "--proto-redir", "=https", "--silent", "--show-error",
+            "--connect-timeout", "30", "--max-time", str(TIMEOUT_DOWNLOAD), "-o", str(temporaneo), url,
+        ]  # fmt: skip
+        try:
+            r = ctx.esegui(cmd, timeout=TIMEOUT_DOWNLOAD + 60)
+            if r.returncode == 127:
+                return Esito(
+                    ERRORE,
+                    ("curl non trovato: serve per scaricare Qdrant",),
+                    (
+                        "installa curl (Windows 10 e successivi lo includono) e mettilo nel PATH",
+                        "oppure usa un Qdrant esterno: infra.qdrant.managed: no in config.yaml",
+                    ),
+                )
+            if r.returncode != 0:
+                return Esito(
+                    ERRORE,
+                    (f"download di Qdrant non riuscito (curl, codice {r.returncode}):", *_coda(r.stderr or r.stdout, 4)),
+                    RIMEDI_DOWNLOAD,
+                )
+            if not temporaneo.is_file():
+                return Esito(ERRORE, ("curl non ha prodotto il file scaricato",), RIMEDI_DOWNLOAD)
+            ottenuto = _sha256_file(temporaneo)
+            if ottenuto != asset.sha256:
+                return Esito(
+                    ERRORE,
+                    (
+                        "hash non valido: il file scaricato non è quello atteso, non è stato estratto nulla",
+                        f"atteso   {asset.sha256}",
+                        f"ottenuto {ottenuto}",
+                    ),
+                    ("riprova; se si ripete, la rete o un antivirus altera il file", RIMEDI_DOWNLOAD[1]),
+                )
+            try:
+                _estrai(temporaneo, estratto, asset.nome)
+                if not (estratto / asset.binario).is_file():
+                    raise ValueError(f"l'archivio non contiene {asset.binario}")
+                if os.name != "nt":
+                    (estratto / asset.binario).chmod(0o755)
+                if finale.exists():  # a previous, incomplete installation (the binary was missing)
+                    shutil.rmtree(finale)
+                os.replace(estratto, finale)
+            except (ValueError, OSError, zipfile.BadZipFile, tarfile.TarError) as e:
+                return Esito(
+                    ERRORE,
+                    (f"estrazione di Qdrant non riuscita: {type(e).__name__}: {e}",),
+                    ("riprova; se si ripete, il file scaricato è danneggiato o un antivirus lo ha bloccato",),
+                )
+            return None
+        finally:
+            temporaneo.unlink(missing_ok=True)
+            shutil.rmtree(estratto, ignore_errors=True)
+
+
+PASSI: tuple[Passo, ...] = (S1Prerequisiti(), S2Cartelle(), S3Venv(), S4Graphify(), S5Qdrant())
 
 
 # --- runner --------------------------------------------------------------------

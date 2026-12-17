@@ -52,6 +52,7 @@ FILE = [
     "plugins/limet2-copilot/scripts/setup.py",
     "tests/unit/test_setup_base.py",
     "tests/unit/test_setup_venv.py",
+    "tests/unit/test_setup_qdrant.py",
     "tests/amb02.py",
     "tests/conftest.py",
     "tests/fixtures/fake_ollama.py",

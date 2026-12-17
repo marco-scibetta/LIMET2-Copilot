@@ -28,6 +28,12 @@ def st():
 
 
 @pytest.fixture(autouse=True)
+def solo_passi_venv(st, monkeypatch):
+    # These tests cover S1-S4; S5 has its own file.
+    monkeypatch.setattr(st, "PASSI", st.PASSI[:4])
+
+
+@pytest.fixture(autouse=True)
 def senza_variabili(monkeypatch):
     for nome in list(os.environ):
         if nome.startswith(("LIMET2_", "QDRANT__")):
