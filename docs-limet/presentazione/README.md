@@ -57,6 +57,7 @@ In basso a sinistra il contatore mostra la slide corrente, il totale e quante ne
 | `assets/img/limet-hero-EN.svg` | Intestazione animata del README principale, in inglese |
 | `assets/img/limet-cover-EN.png` | Copertina inglese: anteprima quando si condivide il link delle slide o del repository |
 | `assets/img/limet-tour-EN.png` | Anteprima di sei slide inglesi, usata nel README principale |
+| `assets/img/limet-cycle-EN.svg` | Il ciclo LIMET animato, in inglese, usato nel README principale |
 | `assets/img/dashboard.png` | Schermata della dashboard |
 | `assets/fonts/` | Font Inter e JetBrains Mono, con le licenze OFL |
 
