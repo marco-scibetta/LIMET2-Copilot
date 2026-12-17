@@ -123,11 +123,27 @@ def _acl_entries(path: Path) -> tuple[int, str]:
     return run.stdout.count(":("), run.stdout
 
 
+def _acl_principals(path: Path, text: str) -> list[str]:
+    """Return the account names that icacls lists for ``path``."""
+    names = []
+    for riga in text.replace(str(path), "").splitlines():
+        if ":(" in riga:
+            names.append(riga.split(":(")[0].strip())
+    return names
+
+
 def _restrict_windows(path: Path) -> None:
     user = _windows_user()
     run = _run_windows(["icacls", str(path), "/inheritance:r", "/grant:r", f"{user}:(F)"])
     if run.returncode != 0:
         raise SecretError("permessi del solo utente non applicabili (icacls): nessun segreto scritto")
+    # An elevated token can leave its own entries on the file (SYSTEM, Administrators, OWNER RIGHTS):
+    # /grant:r replaces only the user's one, so the others are removed one by one.
+    for name in _acl_principals(path, _acl_entries(path)[1]):
+        if name.casefold() != user.casefold():
+            run = _run_windows(["icacls", str(path), "/remove:g", name])
+            if run.returncode != 0:
+                raise SecretError("permessi del solo utente non applicabili (icacls): nessun segreto scritto")
     count, text = _acl_entries(path)
     if count != 1 or user.casefold() not in text.casefold():
         # The ACL text holds account names and rights only, never the secrets.

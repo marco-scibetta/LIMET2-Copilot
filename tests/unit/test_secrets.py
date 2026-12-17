@@ -169,6 +169,32 @@ def test_icacls_fallisce_o_non_verificato(home, monkeypatch, caso):
     assert residui(home) == []
 
 
+@pytest.mark.skipif(not WINDOWS, reason="icacls")
+def test_voci_extra_del_token_vengono_rimosse(home, monkeypatch):
+    # Elevated runners leave SYSTEM, Administrators and OWNER RIGHTS on the file next to the user.
+    reale = subprocess.run
+    utente = reale(["whoami"], capture_output=True, text=True, encoding="oem").stdout.strip()
+    voci = [utente, "NT AUTHORITY\\SYSTEM", "BUILTIN\\Administrators", "OWNER RIGHTS"]
+    rimosse = []
+
+    def finto(args, **kw):
+        if args[0] != "icacls":
+            return reale(args, **kw)
+        if "/remove:g" in args:
+            voci.remove(args[-1])
+            rimosse.append(args[-1])
+            return subprocess.CompletedProcess(args, 0, "ok", "")
+        if "/inheritance:r" in args:
+            return subprocess.CompletedProcess(args, 0, "ok", "")
+        righe = [f"{args[1]} {voci[0]}:(F)"] + [f" {voce}:(F)" for voce in voci[1:]]
+        return subprocess.CompletedProcess(args, 0, "\n".join(righe) + "\n", "")
+
+    monkeypatch.setattr(sec.subprocess, "run", finto)
+    sec.set(home, KEY, VALORE)
+    assert rimosse == ["NT AUTHORITY\\SYSTEM", "BUILTIN\\Administrators", "OWNER RIGHTS"]
+    assert file_segreti(home).exists()
+
+
 @pytest.mark.skipif(WINDOWS, reason="POSIX permissions")
 def test_chmod_fallito_posix(home, monkeypatch):
     def nega(path, mode):
