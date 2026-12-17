@@ -83,6 +83,8 @@ FILE = [
     "tests/unit/test_qdrant.py",
     "tests/unit/test_qdrant_start.py",
     "tests/integration/test_qdrant_reale.py",
+    "plugins/limet2-copilot/lib/limet2/embed.py",
+    "tests/unit/test_embed.py",
 ]
 
 IGNORATI = [

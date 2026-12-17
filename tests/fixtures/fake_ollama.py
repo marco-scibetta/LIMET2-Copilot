@@ -3,6 +3,11 @@
 Endpoints: ``GET /api/tags``, ``GET /api/version``, ``GET /api/ps``, ``POST /api/embed``
 (deterministic 768-dimension vectors) and ``POST /api/pull`` (streamed fake progress).
 
+Test controls (T22): ``embed_bodies`` (every ``/api/embed`` body), ``ps_models`` (what ``/api/ps``
+reports), ``inject_embed(status, times, error)`` for failures, ``delay`` (seconds before every
+answer), ``drop_last_vector`` (answer one vector short), ``max_chars`` (400 "exceeds the context
+length" above that size) and ``strict_models`` (404 for a model that is not installed).
+
 Standalone: ``python tests/fixtures/fake_ollama.py --port 11500``
 """
 
@@ -12,6 +17,7 @@ import argparse
 import hashlib
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DIMENSIONE = 768
@@ -35,6 +41,13 @@ class FakeOllama:
         self.models = list(models)
         self.dimension = dimension
         self.requests: list[tuple[str, str]] = []
+        self.embed_bodies: list[dict] = []
+        self.ps_models: list[dict] = []
+        self.delay = 0.0
+        self.drop_last_vector = False
+        self.max_chars: int | None = None
+        self.strict_models = False
+        self._embed_errors: list[dict] = []
         self._server: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
 
@@ -42,6 +55,14 @@ class FakeOllama:
     def url(self) -> str:
         assert self._server is not None, "server non avviato"
         return f"http://127.0.0.1:{self._server.server_address[1]}"
+
+    def inject_embed(self, status: int, times: int = 1, error: str = "injected", after: int = 0) -> None:
+        """Answer ``status`` with ``{"error": error}`` to ``times`` ``/api/embed`` requests, after ``after`` good ones."""
+        self._embed_errors.append({"status": status, "times": times, "error": error, "after": after})
+
+    def embed_inputs(self) -> list[list[str]]:
+        """The ``input`` list of every ``/api/embed`` request."""
+        return [b["input"] for b in self.embed_bodies]
 
     def start(self, port: int = 0) -> "FakeOllama":
         fake = self
@@ -74,7 +95,7 @@ class FakeOllama:
                 elif self.path == "/api/version":
                     self._json({"version": fake.version})
                 elif self.path == "/api/ps":
-                    self._json({"models": []})
+                    self._json({"models": fake.ps_models})
                 else:
                     self._json({"error": "not found"}, 404)
 
@@ -82,11 +103,27 @@ class FakeOllama:
                 fake.requests.append(("POST", self.path))
                 corpo = self._corpo()
                 if self.path == "/api/embed":
+                    fake.embed_bodies.append(corpo)
+                    if fake.delay:
+                        time.sleep(fake.delay)
                     ingresso = corpo.get("input", "")
                     testi = ingresso if isinstance(ingresso, list) else [ingresso]
-                    self._json(
-                        {"model": corpo.get("model", MODELLO), "embeddings": [vettore(str(t), fake.dimension) for t in testi]}
-                    )
+                    for errore in fake._embed_errors:
+                        if errore["after"] > 0:
+                            errore["after"] -= 1
+                            continue
+                        if errore["times"] > 0:
+                            errore["times"] -= 1
+                            return self._json({"error": errore["error"]}, errore["status"])
+                    modello = str(corpo.get("model", MODELLO))
+                    if fake.strict_models and (modello if ":" in modello else modello + ":latest") not in fake.models:
+                        return self._json({"error": f'model "{modello}" not found, try pulling it first'}, 404)
+                    if fake.max_chars is not None and any(len(str(t)) > fake.max_chars for t in testi):
+                        return self._json({"error": "the input length exceeds the context length"}, 400)
+                    vettori = [vettore(str(t), fake.dimension) for t in testi]
+                    if fake.drop_last_vector:
+                        vettori = vettori[:-1]
+                    self._json({"model": modello, "embeddings": vettori})
                 elif self.path == "/api/pull":
                     nome = corpo.get("model") or corpo.get("name") or MODELLO
                     self.send_response(200)
