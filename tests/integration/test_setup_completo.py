@@ -23,15 +23,22 @@ SETUP = Path(__file__).resolve().parents[2] / "plugins" / "limet2-copilot" / "sc
 pytestmark = pytest.mark.slow
 
 
+def _manca(motivo: str):
+    # In CI un prerequisito mancante non deve lasciare il passo verde (AC-05).
+    if os.environ.get("LIMET2_CI") == "1":
+        pytest.fail(f"CI: {motivo}", pytrace=False)
+    pytest.skip(motivo)
+
+
 @pytest.fixture
 def richiede_slow(request):
     if "slow" not in (request.config.getoption("markexpr") or ""):
         pytest.skip("setup reale: lancia con -m slow")
-    for programma in ("uv", "git", "copilot"):
+    for programma in ("uv", "git"):
         if shutil.which(programma) is None:
-            pytest.skip(f"manca {programma} nel PATH")
+            _manca(f"manca {programma} nel PATH")
     if not qdrant_ctl.port_free(PORTA):
-        pytest.skip(f"la porta {PORTA} è occupata")
+        _manca(f"la porta {PORTA} è occupata")
 
 
 def lancia(home, fake_url, *argomenti, timeout=1500):

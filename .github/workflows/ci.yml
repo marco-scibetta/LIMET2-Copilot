@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  LIMET2_CI: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  # Assoluto: un percorso relativo nascerebbe dentro il plugin (CONTRIBUTING.md).
+  UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/.dev-home/venv
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: false
+
+      - name: Sync dependencies
+        run: uv sync --project plugins/limet2-copilot --frozen
+
+      - name: Unit, packaging and secrets tests
+        run: uv run --project plugins/limet2-copilot --frozen pytest -p no:cacheprovider -rs -m "not qdrant and not postgres and not ollama and not copilot" tests
+
+      - name: Full setup on a clean runner
+        run: uv run --project plugins/limet2-copilot --frozen pytest -p no:cacheprovider -rs -m slow --basetemp "$RUNNER_TEMP/setup-completo" tests/integration/test_setup_completo.py
+
+      - name: Upload setup logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-logs-${{ matrix.os }}
+          path: ${{ runner.temp }}/setup-completo/**/logs/**
+          if-no-files-found: warn
+          retention-days: 14
+
+  version:
+    name: version (tag)
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: false
+
+      - name: Sync dependencies
+        run: uv sync --project plugins/limet2-copilot --frozen
+
+      - name: Tag matches the plugin version
+        # GITHUB_REF_TYPE e GITHUB_REF_NAME arrivano da GitHub Actions: il nome del tag.
+        run: uv run --project plugins/limet2-copilot --frozen pytest -p no:cacheprovider -rs tests/unit/test_packaging.py::test_tag_coerente
