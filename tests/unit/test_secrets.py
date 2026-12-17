@@ -161,8 +161,10 @@ def test_icacls_fallisce_o_non_verificato(home, monkeypatch, caso):
 
     utente = reale(["whoami"], capture_output=True, text=True, encoding="oem").stdout.strip()
     monkeypatch.setattr(sec.subprocess, "run", finto)
-    with pytest.raises(sec.SecretError):
+    with pytest.raises(sec.SecretError) as errore:
         sec.set(home, KEY, VALORE)
+    if caso == "due_voci":
+        assert "voci: 2" in str(errore.value) and "Everyone:(R)" in str(errore.value)
     assert not file_segreti(home).exists()
     assert residui(home) == []
 

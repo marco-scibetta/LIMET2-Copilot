@@ -130,7 +130,12 @@ def _restrict_windows(path: Path) -> None:
         raise SecretError("permessi del solo utente non applicabili (icacls): nessun segreto scritto")
     count, text = _acl_entries(path)
     if count != 1 or user.casefold() not in text.casefold():
-        raise SecretError("permessi del solo utente non verificati: nessun segreto scritto")
+        # The ACL text holds account names and rights only, never the secrets.
+        acl = " | ".join(riga.strip() for riga in text.replace(str(path), "<file>").splitlines() if riga.strip())
+        raise SecretError(
+            f"permessi del solo utente non verificati: nessun segreto scritto "
+            f"(voci: {count}, atteso 1 per {user}; icacls: {acl})"
+        )
 
 
 def _restrict_posix(path: Path) -> None:
