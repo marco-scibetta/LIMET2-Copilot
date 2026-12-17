@@ -83,6 +83,7 @@ class Service:
         self.log = log or (lambda level, message: None)
         self._ensure = ensure_running or qdrant.ensure_running
         self._embedders: dict[tuple, embed.Embedder] = {}
+        self._clients: dict[str, qdrant.Client] = {}
 
     # -- shared steps ------------------------------------------------------------------
 
@@ -103,10 +104,14 @@ class Service:
         return slug, projects
 
     def _client(self, config: config_mod.Config) -> qdrant.Client:
-        try:
-            return qdrant.Client(str(config.get("infra.qdrant.url", qdrant.DEFAULT_URL)))
-        except qdrant.QdrantError as e:
-            raise rpc.ToolError(str(e)) from None
+        """One client per URL: building one takes ~80 ms on Windows (the opener creates an SSL context)."""
+        url = str(config.get("infra.qdrant.url", qdrant.DEFAULT_URL))
+        if url not in self._clients:
+            try:
+                self._clients[url] = qdrant.Client(url)
+            except qdrant.QdrantError as e:
+                raise rpc.ToolError(str(e)) from None
+        return self._clients[url]
 
     def _embedder(self, config: config_mod.Config) -> embed.Embedder:
         doc, query = embed.prefixes(config)

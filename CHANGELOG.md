@@ -26,3 +26,15 @@ Versioni SemVer `X.Y.Z`. Il tag `vX.Y.Z` coincide con la versione di `plugin.jso
 - Test di packaging: nessuna traccia di Claude nel plugin, tag coerente con la versione, nessuno stato nel plugin e comandi di `CONTRIBUTING.md` presenti alla lettera. `CONTRIBUTING.md` ora ha `uv sync … --frozen` e `copilot plugin enable limet2-copilot` (modifica 0001-fondamenta, T16).
 - Test di packaging: il repository non deve avere un `CLAUDE.md` nella radice (modifica 0001-fondamenta, T16, DC-32). Gli script `limet/scripts/limet-index.*` e `limet_related.py` non lo scrivono più (DC-35).
 - Documentazione: README e guida di installazione in inglese (`INSTALL-EN.md`), slide inglesi pubblicate su GitHub Pages (`.github/workflows/pages.yml`). `INSTALL.md` ora descrive setup, opzioni e disinstallazione, con i prerequisiti di Ollama su Linux (`zstd`, sudo) e ciò che resta fuori dalla cartella dati, emersi da una prova completa del setup su Ubuntu 24.04.
+- Server MCP `cerebro`, `db` e `graphify` (modifica 0002-cerebro-mcp, T17–T30):
+  - sonda con Copilot CLI vero: il server MCP riceve `COPILOT_SESSION_CWD` e parte nella cartella del plugin; il progetto si sceglie dalla prima cartella impostata, senza ripiego (T17, T18);
+  - `mcp.json` e launcher che avviano i tre server dal venv del plugin, con messaggi chiari se il setup manca; protocollo JSON-RPC in libreria standard (T19, T20);
+  - client Qdrant (REST, avvio del Qdrant del plugin se fermo) e client Ollama con un solo modello (`embeddinggemma`) (T21, T22);
+  - conversione di PDF, EPUB, Office e HTML in Markdown con le immagini, e ingest incrementale: si rifanno gli embedding solo dei chunk cambiati (T23, T24);
+  - `cerebro`: `cerebro_search`, `cerebro_count` e `cerebro_list` sul progetto corrente e sui collegati, con errori chiari per ogni progetto (T25);
+  - `db`: `db_query` di sola lettura su PostgreSQL, con password mai mostrata e raccomandazione di un ruolo in sola lettura (T26, DC-15);
+  - `graphify`: server minimo sul grafo del progetto, con controllo della versione (T27);
+  - `scripts/cerebro.py`: indicizzare, cercare e gestire i progetti dal terminale in attesa della dashboard (T28);
+  - prove di integrazione su stdio, Qdrant e PostgreSQL veri (T29) e prova di prestazioni `tests/bench/test_bench_cerebro.py`, solo sulla macchina di riferimento (T30);
+  - `cerebro` riusa il client Qdrant tra le chiamate: la ricerca non lo ricrea più (circa 80–200 ms in meno per chiamata su Windows) (T30).
+- `INSTALL.md` e `INSTALL-EN.md`: sezione sui server MCP, sull'uso di `scripts/cerebro.py` e sul ruolo PostgreSQL in sola lettura (modifica 0002-cerebro-mcp, T30).

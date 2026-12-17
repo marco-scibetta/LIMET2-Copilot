@@ -77,6 +77,37 @@ Add them at the end of the command.
 
 Exit codes: `0` every step OK; `1` at least one step failed; `2` invalid options or environment; `3` another setup is already running.
 
+## MCP servers
+
+The plugin declares three MCP servers, which Copilot CLI starts by itself using the environment created by the setup:
+
+| Server | What it does |
+| --- | --- |
+| `cerebro` | Searches the indexed documents of the current project and of its linked projects (`cerebro_search`, `cerebro_count`, `cerebro_list`). Starts the plugin's Qdrant if it is stopped. |
+| `db` | Runs a `SELECT` on the project's PostgreSQL (`db_query`), read-only. Only works for projects with the database enabled (`db.enabled`). |
+| `graphify` | Exposes the project's knowledge graph, if there is one. |
+
+If the setup has not been run, the servers exit with a message that tells you to run it. Inside Copilot CLI, `/mcp` shows the state of the servers.
+
+### Indexing documents from the terminal
+
+Until the dashboard exists, documents are indexed with `scripts/cerebro.py`, launched like the setup (same `uv run … --managed-python --python 3.12`, with `cerebro.py` instead of `setup.py`). Subcommands: `projects add|list|remove`, `ingest`, `search`, `count`, `sources`. The command checks Ollama before indexing or searching, and asks for confirmation before `--force`, which recomputes every embedding.
+
+### Linked database: use a read-only role
+
+The `db` server opens a read-only transaction, sets a maximum time for each query and stops `INSERT`, `UPDATE` and `DELETE`. But PostgreSQL has functions with side effects (for example `dblink`) that these checks do not cover. The full defence is to link the project with a user that *can only read*. For every linked database, create a role like this, with an administrator account of yours:
+
+```sql
+CREATE ROLE limet2_ro LOGIN PASSWORD '<password>';
+GRANT CONNECT ON DATABASE <database> TO limet2_ro;
+GRANT USAGE ON SCHEMA <schema> TO limet2_ro;
+GRANT SELECT ON ALL TABLES IN SCHEMA <schema> TO limet2_ro;
+ALTER DEFAULT PRIVILEGES IN SCHEMA <schema> GRANT SELECT ON TABLES TO limet2_ro;
+ALTER ROLE limet2_ro SET default_transaction_read_only = on;
+```
+
+Do not give the role `SUPERUSER`, the `pg_write_server_files` or `pg_execute_server_program` roles, or `EXECUTE` on functions such as `dblink`. Then use this role as the project's database user and password, never the database owner. The password is a secret: it never appears in responses, messages or logs.
+
 ## Check
 
 ```text

@@ -484,6 +484,23 @@ def test_errore_di_connessione_ricontrolla_e_riprova(amb, monkeypatch):
     assert amb.avvii == [False, True] and len(chiamate) == 2
 
 
+def test_client_qdrant_riusato_tra_le_chiamate(amb, monkeypatch):
+    amb.progetto("alfa")
+    creati = []
+    originale = qdrant.Client.__init__
+
+    def conta(self, *a, **k):
+        creati.append(a)
+        originale(self, *a, **k)
+
+    monkeypatch.setattr(qdrant.Client, "__init__", conta)
+    server = amb.server()
+    for _ in range(3):
+        errore, _dati = cerca(server, "x", project="alfa")
+        assert errore is False
+    assert len(creati) == 1
+
+
 def test_errore_di_connessione_persistente(amb, monkeypatch):
     amb.progetto("alfa")
 

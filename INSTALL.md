@@ -75,6 +75,37 @@ Si aggiungono in fondo al comando.
 
 Codici di uscita: `0` tutti i passi OK; `1` almeno un passo è fallito; `2` opzioni o ambiente non validi; `3` è già in corso un altro setup.
 
+## Server MCP
+
+Il plugin dichiara tre server MCP, che Copilot CLI avvia da solo con l'ambiente creato dal setup:
+
+| Server | Cosa fa |
+| --- | --- |
+| `cerebro` | Cerca nei documenti indicizzati del progetto corrente e dei progetti collegati (`cerebro_search`, `cerebro_count`, `cerebro_list`). Avvia il Qdrant del plugin se è fermo. |
+| `db` | Esegue una `SELECT` sul PostgreSQL del progetto (`db_query`), in sola lettura. Funziona solo per i progetti con il database abilitato (`db.enabled`). |
+| `graphify` | Espone il grafo di conoscenza del progetto, se esiste. |
+
+Se il setup non è stato fatto, i server escono con un messaggio che dice di lanciarlo. Dentro Copilot CLI, `/mcp` mostra lo stato dei server.
+
+### Indicizzare i documenti dal terminale
+
+In attesa della dashboard, i documenti si indicizzano con `scripts/cerebro.py`, lanciato come il setup (stesso `uv run … --managed-python --python 3.12`, con `cerebro.py` al posto di `setup.py`). Sottocomandi: `projects add|list|remove`, `ingest`, `search`, `count`, `sources`. Il comando controlla Ollama prima di indicizzare o cercare, e chiede conferma prima di `--force`, che rifà tutti gli embedding.
+
+### Database collegato: usa un ruolo in sola lettura
+
+Il server `db` apre la transazione in sola lettura, imposta un tempo massimo per ogni query e ferma gli `INSERT`, `UPDATE` e `DELETE`. Ma PostgreSQL ha funzioni con effetti collaterali (per esempio `dblink`) che questi controlli non coprono. La difesa completa è collegare il progetto con un utente che *può solo leggere*. Per ogni database collegato crea un ruolo così, con un tuo utente amministratore:
+
+```sql
+CREATE ROLE limet2_ro LOGIN PASSWORD '<password>';
+GRANT CONNECT ON DATABASE <database> TO limet2_ro;
+GRANT USAGE ON SCHEMA <schema> TO limet2_ro;
+GRANT SELECT ON ALL TABLES IN SCHEMA <schema> TO limet2_ro;
+ALTER DEFAULT PRIVILEGES IN SCHEMA <schema> GRANT SELECT ON TABLES TO limet2_ro;
+ALTER ROLE limet2_ro SET default_transaction_read_only = on;
+```
+
+Non dare al ruolo `SUPERUSER`, né i ruoli `pg_write_server_files` e `pg_execute_server_program`, né `EXECUTE` su funzioni come `dblink`. Come utente e password del database del progetto usa questo ruolo, mai il proprietario del database. La password è un segreto: non compare nelle risposte, nei messaggi né nei log.
+
 ## Verifica
 
 ```text

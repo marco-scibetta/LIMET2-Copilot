@@ -25,6 +25,7 @@ CARTELLE = [
     "tools",
     "tests/unit",
     "tests/integration",
+    "tests/bench",
     "tests/fixtures",
     "docs-limet/analisi",
 ]
@@ -101,6 +102,11 @@ FILE = [
     "plugins/limet2-copilot/lib/limet2/cerebro_cli.py",
     "plugins/limet2-copilot/scripts/cerebro.py",
     "tests/unit/test_cerebro_cli.py",
+    "tests/fixtures/ambiente_qdrant.py",
+    "tests/integration/test_mcp_stdio.py",
+    "tests/integration/test_cerebro_qdrant.py",
+    "tests/integration/test_ingest_stabilita.py",
+    "tests/bench/test_bench_cerebro.py",
 ]
 
 IGNORATI = [
