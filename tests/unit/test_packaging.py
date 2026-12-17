@@ -78,6 +78,11 @@ FILE = [
     "tests/integration/test_launcher_windows.py",
     "plugins/limet2-copilot/lib/limet2/mcp/rpc.py",
     "tests/unit/test_mcp_rpc.py",
+    "plugins/limet2-copilot/lib/limet2/qdrant.py",
+    "tests/fixtures/fake_qdrant.py",
+    "tests/unit/test_qdrant.py",
+    "tests/unit/test_qdrant_start.py",
+    "tests/integration/test_qdrant_reale.py",
 ]
 
 IGNORATI = [

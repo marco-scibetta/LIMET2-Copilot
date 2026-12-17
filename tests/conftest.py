@@ -122,3 +122,15 @@ def fake_ollama():
     server = FakeOllama().start()
     yield server
     server.stop()
+
+
+# --- fake Qdrant ---------------------------------------------------------------
+
+
+@pytest.fixture
+def fake_qdrant():
+    from fake_qdrant import FakeQdrant
+
+    server = FakeQdrant().start()
+    yield server
+    server.stop()

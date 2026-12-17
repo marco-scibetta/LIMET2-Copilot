@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIMET2-Copilot — Presentazione</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/reveal/theme/night.css">
+<style>
+:root{--bg:#0f1214;--panel:#181d20;--line:#2a3236;--em:#10b981;--em2:#34d399;--amber:#f59e0b;--txt:#e6ebe9;--mut:#8b9a96;--red:#f87171}
+.reveal{font-family:"Segoe UI",system-ui,sans-serif;color:var(--txt);font-size:30px}
+.reveal-viewport{background:radial-gradient(1200px 700px at 85% -10%,#0f3d2e55,transparent),radial-gradient(900px 600px at -10% 110%,#10b98122,transparent),var(--bg)}
+.reveal h1,.reveal h2,.reveal h3{font-family:inherit;text-transform:none;color:#fff;letter-spacing:-.01em}
+.reveal h1{font-size:2.3em;font-weight:800}
+.reveal h2{font-size:1.45em;font-weight:700;margin-bottom:.5em}
+.reveal h2 .k{color:var(--em2)}
+.reveal .sub{color:var(--mut);font-size:.7em}
+.reveal section{text-align:left}
+.tag{display:inline-block;font-size:.5em;letter-spacing:.14em;text-transform:uppercase;color:var(--em2);border:1px solid var(--em);border-radius:99px;padding:.15em .8em;margin-bottom:.8em}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.6em .8em;font-size:.62em;line-height:1.35}
+.card b{color:var(--em2)}
+.card .ic{font-size:1.9em;display:block;margin-bottom:.15em}
+.simple{margin-top:.9em;font-size:.55em;background:linear-gradient(90deg,#10b98122,transparent);border-left:4px solid var(--em);padding:.5em .9em;border-radius:0 10px 10px 0;color:#cfeee2}
+.simple::before{content:"IN PAROLE SEMPLICI  ";font-weight:800;letter-spacing:.1em;color:var(--em2);font-size:.85em}
+.tech{font-size:.5em;color:var(--mut);margin-top:.6em}
+.tech code,.card code{color:var(--amber);font-size:.9em;background:#0006;padding:.05em .35em;border-radius:5px}
+.big{font-size:2.6em;font-weight:800;color:var(--em2);line-height:1}
+.lbl{font-size:.52em;color:var(--mut);margin-top:.3em}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.5em .6em;text-align:center}
+.reveal ul{margin:0}.reveal li{margin:.25em 0}
+.flow{display:flex;align-items:center;gap:6px;justify-content:center;margin:.7em 0}
+.step{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.55em .3em;text-align:center;font-size:.55em;position:relative}
+.step b{display:block;color:var(--em2);font-size:1.15em}
+.step i{font-style:normal;font-size:1.8em;display:block}
+.arr{color:var(--em);font-size:.9em}
+.pulse{animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #10b98155}50%{box-shadow:0 0 0 12px #10b98100}}
+.float{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.glow{text-shadow:0 0 28px #10b98188}
+svg text{font-family:"Segoe UI",sans-serif}
+.dash{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.block{border:1px solid #f8717166;background:#f8717114;border-radius:10px;padding:.35em .7em;font-size:.55em;margin:.25em 0}
+.ok{border:1px solid #10b98166;background:#10b98114;border-radius:10px;padding:.35em .7em;font-size:.55em;margin:.25em 0}
+.tl{position:relative;margin:.6em 0 0 .6em;border-left:3px solid var(--line);padding-left:1em;font-size:.5em}
+.tl div{margin:.28em 0;position:relative}
+.tl div::before{content:"";position:absolute;left:-1.42em;top:.35em;width:.7em;height:.7em;border-radius:50%;background:var(--line)}
+.tl .done::before{background:var(--em)}.tl .now::before{background:var(--amber);animation:pulse 2s infinite}
+.tl .done{color:var(--em2)}.tl .now{color:var(--amber)}.tl div{color:var(--mut)}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;height:340px}
+.reveal .progress{color:var(--em)}.reveal .controls{color:var(--em)}
+.reveal .slide-number{background:transparent;color:var(--mut);font-size:14px}
+.foot{position:absolute;bottom:-.2em;left:0;font-size:.4em;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1 -->
+<section data-auto-animate>
+  <span class="tag">Presentazione di progetto</span>
+  <h1 class="glow" data-id="t">LIMET<span style="color:var(--em2)">2</span>-Copilot</h1>
+  <p style="font-size:.9em;max-width:20em">Dare un <b style="color:var(--em2)">metodo</b> e una <b style="color:var(--em2)">memoria</b> all'assistente AI che scrive il codice.</p>
+  <p class="sub">Plugin per GitHub Copilot CLI · versione 0.1.0 in sviluppo · dicembre 2026</p>
+  <svg class="float" width="760" height="70" viewBox="0 0 760 70"><g fill="none" stroke="#10b981" stroke-width="2.5"><path class="dash" d="M10 35 H200"/><circle cx="215" cy="35" r="12" fill="#10b98133"/><path class="dash" d="M230 35 H420"/><circle cx="435" cy="35" r="12" fill="#10b98133"/><path class="dash" d="M450 35 H640"/><circle cx="655" cy="35" r="12" fill="#10b981"/></g></svg>
+  <aside class="notes">Usa le frecce per avanzare. Premi S per le note, F per schermo intero, O per la panoramica.</aside>
+</section>
+
+<!-- 2 -->
+<section>
+  <span class="tag">Il problema</span>
+  <h2>Un assistente AI brillante, ma <span class="k">improvvisa</span></h2>
+  <div class="grid g3">
+    <div class="card fragment fade-up"><span class="ic">⚡</span><b>Veloce</b><br>Scrive codice in secondi, ma parte dal codice, non dal requisito.</div>
+    <div class="card fragment fade-up"><span class="ic">🧠</span><b>Smemorato</b><br>Ogni sessione riparte da zero: non conosce la documentazione né lo storico del progetto.</div>
+    <div class="card fragment fade-up"><span class="ic">🚧</span><b>Senza freni</b><br>Può lanciare build, commit, push o comandi distruttivi senza che nessuno decida.</div>
+  </div>
+  <div class="simple fragment">È come un collaboratore bravissimo ma appena arrivato: serve un <b>processo</b>, l'accesso agli <b>archivi</b> e delle <b>regole di sicurezza</b>.</div>
+</section>
+
+<!-- 3 -->
+<section>
+  <span class="tag">Il metodo</span>
+  <h2>LIMET: prima si decide, poi si costruisce</h2>
+  <p class="sub"><b>L</b>ightweight <b>I</b>terative <b>M</b>ethod for <b>E</b>ngineering with <b>T</b>raceability</p>
+  <div class="flow">
+    <div class="step fragment fade-right"><i>💡</i><b>Proposta</b>perché</div><span class="arr">▶</span>
+    <div class="step fragment fade-right"><i>📋</i><b>Specifica</b>cosa</div><span class="arr">▶</span>
+    <div class="step fragment fade-right"><i>🗺️</i><b>Piano</b>come</div><span class="arr">▶</span>
+    <div class="step fragment fade-right"><i>✅</i><b>Task</b>passi</div><span class="arr">▶</span>
+    <div class="step fragment fade-right"><i>🧪</i><b>Test</b>prova</div><span class="arr">▶</span>
+    <div class="step fragment fade-right pulse"><i>🗄️</i><b>Archivio</b>storico</div>
+  </div>
+  <div class="simple fragment">Ogni modifica lascia <b>documenti leggibili</b>: chi, cosa, perché e con quali prove. Nessun task è «finito» senza verifica, e prima di scrivere codice serve l'<b>OK umano</b>.</div>
+  <p class="tech">Documenti di ciclo in <code>limet/changes/&lt;data-slug&gt;/</code> (CHANGE_PROPOSAL, SPEC, PLAN, TASK_LIST, TEST_PLAN, E2E_VERIFICATION), poi spostati in <code>limet/archive/</code>.</p>
+</section>
+
+<!-- 4 -->
+<section>
+  <span class="tag">Cos'è</span>
+  <h2>LIMET2-Copilot in una frase</h2>
+  <p style="font-size:.95em">Un <b style="color:var(--em2)">plugin installabile da repository git</b> che porta il metodo LIMET, la memoria di progetto e i freni di sicurezza dentro <b>GitHub Copilot CLI</b> (e VS Code agent mode).</p>
+  <div class="grid g2" style="margin-top:.8em">
+    <div class="card fragment"><b>Per chi lo usa</b><ul><li>Comandi pronti: nuovo ciclo, task, test, bug, archivio</li><li>Un assistente che ricorda e consulta la documentazione</li><li>Una dashboard locale per configurare tutto</li></ul></div>
+    <div class="card fragment"><b>Per chi lo gestisce</b><ul><li>Installazione e aggiornamento da git, con versioni (<code>vX.Y.Z</code>)</li><li>Nessuna dipendenza da Claude Code</li><li>Tutto in locale: i documenti non escono dalla macchina</li></ul></div>
+  </div>
+  <div class="simple fragment">È la versione per Copilot di LIMET2, che oggi funziona solo con Claude Code: <b>stesse funzioni, stesso formato dei documenti</b>, quindi i due restano compatibili.</div>
+</section>
+
+<!-- 5 -->
+<section>
+  <span class="tag">Un'analogia</span>
+  <h2>Pensalo come un <span class="k">cantiere ben gestito</span></h2>
+  <div class="grid g2">
+    <div class="card fragment fade-right"><span class="ic">👷</span><b>Assistente AI = squadra di operai</b><br>Lavora veloce ed è molto capace.</div>
+    <div class="card fragment fade-left"><span class="ic">📐</span><b>Skill e agenti = capocantiere</b><br>Procedure standard: progetto, computo, controllo qualità indipendente («gate»).</div>
+    <div class="card fragment fade-right"><span class="ic">🛑</span><b>Hook = norme di sicurezza</b><br>Fermano le operazioni pericolose prima che partano.</div>
+    <div class="card fragment fade-left"><span class="ic">🗂️</span><b>CEREBRO + Graphify = archivio e planimetrie</b><br>Documenti consultabili e mappa del codice sempre a portata di mano.</div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section data-auto-animate>
+  <span class="tag">Architettura</span>
+  <h2>Come è fatto, a strati</h2>
+  <svg viewBox="0 0 900 420" width="100%">
+    <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#10b981"/></marker></defs>
+    <g class="fragment" data-fragment-index="0"><rect x="250" y="10" width="400" height="60" rx="14" fill="#181d20" stroke="#10b981" stroke-width="2"/><text x="450" y="48" text-anchor="middle" fill="#fff" font-size="21" font-weight="700">👤 Sviluppatore + GitHub Copilot CLI</text></g>
+    <g class="fragment" data-fragment-index="1"><path class="dash" d="M450 72V108" stroke="#10b981" stroke-width="2.5" marker-end="url(#a)"/></g>
+    <g class="fragment" data-fragment-index="1"><rect x="20" y="112" width="860" height="140" rx="16" fill="#10b9810f" stroke="#10b98188" stroke-dasharray="5 5"/><text x="36" y="136" fill="#34d399" font-size="15" font-weight="700" letter-spacing="2">PLUGIN LIMET2-COPILOT</text>
+      <g font-size="17" fill="#fff" text-anchor="middle" font-weight="600">
+        <rect x="40" y="150" width="190" height="86" rx="12" fill="#181d20" stroke="#2a3236"/><text x="135" y="185">📋 Skill</text><text x="135" y="212" font-size="13" fill="#8b9a96" font-weight="400">comandi del ciclo</text>
+        <rect x="250" y="150" width="190" height="86" rx="12" fill="#181d20" stroke="#2a3236"/><text x="345" y="185">🤖 Agenti</text><text x="345" y="212" font-size="13" fill="#8b9a96" font-weight="400">scrittore, gate, analista</text>
+        <rect x="460" y="150" width="190" height="86" rx="12" fill="#181d20" stroke="#2a3236"/><text x="555" y="185">🛑 Hook</text><text x="555" y="212" font-size="13" fill="#8b9a96" font-weight="400">guardrail e promemoria</text>
+        <rect x="670" y="150" width="190" height="86" rx="12" fill="#181d20" stroke="#2a3236"/><text x="765" y="185">🔌 Server MCP</text><text x="765" y="212" font-size="13" fill="#8b9a96" font-weight="400">cerebro · graphify · db</text></g></g>
+    <g class="fragment" data-fragment-index="2"><path class="dash" d="M765 254V298" stroke="#10b981" stroke-width="2.5" marker-end="url(#a)"/></g>
+    <g class="fragment" data-fragment-index="2" font-size="17" fill="#fff" text-anchor="middle" font-weight="600">
+      <rect x="440" y="302" width="130" height="90" rx="12" fill="#181d20" stroke="#f59e0b"/><text x="505" y="338">🧮 Ollama</text><text x="505" y="364" font-size="12" fill="#8b9a96" font-weight="400">embedding (condiviso)</text>
+      <rect x="590" y="302" width="130" height="90" rx="12" fill="#181d20" stroke="#f59e0b"/><text x="655" y="338">🗃️ Qdrant</text><text x="655" y="364" font-size="12" fill="#8b9a96" font-weight="400">DB vettoriale locale</text>
+      <rect x="740" y="302" width="130" height="90" rx="12" fill="#181d20" stroke="#f59e0b"/><text x="805" y="338">🕸️ Graphify</text><text x="805" y="364" font-size="12" fill="#8b9a96" font-weight="400">grafo del codice</text></g>
+    <g class="fragment" data-fragment-index="3"><rect x="20" y="302" width="400" height="90" rx="12" fill="#181d20" stroke="#2a3236"/><text x="220" y="336" text-anchor="middle" fill="#fff" font-size="17" font-weight="600">📁 Cartella dati LIMET2_HOME</text><text x="220" y="364" text-anchor="middle" fill="#8b9a96" font-size="13">configurazione, segreti, registro progetti, log</text></g>
+  </svg>
+  <p class="tech">Il plugin è l'unica cartella caricata da Copilot (<code>plugins/limet2-copilot/</code>); lo stato vive fuori, in <code>LIMET2_HOME</code> (default <code>~/.limet2-copilot</code>).</p>
+</section>
+
+<!-- 7 -->
+<section>
+  <span class="tag">Sicurezza</span>
+  <h2>Guardrail: l'AI propone, <span class="k">l'umano decide</span></h2>
+  <div class="grid g2">
+    <div>
+      <p class="sub" style="margin:0 0 .3em">Bloccato dagli hook</p>
+      <div class="block fragment">🚫 Build e test lanciati in autonomia</div>
+      <div class="block fragment">🚫 <code>commit</code>, <code>push</code>, <code>rebase</code>, <code>merge</code></div>
+      <div class="block fragment">🚫 Migrazioni e deploy (<code>kubectl</code>/<code>terraform apply</code>)</div>
+      <div class="block fragment">🚫 Distruttivi: <code>reset --hard</code>, <code>clean</code>…</div>
+    </div>
+    <div>
+      <p class="sub" style="margin:0 0 .3em">Garantito dalle regole sempre attive</p>
+      <div class="ok fragment">✔ Prima la specifica, poi il codice</div>
+      <div class="ok fragment">✔ Un dubbio diventa una domanda con data</div>
+      <div class="ok fragment">✔ Nessun task «done» senza verifica</div>
+      <div class="ok fragment">✔ Approvazione umana prima di implementare</div>
+    </div>
+  </div>
+  <div class="simple fragment">Come un <b>doppio controllo</b> bancario: l'assistente prepara l'operazione, ma la firma resta a una persona. Anche le integrazioni GitHub/GitLab sono <b>spente di default</b> e ogni scrittura chiede anteprima e conferma.</div>
+</section>
+
+<!-- 8 -->
+<section>
+  <span class="tag">Memoria di progetto</span>
+  <h2>CEREBRO: l'AI che <span class="k">consulta i documenti</span></h2>
+  <div class="flow">
+    <div class="step fragment"><i>📄</i><b>Documenti</b>md, pdf, docx, xlsx…</div><span class="arr">▶</span>
+    <div class="step fragment"><i>✂️</i><b>Pezzi</b>100 parole</div><span class="arr">▶</span>
+    <div class="step fragment"><i>🔢</i><b>Significato</b>vettori (Ollama)</div><span class="arr">▶</span>
+    <div class="step fragment"><i>🗃️</i><b>Qdrant</b>un archivio per progetto</div><span class="arr">▶</span>
+    <div class="step fragment pulse"><i>🔎</i><b>Ricerca</b>per concetto</div>
+  </div>
+  <div class="grid g2">
+    <div class="card fragment"><b>CEREBRO</b> — ricerca semantica: trova il passaggio giusto anche se la domanda usa parole diverse dal testo.</div>
+    <div class="card fragment"><b>Graphify</b> — mappa del codice: chi chiama chi, quali moduli dipendono da quali.</div>
+  </div>
+  <div class="simple fragment">Invece di indovinare, l'assistente <b>cerca nella documentazione del progetto</b> e ne cita le fonti. Si possono collegare più progetti.</div>
+</section>
+
+<!-- 9 -->
+<section>
+  <span class="tag">Installazione</span>
+  <h2>Setup «ex novo»: un solo comando, <span class="k">tutto in locale</span></h2>
+  <div class="tl">
+    <div class="fragment done">S1 · Controllo prerequisiti e porte</div>
+    <div class="fragment done">S2 · Cartella dati, con blocco e log</div>
+    <div class="fragment done">S3 · Ambiente Python con <code>uv</code> da lockfile (versioni bloccate)</div>
+    <div class="fragment done">S4 · Graphify nella versione fissata</div>
+    <div class="fragment done">S5 · Qdrant nativo: download, verifica SHA-256, solo 127.0.0.1, senza telemetria</div>
+    <div class="fragment done">S6 · Ollama + modello <code>embeddinggemma</code> (768 dimensioni)</div>
+    <div class="fragment done">S7 · Configurazione · S8 · Riepilogo con causa e rimedio di ogni passo</div>
+  </div>
+  <div class="simple fragment">Niente da assemblare a mano e nessuna dipendenza da installazioni preesistenti. Opzioni di manutenzione: <code>--check</code>, <code>--repair</code>, <code>--sync</code>, <code>--uninstall</code>.</div>
+</section>
+
+<!-- 10 -->
+<section>
+  <span class="tag">Novità</span>
+  <h2>Cosa si aggiunge rispetto a LIMET2</h2>
+  <div class="grid g3">
+    <div class="card fragment fade-up"><span class="ic">🩺</span><b>limet-doctor</b><br>Diagnostica: dice cosa non va e come rimediare.</div>
+    <div class="card fragment fade-up"><span class="ic">📊</span><b>limet-status</b><br>Stato del ciclo: task aperti, chiusi, bloccati.</div>
+    <div class="card fragment fade-up"><span class="ic">🔀</span><b>limet-pr</b><br>Descrizione della pull request, generata offline.</div>
+    <div class="card fragment fade-up"><span class="ic">🐙</span><b>GitHub / GitLab</b><br>Integrazione opt-in, spenta di default.</div>
+    <div class="card fragment fade-up"><span class="ic">🖥️</span><b>Nuova dashboard</b><br>Configura tutto da browser, solo su 127.0.0.1.</div>
+    <div class="card fragment fade-up"><span class="ic">📘</span><b>Manuale e playground</b><br>Guide HTML IT/EN per provare senza rischi.</div>
+  </div>
+  <p class="tech">Nuove funzioni FEV-01…05; correzione dei difetti di LIMET2 individuati in analisi (BUG-01…40) e ottimizzazione degli script (OPT).</p>
+</section>
+
+<!-- 11 -->
+<section>
+  <span class="tag">L'analisi in numeri</span>
+  <h2>Un progetto <span class="k">analizzato prima di essere scritto</span></h2>
+  <div class="grid g4" id="stats">
+    <div class="stat"><div class="big" data-n="110">0</div><div class="lbl">file di LIMET2 analizzati</div></div>
+    <div class="stat"><div class="big" data-n="34">0</div><div class="lbl">funzionalità catalogate</div></div>
+    <div class="stat"><div class="big" data-n="53">0</div><div class="lbl">requisiti funzionali</div></div>
+    <div class="stat"><div class="big" data-n="34">0</div><div class="lbl">blocchi tecnici (TB)</div></div>
+    <div class="stat"><div class="big" data-n="40">0</div><div class="lbl">difetti da correggere</div></div>
+    <div class="stat"><div class="big" data-n="57">0</div><div class="lbl">ottimizzazioni degli script</div></div>
+    <div class="stat"><div class="big" data-n="67">0</div><div class="lbl">decisioni tracciate</div></div>
+    <div class="stat"><div class="big" data-n="9">0</div><div class="lbl">modifiche in roadmap</div></div>
+  </div>
+  <div class="simple fragment">Le decisioni sono tracciate e approvate dal supervisore: <b>nessuna sorpresa</b> su cosa si costruisce e perché.</div>
+</section>
+
+<!-- 12 -->
+<section>
+  <span class="tag">Misure reali su CEREBRO</span>
+  <h2>Ottimizzare <span class="k">misurando</span>, non a sensazione</h2>
+  <div class="grid g2">
+    <div><div class="chartbox"><canvas id="c1"></canvas></div><p class="tech">Tempo per chiamata a Ollama: <code>localhost</code> contro <code>127.0.0.1</code> (MIS-02).</p></div>
+    <div><div class="chartbox"><canvas id="c2"></canvas></div><p class="tech">Accuratezza di ricerca con i prefissi di task del modello, su 328 chunk (MIS-07).</p></div>
+  </div>
+  <div class="simple fragment">Un dettaglio di configurazione faceva perdere <b>circa 2 secondi a ogni ricerca</b>; usare l'indirizzo numerico lo riduce a ~0,1 s. Piccole correzioni, grande differenza nell'uso quotidiano.</div>
+</section>
+
+<!-- 13 -->
+<section>
+  <span class="tag">Roadmap</span>
+  <h2>Nove modifiche, <span class="k">una alla volta</span></h2>
+  <div class="tl" style="font-size:.52em">
+    <div class="fragment done">0001 · Fondamenta — repository/marketplace, manifest, setup, ambienti di test, CI</div>
+    <div class="fragment now">0002 · CEREBRO e server MCP (cerebro, db, graphify) — in corso</div>
+    <div class="fragment">0003 · Hook e guardrail</div>
+    <div class="fragment">0004 · Ciclo LIMET: skill, agenti, regole, doctor/status/pr</div>
+    <div class="fragment">0005 · Dashboard e job in background</div>
+    <div class="fragment">0006 · Integrazione GitHub/GitLab (opt-in)</div>
+    <div class="fragment">0007 · Guide HTML · 0008 · Packaging e VS Code · 0009 · Manuale e playground</div>
+  </div>
+  <p class="tech">Ogni modifica ripete il ciclo completo di documenti e attende l'OK del supervisore prima di scrivere codice. Stato: lo scheletro e il setup sono realizzati e testati; le funzioni utente arrivano con le modifiche successive.</p>
+</section>
+
+<!-- 14 -->
+<section>
+  <span class="tag">Trasparenza</span>
+  <h2>Limiti e punti di attenzione</h2>
+  <div class="grid g2">
+    <div class="card fragment"><b>In sviluppo</b><br>Versione 0.1.0: non tutte le funzioni sono già disponibili. Le modifiche procedono per fasi, con approvazione a ogni passo.</div>
+    <div class="card fragment"><b>Piattaforme</b><br>Windows x86_64 e Linux. macOS non è supportato; si può usare un Qdrant esterno.</div>
+    <div class="card fragment"><b>Dipendenza da Ollama</b><br>Unico servizio condiviso. Su CPU l'indicizzazione di molti documenti è lenta (~1,3–1,6 chunk/s misurati).</div>
+    <div class="card fragment"><b>Comportamento di Copilot</b><br>Alcuni punti della documentazione ufficiale non sono chiari: sono marcati <b>[GAP]</b> e verificati con prove empiriche.</div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section data-auto-animate>
+  <span class="tag">In sintesi</span>
+  <h2 data-id="t2">Perché <span class="k">LIMET2-Copilot</span></h2>
+  <div class="grid g3">
+    <div class="card fragment fade-up"><span class="ic">🧭</span><b>Metodo</b><br>Ogni modifica passa da specifica, piano, test e archivio.</div>
+    <div class="card fragment fade-up"><span class="ic">🧠</span><b>Memoria</b><br>L'AI consulta documenti e codice del progetto, in locale.</div>
+    <div class="card fragment fade-up"><span class="ic">🛡️</span><b>Controllo</b><br>Le azioni rischiose restano sotto approvazione umana.</div>
+  </div>
+  <p class="fragment" style="font-size:.85em;margin-top:1em">Più <b style="color:var(--em2)">velocità</b>, senza perdere <b style="color:var(--em2)">tracciabilità</b> e <b style="color:var(--em2)">governo</b>.</p>
+  <p class="sub fragment">Documentazione: <code>docs-limet/analisi/</code> · Mockup dashboard: <code>docs-limet/analisi/mockup/dashboard.html</code></p>
+</section>
+
+</div></div>
+
+<script src="assets/reveal/reveal.js"></script>
+<script src="assets/chart.umd.js"></script>
+<script>
+Reveal.initialize({hash:false,keyboard:true,slideNumber:'c/t',width:1280,height:720,margin:.05,transition:'slide',backgroundTransition:'fade',autoAnimateDuration:.8,controls:true,progress:true,center:true});
+Chart.defaults.color='#8b9a96';Chart.defaults.font.family='Segoe UI';
+let done={};
+function counters(){document.querySelectorAll('#stats .big').forEach(e=>{const n=+e.dataset.n;let s=null;(function f(t){s=s||t;const p=Math.min((t-s)/1200,1);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(performance.now())})}
+function charts(){
+ new Chart(c1,{type:'bar',data:{labels:['localhost','127.0.0.1'],datasets:[{data:[2118,103],backgroundColor:['#f87171','#10b981'],borderRadius:8}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Millisecondi per chiamata (meno è meglio)',color:'#e6ebe9'}},scales:{y:{grid:{color:'#2a3236'}},x:{grid:{display:false}}},animation:{duration:1400}}});
+ new Chart(c2,{type:'bar',data:{labels:['recall@1','MRR'],datasets:[{label:'Senza prefissi',data:[.321,.501],backgroundColor:'#475569',borderRadius:8},{label:'Con prefissi',data:[.411,.558],backgroundColor:'#10b981',borderRadius:8}]},options:{maintainAspectRatio:false,plugins:{title:{display:true,text:'Qualità della ricerca (più è alto meglio è)',color:'#e6ebe9'}},scales:{y:{grid:{color:'#2a3236'},max:.7},x:{grid:{display:false}}},animation:{duration:1400}}});}
+function onSlide(e){const s=e.currentSlide;if(s.querySelector('#stats'))counters();if(s.querySelector('#c1')&&!done.c){done.c=1;charts()}}
+Reveal.on('slidechanged',onSlide);Reveal.on('ready',onSlide);
+</script>
+</body>
+</html>
