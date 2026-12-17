@@ -1,30 +1,99 @@
 <p align="center">
-  <img src="docs-limet/presentazione/assets/img/limet-cover.png" alt="LIMET2-Copilot: il metodo, la memoria e i guardrail che trasformano l'assistente AI in una squadra affidabile" width="100%">
+  <a href="https://marco-scibetta.github.io/LIMET2-Copilot/">
+    <img src="docs-limet/presentazione/assets/img/limet-hero-EN.svg" alt="LIMET2-Copilot, a plugin for GitHub Copilot CLI: the method, the memory and the guardrails that turn your AI assistant into a reliable team. Click to take the animated tour." width="100%">
+  </a>
 </p>
 
-# LIMET2-Copilot
+<p align="center">
+  <a href="https://marco-scibetta.github.io/LIMET2-Copilot/"><b>Take the animated tour &rarr;</b></a><br>
+  <sub>30 slides, right in your browser. Built for developers and managers alike.</sub>
+</p>
 
-Plugin per GitHub Copilot CLI che porta il metodo LIMET nel terminale: ciclo di lavoro con documenti (nuovo, task, test, archivio, bug), conoscenza di progetto con CEREBRO e Graphify, dashboard di configurazione.
+## Your AI assistant is brilliant. Is it reliable?
 
-**Presentazione:** una panoramica animata in 30 slide è in [docs-limet/presentazione](docs-limet/presentazione/README.md). Apri `index.html` dal tuo computer con un doppio clic.
+AI assistants write great code, but they work like a brilliant consultant on day one: they don't know the history of your project and they don't follow a process. The risk is not that the AI is slow. The risk is that it is fast in the wrong direction.
 
-> **Stato: in sviluppo (0.1.0).** Il repository ha solo lo scheletro. Le funzioni arrivano con le modifiche della roadmap.
+**LIMET2-Copilot** is a plugin for [GitHub Copilot CLI](https://github.com/github/copilot-cli). It does not replace Copilot: it gives it the three things it lacks, a **method**, a **memory** and **rules**.
 
-## Contenuto del repository
+## Four ideas to remember
 
-| Percorso | Scopo |
+| | What it means for you |
 | --- | --- |
-| `.github/plugin/` | Catalogo del marketplace (`marketplace.json`) |
-| `plugins/limet2-copilot/` | Il plugin: è l'unica cartella che Copilot CLI carica |
-| `tools/` | Strumenti di manutenzione del repository |
-| `tests/` | Test (unit e integrazione) |
-| `docs-limet/analisi/` | Analisi funzionale e tecnica di riferimento |
-| `docs-limet/presentazione/` | Presentazione animata del progetto, logo e immagine di copertina |
+| **Method** | Every change follows the same path: propose, build one task at a time, verify, test, archive. Each step leaves a document, so decisions are never lost. |
+| **Memory** | **CEREBRO** turns your project documents into a memory the AI can search *by meaning*. Ask "how do I sign in with my company account?" and it finds the paragraph about "SSO login", even without a single word in common. Every answer cites its source. |
+| **Code map** | **Graphify** draws a map of your code: what calls what, what depends on what. Before touching something, the AI knows what else could break. |
+| **Guardrails** | The AI proposes, you approve. Risky commands stay in your hands, and the rules are enforced by hooks, so they hold even when the model "forgets". |
 
-## Installazione
+<p align="center">
+  <a href="https://marco-scibetta.github.io/LIMET2-Copilot/">
+    <img src="docs-limet/presentazione/assets/img/limet-tour-EN.png" alt="A preview of six slides from the animated tour. Click to open it." width="100%">
+  </a>
+</p>
 
-Vedi [INSTALL.md](INSTALL.md).
+## How it works: a hive
 
-## Contribuire
+Like a beehive: many small specialists, one goal. Each one has a single job, and none of them works alone.
 
-Vedi [CONTRIBUTING.md](CONTRIBUTING.md). Le modifiche sono in [CHANGELOG.md](CHANGELOG.md).
+| In the hive | In LIMET2-Copilot | What it does |
+| --- | --- | --- |
+| Workers | **12 skills** | One slash command for every moment: `/limet-new`, `/limet-task`, `/limet-test`, `/limet-bug`, `/limet-archive`, `/limet-status` and more. Or just describe what you want: the plugin suggests the right one. |
+| Specialists | **3 agents** | `limet-writer` writes the documents. `limet-gate` reviews them with fresh eyes and cannot change anything. `limet-analyzer` explains an unfamiliar project in 7 documents. None of them can run terminal commands. |
+| Sentinels | **5 hooks** | Small programs that Copilot CLI runs automatically at key moments: they bring the project context into each session, stop risky commands, log every change and save the state before a long conversation is compacted. |
+| The law | **9 rules** | Your OK comes first. Builds, tests and destructive commands are yours to run. Git writes only after a preview, never a push or a merge. |
+| Honeycombs | **3 MCP servers** | `cerebro` searches the documents, `graphify` queries the code map, `db` reads the project database, read-only. MCP is the open standard that lets an AI assistant use external tools: think of it as a universal plug. |
+| The hive at a glance | **Dashboard** | A local web page that shows the work in progress and the health of every service, and prepares the right command for Copilot. |
+| The honey cell | **You** | You decide and you approve. |
+
+## The LIMET cycle
+
+```mermaid
+flowchart LR
+    P["1 · Propose<br/>/limet-new"] --> B["2 · Build<br/>/limet-task"] --> V["3 · Verify<br/>limet-gate"] --> T["4 · Test<br/>/limet-test"] --> A["5 · Archive<br/>/limet-archive"]
+    classDef step fill:#0f2a21,stroke:#34d399,stroke-width:2px,color:#ecfdf5
+    classDef gate fill:#3b2a06,stroke:#fbbf24,stroke-width:2px,color:#fffbeb
+    class P,B,T,A step
+    class V gate
+```
+
+The check in step 3 is done by a different agent from the one that wrote the work, just like a code review. Found a bug? `/limet-bug` opens a dedicated cycle. Lost? `/limet-status` tells you where you are and what comes next.
+
+## What it does not do, by design
+
+- **It does not run commands for you.** The agents have no terminal tool, and the dashboard prepares the prompt: you paste it.
+- **It does not change your database.** The `db` server is read-only, returns at most 100 rows and never shows the password.
+- **It does not confuse "similar" with "certain".** Search results come with a score and a source you can check.
+- **It does not talk to the outside world on its own.** GitHub and GitLab integrations are off until you turn them on.
+- **It keeps your knowledge at home.** Document indexing, embeddings and the code map run on your machine. Only what Copilot needs for the conversation goes to its model, as usual.
+
+You always have the final say.
+
+## Get started
+
+> **Status:** in active development. The features shown in the tour are being released stage by stage.
+
+You need [GitHub Copilot CLI](https://github.com/github/copilot-cli), git and [uv](https://docs.astral.sh/uv/). Windows and Linux are supported.
+
+```text
+copilot plugin marketplace add marco-scibetta/LIMET2-Copilot
+copilot plugin install limet2-copilot@limet2-marketplace
+```
+
+Then prepare the environment once. The setup checks the prerequisites, creates an isolated Python environment, installs Qdrant locally and connects Ollama (only with your confirmation).
+
+```powershell
+# Windows (PowerShell)
+uv run --no-project --no-config --managed-python --python 3.12 "$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\setup.py"
+```
+
+```bash
+# Linux
+uv run --no-project --no-config --managed-python --python 3.12 ~/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/setup.py
+```
+
+The full guide is in [INSTALL.md](INSTALL.md) (in Italian).
+
+## More
+
+- **Slides in Italian:** [docs-limet/presentazione](docs-limet/presentazione/README.md). Download the repository and open `index.html`.
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md) (in Italian).
+- **License:** MIT, see [LICENCE](LICENCE).

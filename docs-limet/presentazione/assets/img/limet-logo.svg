@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100" width="256" height="256" role="img" aria-label="LIMET2-Copilot">
+  <title>LIMET2-Copilot</title>
+  <defs>
+    <linearGradient id="lg-em" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset=".55" stop-color="#10b981"/><stop offset="1" stop-color="#047857"/></linearGradient>
+    <linearGradient id="lg-honey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".6" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+    <linearGradient id="lg-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123329"/><stop offset="1" stop-color="#081611"/></linearGradient>
+    <path id="hx" d="M0-13 11.26-6.5 11.26 6.5 0 13-11.26 6.5-11.26-6.5Z"/>
+    <g id="bee">
+      <ellipse cx="-1.2" cy="-3.4" rx="2.4" ry="3.6" fill="#ecfdf5" fill-opacity=".85" transform="rotate(-30 -1.2 -3.4)"/>
+      <ellipse cx="1.6" cy="-3.2" rx="2" ry="3.1" fill="#ecfdf5" fill-opacity=".6" transform="rotate(22 1.6 -3.2)"/>
+      <ellipse rx="4.6" ry="3" fill="#fbbf24"/>
+      <path d="M-1.6-2.8v5.6M1.2-2.9v5.8" stroke="#1c1917" stroke-width="1.1"/>
+      <circle cx="4.6" r="1.9" fill="#1c1917"/>
+    </g>
+  </defs>
+  <g stroke="#34d399" stroke-opacity=".6" stroke-width="1.4" stroke-linejoin="round" fill="url(#lg-dark)">
+    <use href="#hx" xlink:href="#hx" x="74" y="50"/><use href="#hx" xlink:href="#hx" x="26" y="50"/><use href="#hx" xlink:href="#hx" x="38" y="29.2"/>
+    <use href="#hx" xlink:href="#hx" x="38" y="70.8"/><use href="#hx" xlink:href="#hx" x="62" y="70.8"/>
+  </g>
+  <use href="#hx" xlink:href="#hx" x="62" y="29.2" fill="url(#lg-honey)" stroke="#fcd34d" stroke-width="1.4" stroke-linejoin="round"/>
+  <g fill="none" stroke="#6ee7b7" stroke-opacity=".55" stroke-width="1.1">
+    <path d="M74 50 62 29.2 38 29.2 26 50 38 70.8 62 70.8Z"/>
+    <path d="M50 50 74 50M50 50 38 29.2M50 50 26 50M50 50 38 70.8M50 50 62 70.8M50 50 62 29.2"/>
+  </g>
+  <g fill="#a7f3d0"><circle cx="74" cy="50" r="2.6"/><circle cx="26" cy="50" r="2.6"/><circle cx="38" cy="29.2" r="2.6"/><circle cx="38" cy="70.8" r="2.6"/><circle cx="62" cy="70.8" r="2.6"/></g>
+  <circle cx="62" cy="29.2" r="2.6" fill="#fffbeb"/>
+  <use href="#hx" xlink:href="#hx" x="50" y="50" fill="url(#lg-em)" stroke="#6ee7b7" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M46.2 43v13.4h8.6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M66 19c5-7 12-10 17-8" fill="none" stroke="#fbbf24" stroke-opacity=".7" stroke-width="1.1" stroke-dasharray="1.5 2.6" stroke-linecap="round"/>
+  <use href="#bee" xlink:href="#bee" transform="translate(88 12) rotate(-28) scale(1.15)"/>
+</svg>
