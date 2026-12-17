@@ -98,6 +98,9 @@ FILE = [
     "tests/unit/test_graph.py",
     "plugins/limet2-copilot/lib/limet2/mcp/graphify.py",
     "tests/unit/test_mcp_graphify.py",
+    "plugins/limet2-copilot/lib/limet2/cerebro_cli.py",
+    "plugins/limet2-copilot/scripts/cerebro.py",
+    "tests/unit/test_cerebro_cli.py",
 ]
 
 IGNORATI = [

@@ -218,3 +218,34 @@ def main(
     except OSError as e:
         _say(log, f"{PREFIX} impossibile avviare il server {name}: {e}")
         return 1
+
+
+def script_main(
+    module: str,
+    args: Sequence[str],
+    *,
+    plugin_root: Path | None = None,
+    runner: Callable[[Sequence[str], Mapping[str, str]], int] | None = None,
+) -> int:
+    """Run ``python -m <module> <args>`` with the plugin venv (PR-09): same checks as a server (ML-03).
+
+    The working directory and the terminal are the user's: the child inherits them.
+    """
+    plugin_root = Path(plugin_root) if plugin_root else home_mod.PLUGIN_DIR
+    try:
+        home = home_mod.resolve()
+    except home_mod.HomeError as e:
+        _say(None, f"{PREFIX} {e}")
+        return 2
+    paths = home_mod.paths(home)
+    try:
+        check_env(paths, plugin_root)
+        python = _require(venv_python(paths), plugin_root)
+    except LauncherError as e:
+        _say(None, e.message)
+        return e.code
+    try:
+        return (runner or run)([str(python), "-m", module, *args], build_env(os.environ, plugin_root))
+    except OSError as e:
+        _say(None, f"{PREFIX} impossibile avviare {module}: {e}")
+        return 1

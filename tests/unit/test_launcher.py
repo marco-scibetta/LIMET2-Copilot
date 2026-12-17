@@ -334,6 +334,46 @@ def test_graphify_main_risolve_il_progetto(amb, monkeypatch):
     assert "progetto non risolto per graphify" in (amb.paths.logs / "mcp-graphify.log").read_text(encoding="utf-8")
 
 
+def lancia_script(amb, *args, runner=None):
+    return launcher.script_main("limet2.cerebro_cli", list(args), plugin_root=amb.plugin, runner=runner or amb.runner)
+
+
+def test_script_main_costruisce_comando(amb):
+    """U187: python of the venv, ``-m <module>``, the arguments as they are, the clean environment."""
+    amb.installa()
+    assert lancia_script(amb, "search", "una domanda", "--json") == 0
+    cmd, env = amb.chiamate[-1]
+    assert cmd == [str(launcher.venv_python(amb.paths)), "-m", "limet2.cerebro_cli", "search", "una domanda", "--json"]
+    assert env["PYTHONPATH"] == str(amb.plugin / "lib")
+
+
+def test_script_main_exit_code_propagato(amb):
+    amb.installa()
+    assert lancia_script(amb, "count", runner=lambda cmd, env: 4) == 4
+
+
+def test_script_main_ambiente_non_pronto(amb, capsys, monkeypatch):
+    """U188: missing environment or python give exit 1 with the remedy; an invalid home gives exit 2."""
+    assert lancia_script(amb, "count") == 1
+    assert "ambiente non installato" in capsys.readouterr().err
+    amb.installa(python=False)
+    assert lancia_script(amb, "count") == 1
+    fuori = capsys.readouterr()
+    assert "--repair" in fuori.err and fuori.out == ""
+    amb.installa()
+    monkeypatch.setenv("LIMET2_HOME", "relativo")
+    assert lancia_script(amb, "count") == 2
+    assert "relativo" in capsys.readouterr().err
+    assert amb.chiamate == []
+
+
+def test_script_main_processo_non_avviabile(amb, capsys):
+    """U189: an OSError of the launch gives exit 1 and a message, not a traceback."""
+    amb.installa()
+    assert lancia_script(amb, "count", runner=_fallisce) == 1
+    assert "impossibile avviare limet2.cerebro_cli" in capsys.readouterr().err
+
+
 def test_log_e_rotazione(amb):
     log = amb.paths.logs / "mcp-cerebro.log"
     assert avvia(amb) == 1  # not installed; logs/ missing: no file and no error
