@@ -76,6 +76,8 @@ FILE = [
     "tests/unit/test_mcp_json.py",
     "tests/unit/test_launcher.py",
     "tests/integration/test_launcher_windows.py",
+    "plugins/limet2-copilot/lib/limet2/mcp/rpc.py",
+    "tests/unit/test_mcp_rpc.py",
 ]
 
 IGNORATI = [
