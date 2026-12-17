@@ -67,7 +67,7 @@ Add them at the end of the command.
 | `--check` | Shows what the setup would do, without changing anything. |
 | `--sync` | Realigns the environment after a plugin update. Qdrant is updated with a snapshot and restored if the update fails. |
 | `--repair` | Recreates the Python environment and reinstalls a damaged Qdrant binary. |
-| `--uninstall` | Removes the Python environment and the Qdrant binaries. Data and configuration are kept. |
+| `--uninstall` | Stops Qdrant and removes the Python environment and the Qdrant binaries. Data and configuration are kept. |
 | `--uninstall --purge` | Also deletes the data folder, after a double confirmation. |
 | `--yes` | Does not ask for confirmations. It never applies to installing Ollama or to `--purge`: those always ask. |
 | `--qdrant-port N` | Uses port `N` for Qdrant. |
@@ -81,3 +81,12 @@ copilot plugin list
 ```
 
 The `limet2-copilot` plugin must be listed as enabled.
+
+## Uninstall
+
+Remove the environment with the setup first, then the plugin:
+
+1. run the setup with `--uninstall` (add `--purge` to delete the data too);
+2. `copilot plugin uninstall limet2-copilot@limet2-marketplace`.
+
+Ollama is left untouched: it is shared with other programs, so remove it separately if you want to.

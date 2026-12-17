@@ -6,13 +6,14 @@
 
 ## Prerequisiti
 
-- GitHub Copilot CLI.
+- [GitHub Copilot CLI](https://github.com/github/copilot-cli), con un abbonamento GitHub Copilot.
 - Git.
 - [uv](https://docs.astral.sh/uv/). Python 3.12 lo gestisce uv: non serve un Python di sistema.
+- Windows (x86_64) o Linux (x86_64 o aarch64). macOS non è supportato.
 
 Se vuoi sviluppare il plugin, e non solo usarlo, leggi [CONTRIBUTING.md](CONTRIBUTING.md): spiega come preparare l'ambiente di sviluppo e perché `UV_PROJECT_ENVIRONMENT` deve essere un percorso assoluto.
 
-## Percorso A — marketplace git
+## Percorso A — marketplace git (consigliato)
 
 ```text
 copilot plugin marketplace add marco-scibetta/LIMET2-Copilot
@@ -22,7 +23,7 @@ copilot plugin install limet2-copilot@limet2-marketplace
 ## Percorso B — clone locale
 
 ```text
-git clone <URL del repository> LIMET2-Copilot
+git clone https://github.com/marco-scibetta/LIMET2-Copilot.git LIMET2-Copilot
 copilot plugin marketplace add <cartella del clone>
 copilot plugin install limet2-copilot@limet2-marketplace
 ```
@@ -31,7 +32,45 @@ Per aggiornare: `git pull`, poi `/restart` in Copilot CLI.
 
 ## Setup
 
-Dopo l'installazione si prepara l'ambiente (Python, Qdrant, Ollama, configurazione) con il setup del plugin. Il comando esatto si indica qui quando `scripts/setup.py` è pronto (task T09…T13).
+Dopo aver installato il plugin, prepara l'ambiente una volta sola. Il setup:
+
+1. controlla i prerequisiti (uv e git) e che le porte che gli servono siano libere;
+2. crea la cartella dati `~/.limet2-copilot`, con il suo log;
+3. crea un ambiente Python isolato a partire dal file di lock del plugin e verifica Graphify;
+4. scarica Qdrant dalla release ufficiale, ne verifica l'impronta SHA-256 e lo avvia solo su `127.0.0.1` (porta 6433 di default), senza telemetria;
+5. controlla Ollama (versione 0.11.10 o successiva), scarica il modello `embeddinggemma` se manca (circa 600 MB) e prova un embedding. Se Ollama non è installato, lo installa solo dopo la tua conferma;
+6. scrive `config.yaml` e `projects.json` se non esistono ancora;
+7. chiude con un riepilogo: l'esito di ogni passo e, se qualcosa è andato storto, la causa e il rimedio.
+
+Windows (PowerShell):
+
+```powershell
+uv run --no-project --no-config --managed-python --python 3.12 "$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\setup.py"
+```
+
+Linux:
+
+```bash
+uv run --no-project --no-config --managed-python --python 3.12 ~/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/setup.py
+```
+
+Se hai installato da un clone locale (percorso B), lo script è in `<cartella del clone>/plugins/limet2-copilot/scripts/setup.py`.
+
+### Opzioni
+
+Si aggiungono in fondo al comando.
+
+| Opzione | Cosa fa |
+| --- | --- |
+| `--check` | Mostra cosa farebbe il setup, senza cambiare nulla. |
+| `--sync` | Riallinea l'ambiente dopo un aggiornamento del plugin. Qdrant si aggiorna con uno snapshot e torna alla versione precedente se l'aggiornamento non riesce. |
+| `--repair` | Ricrea l'ambiente Python e reinstalla un binario di Qdrant danneggiato. |
+| `--uninstall` | Ferma Qdrant e rimuove l'ambiente Python e i binari di Qdrant. Dati e configurazione restano. |
+| `--uninstall --purge` | Cancella anche la cartella dati, dopo una doppia conferma. |
+| `--yes` | Non chiede conferme. Non vale mai per l'installazione di Ollama né per `--purge`: lì la conferma è sempre richiesta. |
+| `--qdrant-port N` | Usa la porta `N` per Qdrant. |
+
+Codici di uscita: `0` tutti i passi OK; `1` almeno un passo è fallito; `2` opzioni o ambiente non validi; `3` è già in corso un altro setup.
 
 ## Verifica
 
@@ -40,3 +79,12 @@ copilot plugin list
 ```
 
 Il plugin `limet2-copilot` deve risultare abilitato.
+
+## Disinstallazione
+
+Prima togli l'ambiente con il setup, poi il plugin:
+
+1. lancia il setup con `--uninstall` (aggiungi `--purge` se vuoi cancellare anche i dati);
+2. `copilot plugin uninstall limet2-copilot@limet2-marketplace`.
+
+Ollama non viene toccato: è un programma condiviso, se vuoi toglierlo fallo a parte.

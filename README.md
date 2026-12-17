@@ -87,6 +87,8 @@ uv run --no-project --no-config --managed-python --python 3.12 "$HOME\.copilot\i
 uv run --no-project --no-config --managed-python --python 3.12 ~/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/setup.py
 ```
 
+To remove it, run the setup with `--uninstall` first, then `copilot plugin uninstall limet2-copilot@limet2-marketplace`.
+
 The full guide, with every setup option, is in [INSTALL-EN.md](INSTALL-EN.md). In italiano: [INSTALL.md](INSTALL.md).
 
 ## More
