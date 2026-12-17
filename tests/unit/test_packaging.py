@@ -215,7 +215,7 @@ def _claude_md_in_radice(radice: Path) -> list[str]:
 
 
 def test_nessun_claude_md_nella_radice(tmp_path):
-    # limet-index (limet/scripts) writes it back: the repository must not carry it (SUPERVISORE).
+    # Guard decided by the SUPERVISORE: the repository must not carry a CLAUDE.md.
     assert _claude_md_in_radice(RADICE) == []
     (tmp_path / "Claude.md").write_text("", encoding="utf-8")
     assert _claude_md_in_radice(tmp_path) == ["Claude.md"]
