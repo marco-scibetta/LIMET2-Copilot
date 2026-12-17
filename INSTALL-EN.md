@@ -10,6 +10,7 @@ This is the essential guide. A complete guide, with fully tested update and remo
 - Git.
 - [uv](https://docs.astral.sh/uv/). uv also takes care of Python 3.12: you do not need a system Python.
 - Windows (x86_64) or Linux (x86_64 or aarch64). macOS is not supported.
+- Linux only, and only if Ollama is not installed yet: `zstd`, which Ollama's official installer needs (Ubuntu/Debian: `sudo apt-get install zstd`). The installer also asks for your sudo password.
 
 If you want to work on the plugin itself, not just use it, read [CONTRIBUTING.md](CONTRIBUTING.md) (in Italian): it explains how to prepare the development environment and why `UV_PROJECT_ENVIRONMENT` must be an absolute path.
 
@@ -32,11 +33,11 @@ To update: `git pull`, then `/restart` in Copilot CLI.
 
 ## Setup
 
-After installing the plugin, prepare the environment once. The setup:
+After installing the plugin, prepare the environment once with the command below. uv downloads Python 3.12 if it is missing and uses it to run the setup, which:
 
 1. checks the prerequisites (uv and git) and that the ports it needs are free;
 2. creates the data folder `~/.limet2-copilot`, with its log;
-3. creates an isolated Python environment from the plugin's lock file and checks Graphify;
+3. creates a private Python environment and installs the plugin's libraries in it, Graphify included, at the exact versions of the lock file; then checks the Graphify version;
 4. downloads Qdrant from its official release, verifies its SHA-256 fingerprint and starts it on `127.0.0.1` only (port 6433 by default), without telemetry;
 5. checks Ollama (version 0.11.10 or later), downloads the `embeddinggemma` model if it is missing (about 600 MB) and tries an embedding. If Ollama is not installed, it installs it only after you confirm;
 6. writes `config.yaml` and `projects.json` if they do not exist yet;
@@ -55,6 +56,8 @@ uv run --no-project --no-config --managed-python --python 3.12 ~/.copilot/instal
 ```
 
 If you installed from a local clone (option B), the script is in `<path to the clone>/plugins/limet2-copilot/scripts/setup.py`.
+
+The first run takes a few minutes and about 1.3 GB of disk: Python, libraries, Qdrant and the `embeddinggemma` model. If the setup also installs Ollama, add its size: about 2.6 GB on Linux. These figures come from a test on Ubuntu 24.04.
 
 The setup messages are in Italian for now.
 
@@ -89,4 +92,11 @@ Remove the environment with the setup first, then the plugin:
 1. run the setup with `--uninstall` (add `--purge` to delete the data too);
 2. `copilot plugin uninstall limet2-copilot@limet2-marketplace`.
 
-Ollama is left untouched: it is shared with other programs, so remove it separately if you want to.
+The setup only removes what is inside its data folder. These stay, because other programs may need them:
+
+| What | How to remove it |
+| --- | --- |
+| The `embeddinggemma` model (about 600 MB) | `ollama rm embeddinggemma` |
+| Ollama | Like any other program. On Linux, follow the [official guide](https://docs.ollama.com/linux#uninstall). |
+| The Python 3.12 downloaded by uv (about 100 MB) | `uv python uninstall 3.12` |
+| The uv cache (about 500 MB) | `uv cache clean`. It empties the uv cache for every project. |

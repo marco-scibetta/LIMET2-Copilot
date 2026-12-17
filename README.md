@@ -75,7 +75,7 @@ copilot plugin marketplace add marco-scibetta/LIMET2-Copilot
 copilot plugin install limet2-copilot@limet2-marketplace
 ```
 
-Then prepare the environment once. The setup checks the prerequisites, creates an isolated Python environment, installs Qdrant locally and connects Ollama, which it installs only if you confirm.
+Then prepare the environment once. uv downloads Python 3.12 if needed; the setup checks the prerequisites, creates a private Python environment with Graphify and the other libraries, installs Qdrant locally and connects Ollama, which it installs only if you confirm.
 
 ```powershell
 # Windows (PowerShell)
@@ -86,6 +86,8 @@ uv run --no-project --no-config --managed-python --python 3.12 "$HOME\.copilot\i
 # Linux
 uv run --no-project --no-config --managed-python --python 3.12 ~/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/setup.py
 ```
+
+On Linux, if you don't have Ollama yet, install `zstd` first (`sudo apt-get install zstd`): Ollama's installer needs it.
 
 To remove it, run the setup with `--uninstall` first, then `copilot plugin uninstall limet2-copilot@limet2-marketplace`.
 
