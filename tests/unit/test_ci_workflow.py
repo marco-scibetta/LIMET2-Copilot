@@ -7,7 +7,7 @@ import yaml
 
 RADICE = Path(__file__).resolve().parents[2]
 WORKFLOW = RADICE / ".github" / "workflows" / "ci.yml"
-SISTEMI = {"windows-latest", "ubuntu-latest", "macos-latest"}
+SISTEMI = {"windows-latest", "ubuntu-latest"}
 SHA = re.compile(r"[0-9a-f]{40}")
 
 
@@ -24,7 +24,7 @@ def _comandi(job: dict) -> list[str]:
     return [passo["run"] for passo in job["steps"] if "run" in passo]
 
 
-def test_matrice_tre_os():
+def test_matrice_due_os():
     dati = _carica()
     assert set(dati["jobs"]["test"]["strategy"]["matrix"]["os"]) == SISTEMI
     assert dati["jobs"]["test"]["runs-on"] == "${{ matrix.os }}"

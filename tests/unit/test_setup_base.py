@@ -80,13 +80,13 @@ def test_chiave_piattaforma(st):
         ("Windows", "AMD64"): "windows-x86_64",
         ("Linux", "x86_64"): "linux-x86_64",
         ("Linux", "aarch64"): "linux-aarch64",
-        ("Darwin", "x86_64"): "macos-x86_64",
-        ("Darwin", "arm64"): "macos-aarch64",
+        ("Darwin", "x86_64"): "darwin-x86_64",
+        ("Darwin", "arm64"): "darwin-aarch64",
         ("Windows", "ARM64"): "windows-aarch64",
     }
     for (sistema, macchina), atteso in casi.items():
         assert st.chiave_piattaforma(sistema, macchina) == atteso
-        assert (atteso in lock) == (atteso != "windows-aarch64")
+        assert (atteso in lock) == (atteso in {"windows-x86_64", "linux-x86_64", "linux-aarch64"})
 
 
 def test_windows_arm_si_ferma_col_rimedio(st, home, capsys):

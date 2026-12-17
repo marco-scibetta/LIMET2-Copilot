@@ -24,7 +24,7 @@ $env:UV_PROJECT_ENVIRONMENT = "$PWD\.dev-home\venv"
 uv sync --project plugins/limet2-copilot --frozen
 ```
 
-In bash (Linux, macOS):
+In bash (Linux):
 
 ```bash
 export UV_PROJECT_ENVIRONMENT="$PWD/.dev-home/venv"

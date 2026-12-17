@@ -24,8 +24,6 @@ ASSETS = {
     "windows-x86_64": "qdrant-x86_64-pc-windows-msvc.zip",
     "linux-x86_64": "qdrant-x86_64-unknown-linux-musl.tar.gz",
     "linux-aarch64": "qdrant-aarch64-unknown-linux-musl.tar.gz",
-    "macos-x86_64": "qdrant-x86_64-apple-darwin.tar.gz",
-    "macos-aarch64": "qdrant-aarch64-apple-darwin.tar.gz",
 }
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 SHA256_RE = re.compile(r"^sha256:([0-9a-f]{64})$")

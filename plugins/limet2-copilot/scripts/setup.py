@@ -627,7 +627,7 @@ def leggi_infra(percorso: Path, ambiente: Mapping[str, str]) -> Infra:
 
 
 def chiave_piattaforma(system: str, machine: str) -> str:
-    sistema = {"windows": "windows", "linux": "linux", "darwin": "macos"}.get(system.lower(), system.lower())
+    sistema = {"windows": "windows", "linux": "linux"}.get(system.lower(), system.lower())
     arch = {"amd64": "x86_64", "x86_64": "x86_64", "x64": "x86_64", "arm64": "aarch64", "aarch64": "aarch64"}.get(
         machine.lower(), machine.lower()
     )

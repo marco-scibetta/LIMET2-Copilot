@@ -414,6 +414,7 @@ def test_ollama_esterno_non_raggiungibile_non_installa(st, amb):
 
 
 def test_ollama_macos_solo_il_link(st, home, monkeypatch):
+    # macOS is not supported (DC-31): no official command, only the download link.
     amb = Amb(st, home, monkeypatch, sistema="Darwin", macchina="arm64")
     amb.punta_a(url_chiuso())
     esito = passo(st, "S6").apply(amb.ctx())

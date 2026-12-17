@@ -200,7 +200,7 @@ def _process_exe_posix(pid: int) -> str | None:
             return os.readlink(proc).removesuffix(" (deleted)")
         except OSError:
             return None
-    try:  # macOS and others
+    try:  # other POSIX systems
         out = subprocess.run(["ps", "-p", str(pid), "-o", "comm="], capture_output=True, text=True, timeout=5)
     except (OSError, subprocess.SubprocessError):
         return None

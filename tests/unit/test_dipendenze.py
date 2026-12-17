@@ -12,7 +12,7 @@ import pytest
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "limet2-copilot"
 PYPROJECT = PLUGIN / "pyproject.toml"
 QDRANT_LOCK = PLUGIN / "qdrant.lock"
-CHIAVI_PIATTAFORMA = {"windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-x86_64", "macos-aarch64"}
+CHIAVI_PIATTAFORMA = {"windows-x86_64", "linux-x86_64", "linux-aarch64"}
 
 
 def _nome(requisito: str) -> str:
@@ -63,9 +63,9 @@ def test_qdrant_lock_formato():
 
 def test_qdrant_lock_formato_rileva_sha256_corto():
     dati = json.loads(QDRANT_LOCK.read_text(encoding="utf-8"))
-    dati["assets"]["macos-aarch64"]["sha256"] = dati["assets"]["macos-aarch64"]["sha256"][:63]
+    dati["assets"]["linux-aarch64"]["sha256"] = dati["assets"]["linux-aarch64"]["sha256"][:63]
     errori = _controlla_lock(dati)
-    assert any("macos-aarch64" in e and "sha256" in e for e in errori)
+    assert any("linux-aarch64" in e and "sha256" in e for e in errori)
 
 
 def test_pyproject_vincoli():
