@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import traceback
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, TextIO
 
@@ -56,6 +58,32 @@ def plugin_version() -> str:
 
 def _stderr_log(level: str, message: str) -> None:
     print(f"{PREFIX} {level} {message}", file=sys.stderr, flush=True)
+
+
+LOG_MAX_BYTES = 1_000_000
+
+
+def make_logger(logs_dir: Path, name: str) -> Callable[[str, str], None]:
+    """Logger of a server: standard error plus ``<logs_dir>/mcp-<name>.log`` (rotated at 1 MB).
+
+    The file is best effort: it is written only if ``logs_dir`` exists and any error is ignored.
+    """
+    target = Path(logs_dir) / f"mcp-{name}.log"
+
+    def log(level: str, message: str) -> None:
+        _stderr_log(level, message)
+        try:
+            if not target.parent.is_dir():
+                return
+            if target.exists() and target.stat().st_size > LOG_MAX_BYTES:
+                os.replace(target, target.with_name(target.name + ".1"))
+            stamp = datetime.now().astimezone().isoformat(timespec="seconds")
+            with target.open("a", encoding="utf-8") as f:
+                f.write(f"{stamp} {level} {name} {message}\n")
+        except OSError:
+            pass
+
+    return log
 
 
 class Server:

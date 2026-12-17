@@ -232,3 +232,28 @@ def test_serve_stdio_processo_reale(tmp_path, albero_plugin_invariato):
     assert b"rumore su stdout del tool" in r.stderr
     assert not r.stdout.startswith(b"\xef\xbb\xbf")
     assert b"\r" not in r.stdout
+
+
+def test_make_logger_scrive_file_e_stderr(tmp_path, capsys):
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    rpc.make_logger(logs, "prova")("INFO", "ciao è")
+    riga = (logs / "mcp-prova.log").read_text(encoding="utf-8").splitlines()
+    assert len(riga) == 1
+    stampa, livello, nome, messaggio = riga[0].split(" ", 3)
+    assert livello == "INFO" and nome == "prova" and messaggio == "ciao è" and "T" in stampa
+    assert "ciao è" in capsys.readouterr().err
+
+
+def test_make_logger_senza_cartella_non_crea_nulla(tmp_path, capsys):
+    rpc.make_logger(tmp_path / "logs", "prova")("ERROR", "x")
+    assert not (tmp_path / "logs").exists() and "x" in capsys.readouterr().err
+
+
+def test_make_logger_ruota_a_1_mb(tmp_path):
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "mcp-prova.log").write_bytes(b"a" * (rpc.LOG_MAX_BYTES + 1))
+    rpc.make_logger(logs, "prova")("INFO", "nuovo")
+    assert (logs / "mcp-prova.log.1").stat().st_size == rpc.LOG_MAX_BYTES + 1
+    assert "nuovo" in (logs / "mcp-prova.log").read_text(encoding="utf-8")

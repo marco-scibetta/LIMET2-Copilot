@@ -89,6 +89,8 @@ FILE = [
     "tests/unit/test_convert.py",
     "plugins/limet2-copilot/lib/limet2/ingest.py",
     "tests/unit/test_ingest.py",
+    "plugins/limet2-copilot/lib/limet2/mcp/cerebro.py",
+    "tests/unit/test_mcp_cerebro.py",
 ]
 
 IGNORATI = [
