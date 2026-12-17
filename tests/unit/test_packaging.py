@@ -210,6 +210,17 @@ def test_nessuna_traccia_claude(tmp_path):
     ]
 
 
+def _claude_md_in_radice(radice: Path) -> list[str]:
+    return [p.name for p in radice.iterdir() if p.name.lower() == "claude.md"]
+
+
+def test_nessun_claude_md_nella_radice(tmp_path):
+    # limet-index (limet/scripts) writes it back: the repository must not carry it (SUPERVISORE).
+    assert _claude_md_in_radice(RADICE) == []
+    (tmp_path / "Claude.md").write_text("", encoding="utf-8")
+    assert _claude_md_in_radice(tmp_path) == ["Claude.md"]
+
+
 def _errore_tag(tag: str, versione: str) -> str | None:
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         return f"il tag '{tag}' non ha la forma vX.Y.Z"
