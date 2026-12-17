@@ -21,8 +21,9 @@ from ambiente_qdrant import amb_reale, corpo, paragrafo  # noqa: F401  (the fixt
 
 pytestmark = [pytest.mark.ollama, pytest.mark.qdrant, pytest.mark.slow]
 
-SEARCH_P95_MS = 400
-FIRST_SEARCH_S = 3.0
+# Targets for a machine with CPU only: the plugin cannot assume a GPU (SUPERVISORE, 2026-12-17)
+SEARCH_P95_MS = 600
+FIRST_SEARCH_S = 5.0
 BIG_FILE_CHUNKS = 2_000
 SOURCES_POINTS = 5_529
 SOURCES_MS = 50
