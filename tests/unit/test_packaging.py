@@ -20,6 +20,8 @@ CARTELLE = [
     ".github/workflows",
     "plugins/limet2-copilot/scripts",
     "plugins/limet2-copilot/lib/limet2",
+    "plugins/limet2-copilot/lib/limet2/mcp",
+    "plugins/limet2-copilot/mcp",
     "tools",
     "tests/unit",
     "tests/integration",
@@ -62,6 +64,18 @@ FILE = [
     "tests/integration/test_setup_completo.py",
     "tests/unit/test_fake_ollama.py",
     "pytest.ini",
+    "tests/fixtures/probe_mcp.py",
+    "tests/unit/test_probe_mcp.py",
+    "plugins/limet2-copilot/lib/limet2/mcp/__init__.py",
+    "plugins/limet2-copilot/lib/limet2/mcp/project.py",
+    "tests/unit/test_mcp_project.py",
+    "plugins/limet2-copilot/lib/limet2/launcher.py",
+    "plugins/limet2-copilot/mcp/launch.py",
+    "plugins/limet2-copilot/mcp.json",
+    "tests/fixtures/schemas/mcp.schema.json",
+    "tests/unit/test_mcp_json.py",
+    "tests/unit/test_launcher.py",
+    "tests/integration/test_launcher_windows.py",
 ]
 
 IGNORATI = [

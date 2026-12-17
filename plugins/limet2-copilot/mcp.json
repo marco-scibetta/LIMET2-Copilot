@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "cerebro": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--no-project", "--quiet", "--python", "3.12", "${PLUGIN_ROOT}/mcp/launch.py", "cerebro"]
+    },
+    "db": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--no-project", "--quiet", "--python", "3.12", "${PLUGIN_ROOT}/mcp/launch.py", "db"]
+    },
+    "graphify": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--no-project", "--quiet", "--python", "3.12", "${PLUGIN_ROOT}/mcp/launch.py", "graphify"]
+    }
+  }
+}
