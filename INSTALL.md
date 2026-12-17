@@ -91,6 +91,8 @@ Se il setup non è stato fatto, i server escono con un messaggio che dice di lan
 
 In attesa della dashboard, i documenti si indicizzano con `scripts/cerebro.py`, lanciato come il setup (stesso `uv run … --managed-python --python 3.12`, con `cerebro.py` al posto di `setup.py`). Sottocomandi: `projects add|list|remove`, `ingest`, `search`, `count`, `sources`. Il comando controlla Ollama prima di indicizzare o cercare, e chiede conferma prima di `--force`, che rifà tutti gli embedding.
 
+**Tempi su CPU.** Il plugin non richiede una GPU. Su una CPU come quella di riferimento l'indicizzazione fa circa 0,8 chunk al secondo: un file da 2.000 chunk richiede circa 44 minuti. La prima ricerca dopo che Ollama ha scaricato il modello richiede alcuni secondi (obiettivo: meno di 5 s); le successive circa 0,2–0,5 s (p95 sotto 600 ms). Con `--force`, prima di rifare tutti gli embedding, `ingest` mostra la stima dei tempi e chiede conferma se è lunga. Una GPU rende tutto più veloce, ma non serve.
+
 ### Database collegato: usa un ruolo in sola lettura
 
 Il server `db` apre la transazione in sola lettura, imposta un tempo massimo per ogni query e ferma gli `INSERT`, `UPDATE` e `DELETE`. Ma PostgreSQL ha funzioni con effetti collaterali (per esempio `dblink`) che questi controlli non coprono. La difesa completa è collegare il progetto con un utente che *può solo leggere*. Per ogni database collegato crea un ruolo così, con un tuo utente amministratore:

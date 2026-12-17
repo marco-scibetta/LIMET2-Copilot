@@ -93,6 +93,8 @@ If the setup has not been run, the servers exit with a message that tells you to
 
 Until the dashboard exists, documents are indexed with `scripts/cerebro.py`, launched like the setup (same `uv run … --managed-python --python 3.12`, with `cerebro.py` instead of `setup.py`). Subcommands: `projects add|list|remove`, `ingest`, `search`, `count`, `sources`. The command checks Ollama before indexing or searching, and asks for confirmation before `--force`, which recomputes every embedding.
 
+**Timings on CPU.** The plugin does not need a GPU. On a CPU like the reference machine, indexing runs at about 0.8 chunks per second: a 2,000-chunk file takes about 44 minutes. The first search after Ollama has unloaded the model takes a few seconds (target: under 5 s); later ones take about 0.2–0.5 s (p95 under 600 ms). With `--force`, before recomputing every embedding, `ingest` shows the time estimate and asks for confirmation if it is long. A GPU makes everything faster, but it is not required.
+
 ### Linked database: use a read-only role
 
 The `db` server opens a read-only transaction, sets a maximum time for each query and stops `INSERT`, `UPDATE` and `DELETE`. But PostgreSQL has functions with side effects (for example `dblink`) that these checks do not cover. The full defence is to link the project with a user that *can only read*. For every linked database, create a role like this, with an administrator account of yours:

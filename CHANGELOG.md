@@ -37,4 +37,4 @@ Versioni SemVer `X.Y.Z`. Il tag `vX.Y.Z` coincide con la versione di `plugin.jso
   - `scripts/cerebro.py`: indicizzare, cercare e gestire i progetti dal terminale in attesa della dashboard (T28);
   - prove di integrazione su stdio, Qdrant e PostgreSQL veri (T29) e prova di prestazioni `tests/bench/test_bench_cerebro.py`, solo sulla macchina di riferimento (T30);
   - `cerebro` riusa il client Qdrant tra le chiamate: la ricerca non lo ricrea più (circa 80–200 ms in meno per chiamata su Windows) (T30).
-- `INSTALL.md` e `INSTALL-EN.md`: sezione sui server MCP, sull'uso di `scripts/cerebro.py` e sul ruolo PostgreSQL in sola lettura (modifica 0002-cerebro-mcp, T30).
+- `INSTALL.md` e `INSTALL-EN.md`: sezione sui server MCP, sull'uso di `scripts/cerebro.py`, sui tempi su CPU e sul ruolo PostgreSQL in sola lettura (modifica 0002-cerebro-mcp, T30).
