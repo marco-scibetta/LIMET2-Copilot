@@ -7,9 +7,10 @@ Standard library only, plus the stdlib-only modules ``limet2.home`` and
 Steps are ``Step`` objects with ``check(ctx)`` (read only) and ``apply(ctx)``. External
 commands and HTTP go through ``ctx.run`` and ``ctx.http`` so tests can replace them.
 This module holds S1 (prerequisites), S2 (folders, lock, log), S3 (uv sync), S4
-(Graphify check and environment marker) and S5 (native Qdrant); the later steps plug
-into ``PASSI``. S1 and S5 read a few keys of ``config.yaml`` with a minimal reader
-(``leggi_infra``) because PyYAML is not available yet.
+(Graphify check and environment marker), S5 (native Qdrant), S6 (Ollama and the
+embedding model), S7 (config.yaml and projects.json) and S8 (summary). S1, S5 and S6
+read a few keys of ``config.yaml`` with a minimal reader (``leggi_infra``) because
+PyYAML is not available yet; S7 runs ``limet2.config`` with the venv interpreter.
 
 Exit codes: 0 all steps OK; 1 at least one step in ERRORE; 2 invalid options or
 environment; 3 another setup is running.
@@ -27,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -62,6 +64,29 @@ GRAPHIFY_VERSIONE = "0.9.32"  # must match graphifyy in pyproject.toml
 TIMEOUT_SYNC = 1800.0
 TIMEOUT_DOWNLOAD = 900  # seconds, curl --max-time
 QDRANT_REPO_URL = "https://github.com/qdrant/qdrant/releases/download"
+
+OLLAMA_URL = "http://127.0.0.1:11434"
+OLLAMA_MODELLO = "embeddinggemma"
+OLLAMA_DIM = 768
+OLLAMA_VERSIONE_MINIMA = (0, 11, 10)  # embeddinggemma requires it [OLL-GEM]
+TIMEOUT_HTTP = 10.0
+TIMEOUT_EMBED = 120.0  # the first embedding loads the model
+TIMEOUT_PULL = 120.0  # seconds without data from /api/pull
+TIMEOUT_INSTALL_OLLAMA = 1800.0
+ATTESA_OLLAMA = 90.0  # after the installer, until /api/tags answers
+HOST_LOCALI = ("127.0.0.1", "localhost", "::1")
+# Official commands [OLL-WIN] (download page of ollama.com) and [OLL-LNX]: shown text and argv.
+COMANDI_OLLAMA = {
+    "windows": (
+        "irm https://ollama.com/install.ps1 | iex   (da PowerShell)",
+        ("powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "irm https://ollama.com/install.ps1 | iex"),
+    ),
+    "linux": (
+        "curl -fsSL https://ollama.com/install.sh | sh",
+        ("sh", "-c", "curl -fsSL https://ollama.com/install.sh | sh"),
+    ),
+}
+LINK_OLLAMA = "https://ollama.com/download"
 
 LINK_UV = "https://docs.astral.sh/uv/getting-started/installation/"
 LINK_GIT = "https://git-scm.com/downloads"
@@ -176,19 +201,87 @@ def esegui_comando(cmd: Sequence[str], env: Mapping[str, str] | None = None, tim
     return Risultato(r.returncode, r.stdout, r.stderr)
 
 
-def richiesta_http(metodo: str, url: str, corpo: bytes | None = None) -> tuple[int, bytes] | None:
-    """HTTP request to a local or external service, with the proxy settings of the user."""
+def _opener(url: str):
+    """URL opener: the proxy settings of the user, except for loopback addresses (never proxied)."""
+    import urllib.request
+
+    try:
+        host = urlparse(url).hostname
+    except ValueError:
+        host = None
+    if host in HOST_LOCALI:
+        return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return urllib.request.build_opener()
+
+
+def richiesta_http(
+    metodo: str, url: str, corpo: bytes | None = None, timeout: float = TIMEOUT_HTTP
+) -> tuple[int, bytes] | None:
+    """HTTP request to a local or external service. None if the service does not answer."""
     import urllib.error
     import urllib.request
 
-    richiesta = urllib.request.Request(url, data=corpo, method=metodo)
+    intestazioni = {"Content-Type": "application/json"} if corpo is not None else {}
+    richiesta = urllib.request.Request(url, data=corpo, method=metodo, headers=intestazioni)
     try:
-        with urllib.request.urlopen(richiesta, timeout=10) as r:
+        with _opener(url).open(richiesta, timeout=timeout) as r:
             return r.status, r.read()
     except urllib.error.HTTPError as e:
-        return e.code, b""
+        try:
+            return e.code, e.read()
+        except Exception:
+            return e.code, b""
     except Exception:
         return None
+
+
+def scarica_modello(url: str, modello: str, avanza: Callable[[dict], None]) -> str | None:
+    """``POST /api/pull`` streaming [OLL]. Calls ``avanza`` per event; returns None on success, else the error."""
+    import urllib.error
+    import urllib.request
+
+    corpo = json.dumps({"model": modello, "stream": True}).encode("utf-8")
+    richiesta = urllib.request.Request(
+        f"{url}/api/pull", data=corpo, method="POST", headers={"Content-Type": "application/json"}
+    )
+    try:
+        with _opener(url).open(richiesta, timeout=TIMEOUT_PULL) as r:
+            successo = False
+            for riga in r:
+                if not riga.strip():
+                    continue
+                try:
+                    evento = json.loads(riga)
+                except ValueError:
+                    continue
+                if not isinstance(evento, dict):
+                    continue
+                if evento.get("error"):
+                    return str(evento["error"])
+                avanza(evento)
+                successo = successo or evento.get("status") == "success"
+    except urllib.error.HTTPError as e:
+        return f"HTTP {e.code}"
+    except Exception as e:
+        return f"{type(e).__name__}: {e}"
+    return None if successo else "il download si è interrotto prima della fine"
+
+
+def terminale_interattivo() -> bool:
+    try:
+        return sys.stdin.isatty() and sys.stdout.isatty()
+    except (AttributeError, ValueError):
+        return False
+
+
+def esegui_installatore(cmd: Sequence[str]) -> int:
+    """Run an installer with the terminal of the user (it may ask for a password). Returns its exit code."""
+    try:
+        return subprocess.run(list(cmd), env=ambiente_figli(os.environ), timeout=TIMEOUT_INSTALL_OLLAMA).returncode
+    except FileNotFoundError:
+        return 127
+    except (OSError, subprocess.SubprocessError):
+        return 126
 
 
 # --- log -----------------------------------------------------------------------
@@ -239,6 +332,14 @@ class Ctx:
     system: str = field(default_factory=platform.system)
     machine: str = field(default_factory=platform.machine)
     lock_preso: bool = False
+    # Interaction and slow operations of S6, replaced by the tests.
+    interattivo: Callable[[], bool] = terminale_interattivo
+    chiedi: Callable[[str], str] = input
+    installa: Callable[[Sequence[str]], int] = esegui_installatore
+    scarica: Callable[[str, str, Callable[[dict], None]], str | None] = scarica_modello
+    trova: Callable[[str], str | None] = shutil.which
+    attendi: Callable[[float], None] = time.sleep
+    esiti: dict[str, tuple[str, "Esito"]] = field(default_factory=dict)  # id -> (title, outcome), for S8
 
     def infra(self) -> "Infra":
         """Effective Qdrant and dashboard settings, read again on every call (the file may appear during setup)."""
@@ -263,7 +364,16 @@ class Ctx:
 # (defaults plus a warning): a wrong guess would start Qdrant with settings that differ
 # from what the rest of the plugin reads with the real parser.
 
-CHIAVI_INFRA = ("infra.qdrant.managed", "infra.qdrant.port", "infra.qdrant.url", "general.dashboard.port")
+CHIAVI_INFRA = (
+    "infra.qdrant.managed",
+    "infra.qdrant.port",
+    "infra.qdrant.url",
+    "infra.ollama.url",
+    "infra.ollama.model",
+    "infra.ollama.dim",
+    "general.dashboard.port",
+)
+_CHIAVI_CITABILI = ("infra.qdrant.url", "infra.ollama.url")  # keys whose value may be quoted
 _PREFISSI_INFRA = {".".join(c.split(".")[:n]) for c in CHIAVI_INFRA for n in range(1, c.count(".") + 1)}
 _VERO = ("true", "yes", "on")
 _FALSO = ("false", "no", "off")
@@ -281,6 +391,9 @@ class Infra:
     port_config: int | None = None  # set explicitly in config.yaml or by a variable
     url_config: str | None = None
     dashboard_port: int = PORTA_DASHBOARD
+    ollama_url: str = OLLAMA_URL
+    ollama_model: str = OLLAMA_MODELLO
+    ollama_dim: int = OLLAMA_DIM
     avvisi: tuple[str, ...] = ()
     errori: tuple[str, ...] = ()
 
@@ -388,7 +501,7 @@ def _da_file(chiave: str, trovato) -> object:
     if trovato is _NON_CAPITO:
         return _NON_CAPITO
     testo, citato = trovato
-    if testo is None or citato and chiave != "infra.qdrant.url":
+    if testo is None or citato and chiave not in _CHIAVI_CITABILI:
         return _NON_CAPITO
     if chiave == "infra.qdrant.managed":
         if testo.lower() in _VERO:
@@ -398,6 +511,10 @@ def _da_file(chiave: str, trovato) -> object:
         if re.fullmatch(r"[+-]?\d+", testo) and _porta_valida(int(testo)):
             return int(testo)
         return _NON_CAPITO
+    if chiave == "infra.ollama.dim":
+        return int(testo) if re.fullmatch(r"\+?\d+", testo) and int(testo) > 0 else _NON_CAPITO
+    if chiave == "infra.ollama.model":
+        return testo.strip() or _NON_CAPITO
     return testo if _url_valido(testo) else _NON_CAPITO
 
 
@@ -422,6 +539,14 @@ def _da_variabile(chiave: str, testo: str) -> object:
         except ValueError:
             return _NON_CAPITO
         return valore if _porta_valida(valore) else _NON_CAPITO
+    if chiave == "infra.ollama.dim":
+        try:
+            valore = int(testo.strip())
+        except ValueError:
+            return _NON_CAPITO
+        return valore if valore > 0 else _NON_CAPITO
+    if chiave == "infra.ollama.model":
+        return testo.strip() or _NON_CAPITO
     return testo if _url_valido(testo) else _NON_CAPITO
 
 
@@ -479,6 +604,9 @@ def leggi_infra(percorso: Path, ambiente: Mapping[str, str]) -> Infra:
         port_config=port if isinstance(port, int) else None,
         url_config=str(url) if url else None,
         dashboard_port=int(valori.get("general.dashboard.port", PORTA_DASHBOARD)),
+        ollama_url=str(valori.get("infra.ollama.url", OLLAMA_URL)),
+        ollama_model=str(valori.get("infra.ollama.model", OLLAMA_MODELLO)),
+        ollama_dim=int(valori.get("infra.ollama.dim", OLLAMA_DIM)),
         avvisi=tuple(avvisi),
         errori=tuple(errori),
     )
@@ -1062,7 +1190,333 @@ class S5Qdrant(Passo):
             shutil.rmtree(estratto, ignore_errors=True)
 
 
-PASSI: tuple[Passo, ...] = (S1Prerequisiti(), S2Cartelle(), S3Venv(), S4Graphify(), S5Qdrant())
+# --- S6: shared Ollama (ST-08) -------------------------------------------------
+
+
+def _url_ollama(url: str) -> str:
+    """Ollama is always contacted on 127.0.0.1 even if the user wrote ``localhost`` (OPT-50)."""
+    analizzato = urlparse(url)
+    if analizzato.hostname == "localhost":
+        porta = f":{analizzato.port}" if analizzato.port else ""
+        analizzato = analizzato._replace(netloc=f"127.0.0.1{porta}")
+    return analizzato.geturl().rstrip("/")
+
+
+def _versione_ollama(testo: str) -> tuple[int, int, int] | None:
+    m = re.match(r"\s*v?(\d+)\.(\d+)\.(\d+)", testo)
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else None
+
+
+def _nome_completo(modello: str) -> str:
+    return modello if ":" in modello else f"{modello}:latest"
+
+
+def _json_o_nulla(corpo: bytes) -> dict | None:
+    try:
+        dati = json.loads(corpo)
+    except ValueError:
+        return None
+    return dati if isinstance(dati, dict) else None
+
+
+class _Avanzamento:
+    """Turns the events of ``/api/pull`` into a few log lines (one per phase, then every 10 %)."""
+
+    def __init__(self, log: Log):
+        self._log = log
+        self._ultimo: dict[str, int] = {}
+
+    def __call__(self, evento: dict) -> None:
+        stato = str(evento.get("status", ""))
+        totale, fatto = evento.get("total"), evento.get("completed")
+        if isinstance(totale, int) and isinstance(fatto, int) and totale > 0:
+            percento = fatto * 100 // totale
+            if percento // 10 > self._ultimo.get(stato, -1):
+                self._ultimo[stato] = percento // 10
+                self._log.scrivi(f"        {stato}: {percento}% ({fatto // 1_000_000} di {totale // 1_000_000} MB)")
+        elif stato not in self._ultimo:
+            self._ultimo[stato] = 0
+            self._log.scrivi(f"        {stato}")
+
+
+class S6Ollama(Passo):
+    id = "S6"
+    titolo = "Ollama (modello di embedding)"
+    dipende = ("S2",)
+
+    def check(self, ctx: Ctx) -> Esito:
+        return self._verifica(ctx, agisci=False)
+
+    def apply(self, ctx: Ctx) -> Esito:
+        return self._verifica(ctx, agisci=True)
+
+    def _verifica(self, ctx: Ctx, agisci: bool) -> Esito:
+        infra = ctx.infra()
+        url, modello = _url_ollama(infra.ollama_url), infra.ollama_model
+        messaggi: list[str] = []
+        modelli = self._modelli(ctx, url)
+        if isinstance(modelli, Esito):
+            return modelli
+        if modelli is None:
+            esito = self._assente(ctx, url, agisci)
+            if esito is not None:
+                return esito
+            modelli = self._modelli(ctx, url)
+            if not isinstance(modelli, tuple):
+                return modelli or Esito(ERRORE, (f"Ollama non risponde su {url}",), ("avvialo e rilancia il setup",))
+            messaggi.append("Ollama installato")
+        errore = self._controlla_versione(ctx, url)
+        if isinstance(errore, Esito):
+            return errore
+        versione = errore
+        messaggi.append(f"Ollama {versione} su {url}")
+        if _nome_completo(modello) not in modelli:
+            if not agisci:
+                return Esito(DA_FARE, (*messaggi, f"il modello {modello} sarà scaricato con /api/pull"))
+            ctx.log.scrivi(f"        scarico il modello {modello} (può richiedere alcuni minuti)")
+            errore_pull = ctx.scarica(url, modello, _Avanzamento(ctx.log))
+            if errore_pull:
+                return Esito(
+                    ERRORE,
+                    (*messaggi, f"download del modello {modello} non riuscito: {errore_pull}"),
+                    ("controlla la rete e lo spazio su disco, poi rilancia il setup: il download riparte",),
+                )
+            messaggi.append(f"modello {modello} scaricato")
+        else:
+            messaggi.append(f"modello {modello} presente")
+        errore_embed = self._prova_embedding(ctx, url, modello, infra.ollama_dim)
+        if errore_embed:
+            return errore_embed
+        messaggi.append(f"embedding di prova: {infra.ollama_dim} dimensioni")
+        return Esito(OK, tuple(messaggi))
+
+    @staticmethod
+    def _modelli(ctx: Ctx, url: str) -> "tuple[str, ...] | Esito | None":
+        """Names of the installed models; None if nothing answers; an Esito if the answer is not Ollama's."""
+        r = ctx.http("GET", f"{url}/api/tags", None)
+        if r is None:
+            return None
+        dati = _json_o_nulla(r[1]) if r[0] == 200 else None
+        if dati is None or not isinstance(dati.get("models", []), list):
+            return Esito(
+                ERRORE,
+                (f"{url}/api/tags ha risposto HTTP {r[0]} senza un elenco di modelli: non sembra Ollama",),
+                ("controlla infra.ollama.url in config.yaml",),
+            )
+        return tuple(str(m.get("name", "")) for m in dati.get("models", []) if isinstance(m, dict))
+
+    @staticmethod
+    def _controlla_versione(ctx: Ctx, url: str) -> "str | Esito":
+        r = ctx.http("GET", f"{url}/api/version", None)
+        dati = _json_o_nulla(r[1]) if r and r[0] == 200 else None
+        testo = str(dati.get("version", "")) if dati else ""
+        versione = _versione_ollama(testo)
+        minima = ".".join(map(str, OLLAMA_VERSIONE_MINIMA))
+        if versione is None:
+            return Esito(
+                ERRORE,
+                (f"la versione di Ollama non è leggibile da {url}/api/version",),
+                (f"serve Ollama {minima} o successivo: aggiornalo da {LINK_OLLAMA}",),
+            )
+        if versione < OLLAMA_VERSIONE_MINIMA:
+            return Esito(
+                ERRORE,
+                (f"Ollama ≥ {minima} richiesto, trovato {testo}",),
+                (
+                    f"aggiorna Ollama da {LINK_OLLAMA} e rilancia il setup",
+                    "il setup non aggiorna Ollama da solo: è condiviso con altri strumenti",
+                ),
+            )
+        return testo
+
+    @staticmethod
+    def _prova_embedding(ctx: Ctx, url: str, modello: str, dim: int) -> Esito | None:
+        corpo = json.dumps({"model": modello, "input": "prova"}).encode("utf-8")
+        r = ctx.http("POST", f"{url}/api/embed", corpo, timeout=TIMEOUT_EMBED)
+        if r is None:
+            return Esito(ERRORE, (f"Ollama non risponde all'embedding di prova ({url}/api/embed)",), ("rilancia il setup",))
+        dati = _json_o_nulla(r[1])
+        if r[0] != 200 or dati is None:
+            dettaglio = str(dati.get("error", "")) if dati else ""
+            return Esito(
+                ERRORE,
+                (f"embedding di prova non riuscito con {modello}: HTTP {r[0]} {dettaglio}".strip(),),
+                (f"controlla che {modello} sia un modello di embedding, o cambia infra.ollama.model",),
+            )
+        vettori = dati.get("embeddings")
+        if not (isinstance(vettori, list) and vettori and isinstance(vettori[0], list)):
+            return Esito(ERRORE, ("la risposta di /api/embed non contiene embeddings",), ("rilancia il setup",))
+        trovata = len(vettori[0])
+        if trovata != dim:
+            return Esito(
+                ERRORE,
+                (f"{modello} produce vettori di {trovata} dimensioni, ma infra.ollama.dim è {dim}",),
+                (
+                    f"correggi infra.ollama.dim in config.yaml (valore: {trovata}), o scegli un altro modello",
+                    "se cambi modello o dimensione serve un Re-index con --force",
+                ),
+            )
+        return None
+
+    def _assente(self, ctx: Ctx, url: str, agisci: bool) -> Esito | None:
+        """Ollama does not answer. Returns the outcome to stop with, or None if it was installed and now answers."""
+        host = urlparse(url).hostname
+        if host not in HOST_LOCALI:
+            return Esito(
+                ERRORE,
+                (f"Ollama non risponde su {url}",),
+                ("avvia il servizio, oppure correggi infra.ollama.url in config.yaml",),
+            )
+        if ctx.trova("ollama"):
+            return Esito(
+                ERRORE,
+                (f"Ollama è installato ma non risponde su {url}",),
+                ("avvialo (applicazione Ollama, oppure `ollama serve`) e rilancia il setup",),
+            )
+        sistema = chiave_piattaforma(ctx.system, ctx.machine).split("-")[0]
+        comando = COMANDI_OLLAMA.get(sistema)
+        if comando is None:
+            return Esito(
+                ERRORE,
+                ("Ollama non è installato",),
+                (f"installalo da {LINK_OLLAMA} e rilancia il setup",),
+            )
+        testo, argv = comando
+        rimedi = (f"installa Ollama con il comando ufficiale: {testo}", "poi rilancia il setup")
+        if not agisci:
+            return Esito(DA_FARE, ("Ollama non è installato", f"comando ufficiale: {testo}"))
+        if not ctx.interattivo():
+            return Esito(
+                ERRORE,
+                ("Ollama non è installato", "il setup lo installa solo dopo una conferma interattiva (--yes non basta)"),
+                rimedi,
+            )
+        ctx.log.scrivi("        Ollama non è installato. Comando ufficiale:")
+        ctx.log.scrivi(f"          {testo}")
+        try:
+            risposta = ctx.chiedi("        Eseguirlo ora? [s/N] ")
+        except (EOFError, KeyboardInterrupt):
+            risposta = ""
+        if risposta.strip().lower() not in ("s", "si", "sì", "y", "yes"):
+            return Esito(ERRORE, ("installazione di Ollama non confermata",), rimedi)
+        codice = ctx.installa(argv)
+        ctx.log.solo_file(f"$ {testo} -> {codice}")
+        if codice != 0:
+            return Esito(ERRORE, (f"l'installazione di Ollama è terminata con codice {codice}",), rimedi)
+        trascorso = 0.0
+        while trascorso < ATTESA_OLLAMA:
+            if ctx.http("GET", f"{url}/api/tags", None) is not None:
+                return None
+            ctx.attendi(3.0)
+            trascorso += 3.0
+        return Esito(
+            ERRORE,
+            (f"Ollama è stato installato ma non risponde su {url}",),
+            ("avvialo (applicazione Ollama, oppure `ollama serve`) e rilancia il setup",),
+        )
+
+
+# --- S7: configuration and registry (ST-09) ------------------------------------
+
+_CODICE_CONFIG = "import sys; sys.path.insert(0, sys.argv[1]); from limet2.config import main; sys.exit(main(sys.argv[2:]))"
+
+
+class S7Configurazione(Passo):
+    id = "S7"
+    titolo = "Configurazione e registry dei progetti"
+    dipende = ("S2", "S3")
+
+    @staticmethod
+    def _config(ctx: Ctx, *argomenti: str) -> Risultato:
+        """Run ``limet2.config`` with the venv interpreter: the schema stays in one place (DC-07)."""
+        cmd = [str(python_venv(ctx)), "-c", _CODICE_CONFIG, str(ctx.plugin_dir / "lib"), *argomenti]
+        return ctx.esegui(cmd)
+
+    @staticmethod
+    def _malformata(r: Risultato) -> Esito:
+        causa = (r.stderr or r.stdout).strip().removeprefix("errore:").strip() or f"codice {r.returncode}"
+        causa = re.sub(r"(\w+\.yaml):(\d+)", r"\1 riga \2", causa)
+        return Esito(
+            ERRORE,
+            ("config.yaml non è valido, il file non è stato toccato:", *causa.splitlines()),
+            ("correggi config.yaml alla riga indicata e rilancia il setup",),
+        )
+
+    def check(self, ctx: Ctx) -> Esito:
+        da_fare: list[str] = []
+        if ctx.paths.config.exists():
+            if python_venv(ctx).is_file():  # write-defaults only reads an existing file
+                r = self._config(ctx, "write-defaults", "--home", str(ctx.paths.home))
+                if r.returncode != 0:
+                    return self._malformata(r)
+        else:
+            da_fare.append("config.yaml sarà scritto con i valori predefiniti")
+        if not ctx.paths.projects.exists():
+            da_fare.append("projects.json sarà creato vuoto")
+        if da_fare:
+            return Esito(DA_FARE, tuple(da_fare))
+        return Esito(OK, ("config.yaml e projects.json presenti",))
+
+    def apply(self, ctx: Ctx) -> Esito:
+        argomenti = ["write-defaults", "--home", str(ctx.paths.home)]
+        if ctx.opts.qdrant_port:
+            argomenti += ["--qdrant-port", str(ctx.opts.qdrant_port)]
+        esisteva = ctx.paths.config.exists()
+        r = self._config(ctx, *argomenti)
+        if r.returncode != 0:
+            return self._malformata(r)
+        messaggi = ["config.yaml già presente: non modificato" if esisteva else "config.yaml scritto con i valori predefiniti"]
+        avvisi: list[str] = []
+        porta = ctx.opts.qdrant_port
+        if esisteva and porta and porta != (ctx.infra().port_config or PORTA_QDRANT):
+            avvisi.append(
+                f"avviso: Qdrant usa la porta {porta}, ma config.yaml ha un'altra porta: "
+                "il resto del plugin legge config.yaml, quindi allineala"
+            )
+        if not ctx.paths.projects.exists():
+            fsutil.atomic_write_text(ctx.paths.projects, "{}\n")
+            messaggi.append("projects.json creato vuoto")
+        return Esito(OK, tuple(messaggi), avvisi=tuple(avvisi))
+
+
+# --- S8: summary (ST-10) -------------------------------------------------------
+
+
+class S8Riepilogo(Passo):
+    id = "S8"
+    titolo = "Riepilogo"
+
+    def check(self, ctx: Ctx) -> Esito:
+        righe: list[str] = []
+        errori = da_fare = 0
+        for id_passo, (titolo, esito) in ctx.esiti.items():
+            righe.append(f"{id_passo} {esito.stato:<8} {titolo}")
+            if esito.stato != OK:
+                for causa in esito.messaggi[:3]:
+                    righe.append(f"    causa: {causa}")
+                for rimedio in esito.rimedi:
+                    righe.append(f"    rimedio: {rimedio}")
+            errori += esito.stato in (ERRORE, SALTATO)
+            da_fare += esito.stato == DA_FARE
+        if errori:
+            righe.append("Prossimo passo: applica i rimedi indicati e rilancia il setup.")
+        elif da_fare:
+            righe.append("Prossimo passo: rilancia il setup senza --check per applicare le azioni.")
+        else:
+            righe.append("Prossimo passo: nessuno. Il controllo completo dell'ambiente (doctor) arriva con la modifica 0004.")
+        return Esito(OK, tuple(righe))
+
+
+PASSI: tuple[Passo, ...] = (
+    S1Prerequisiti(),
+    S2Cartelle(),
+    S3Venv(),
+    S4Graphify(),
+    S5Qdrant(),
+    S6Ollama(),
+    S7Configurazione(),
+    S8Riepilogo(),
+)
 
 
 # --- runner --------------------------------------------------------------------
@@ -1100,6 +1554,7 @@ def _esegui_passi(ctx: Ctx, passi: Sequence[Passo]) -> int:
             if not solo_lettura and esito.stato != ERRORE and (esito.stato == DA_FARE or passo.sempre_applica):
                 esito = passo.apply(ctx)
         esiti[passo.id] = esito
+        ctx.esiti[passo.id] = (passo.titolo, esito)
         _mostra(ctx, passo, esito)
     errori = [p.id for p in passi if esiti[p.id].stato == ERRORE]
     if errori:

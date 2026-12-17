@@ -101,8 +101,9 @@ class FakeOllama:
                     for passo in passi:
                         self.wfile.write((json.dumps(passo) + "\n").encode("utf-8"))
                         self.wfile.flush()
-                    if nome not in fake.models:
-                        fake.models.append(nome)
+                    registrato = nome if ":" in nome else f"{nome}:latest"  # like Ollama, which tags it
+                    if registrato not in fake.models:
+                        fake.models.append(registrato)
                 else:
                     self._json({"error": "not found"}, 404)
 

@@ -171,7 +171,8 @@ def residui(ctx) -> list[str]:
 
 def test_s5_e_nei_passi_dopo_s2(st):
     s5 = passo(st)
-    assert s5.dipende == ("S2",) and [p.id for p in st.PASSI][-1] == "S5"
+    ids = [p.id for p in st.PASSI]
+    assert s5.dipende == ("S2",) and ids.index("S5") == ids.index("S4") + 1
 
 
 def test_installa_configura_e_avvia(st, amb):
