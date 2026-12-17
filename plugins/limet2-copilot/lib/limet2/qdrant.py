@@ -221,6 +221,12 @@ class Client:
             ids.extend(point["id"] for point in page)
         return ids
 
+    def scroll_payloads(self, collection: str, fields: Sequence[str]) -> Iterable[tuple[int, dict[str, Any]]]:
+        """Yield ``(id, payload)`` of every point, with only the listed payload fields (no vectors)."""
+        for page in self._scroll(collection, None, {"include": list(fields)}):
+            for point in page:
+                yield point["id"], point.get("payload") or {}
+
     def _scroll(self, collection: str, flt: Mapping[str, Any] | None, payload: Any):
         """Yield the pages of a scroll until ``next_page_offset`` is empty."""
         offset = None
