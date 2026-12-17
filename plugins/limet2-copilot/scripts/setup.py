@@ -12,6 +12,12 @@ embedding model), S7 (config.yaml and projects.json) and S8 (summary). S1, S5 an
 read a few keys of ``config.yaml`` with a minimal reader (``leggi_infra``) because
 PyYAML is not available yet; S7 runs ``limet2.config`` with the venv interpreter.
 
+Modes: the full setup; ``--sync`` (S9: align Qdrant to the pinned version, with a
+snapshot and rollback); ``--repair`` (R1 recreates the venv, R2 re-verifies the Qdrant
+binary); ``--uninstall`` (removes the venv and the Qdrant binaries, keeps the data);
+``--purge`` with ``--uninstall`` (also deletes ``LIMET2_HOME``, after a double
+interactive confirmation).
+
 Exit codes: 0 all steps OK; 1 at least one step in ERRORE; 2 invalid options or
 environment; 3 another setup is running.
 """
@@ -25,6 +31,7 @@ import os
 import platform
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -34,7 +41,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Callable, Mapping, Sequence
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 # The plugin folder must stay free of state (RM-06): no bytecode next to the sources.
 sys.dont_write_bytecode = True
@@ -317,6 +324,10 @@ class Log:
             for riga in self._buffer:
                 f.write(riga + "\n")
         self._buffer.clear()
+
+    def scollega(self) -> None:
+        """Stop writing to the log file (``--purge`` deletes the folder that holds it)."""
+        self._file = None
 
 
 @dataclass
@@ -1507,6 +1518,473 @@ class S8Riepilogo(Passo):
         return Esito(OK, tuple(righe))
 
 
+# --- Removal helpers, S9 (--sync) and R1, R2 (--repair) (ST-11) ----------------
+
+TIMEOUT_SNAPSHOT = 900.0  # seconds, one snapshot of a collection
+_NOME_VERSIONE = re.compile(r"\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.+_-]+)?")
+
+
+def _e_collegamento(percorso: Path) -> bool:
+    return percorso.is_symlink() or os.path.isjunction(percorso)
+
+
+def rimuovi(percorso: Path) -> str | None:
+    """Remove a file, a link or a folder tree. A link is removed, never followed. Returns the error, or None."""
+
+    def gestore(funzione, voce, errore):
+        if not isinstance(errore, PermissionError):
+            raise errore
+        os.chmod(voce, stat.S_IWRITE)  # read-only entry (Windows)
+        funzione(voce)
+
+    try:
+        if _e_collegamento(percorso):
+            if os.name == "nt" and percorso.is_dir():
+                os.rmdir(percorso)
+            else:
+                percorso.unlink()
+        elif percorso.is_dir():
+            shutil.rmtree(percorso, onexc=gestore)
+        else:
+            try:
+                percorso.unlink()
+            except PermissionError:
+                os.chmod(percorso, stat.S_IWRITE)
+                percorso.unlink()
+    except FileNotFoundError:
+        return None
+    except OSError as e:
+        return f"{percorso}: {e}"
+    return None
+
+
+def versioni_qdrant(ctx: Ctx) -> list[Path]:
+    """The ``qdrant/<version>/`` folders (never storage, snapshots or leftovers of an interrupted install)."""
+    try:
+        voci = sorted(ctx.paths.qdrant.iterdir())
+    except OSError:
+        return []
+    return [v for v in voci if _NOME_VERSIONE.fullmatch(v.name) and v.is_dir() and not _e_collegamento(v)]
+
+
+def residui_qdrant(ctx: Ctx) -> list[Path]:
+    try:
+        voci = sorted(ctx.paths.qdrant.iterdir())
+    except OSError:
+        return []
+    return [v for v in voci if (v.is_file() and v.name.endswith(".part")) or (v.is_dir() and ".tmp-" in v.name)]
+
+
+@dataclass(frozen=True)
+class _PianoSync:
+    tipo: str  # "pulizia" or "aggiorna"
+    asset: AssetQdrant
+    url: str
+    porta: int
+    nuovo: Path  # binary of the version pinned by qdrant.lock
+    vecchie: tuple[Path, ...]  # folders of other versions
+    in_esecuzione: bool
+    versione_attiva: str | None
+    vecchio_bin: Path | None  # binary of the running version, to restart it on failure
+    azioni: tuple[str, ...]
+
+
+class S9Qdrant(Passo):
+    id = "S9"
+    titolo = "Aggiornamento di Qdrant"
+    dipende = ("S4",)
+
+    def check(self, ctx: Ctx) -> Esito:
+        piano = self._piano(ctx)
+        return piano if isinstance(piano, Esito) else Esito(DA_FARE, piano.azioni)
+
+    def apply(self, ctx: Ctx) -> Esito:
+        piano = self._piano(ctx)
+        if isinstance(piano, Esito):
+            return piano
+        if piano.tipo == "pulizia":
+            return self._concludi(ctx, piano, [f"Qdrant {piano.asset.versione} già attivo su {piano.url}"])
+        return self._aggiorna(ctx, piano)
+
+    @staticmethod
+    def _piano(ctx: Ctx) -> "_PianoSync | Esito":
+        infra = ctx.infra()
+        if not infra.managed:
+            return Esito(OK, ("Qdrant esterno: nulla da aggiornare",))
+        try:
+            asset = asset_qdrant(ctx)
+        except ValueError as e:
+            return Esito(ERRORE, (str(e),), ("reinstalla il plugin, oppure usa infra.qdrant.managed: no",))
+        porta = infra.porta(ctx.opts.qdrant_port)
+        url = infra.url(ctx.opts.qdrant_port)
+        try:
+            stato = qdrant_ctl.status(ctx.paths.qdrant, url, managed=True)
+        except qdrant_ctl.QdrantCtlError as e:
+            return Esito(ERRORE, (str(e),))
+        if stato.state == qdrant_ctl.ESTRANEO:
+            return Esito(
+                ERRORE,
+                (f"porta {porta} occupata da un processo estraneo",),
+                (f"libera la porta oppure scegline un'altra con --qdrant-port N ({PORTA_MIN}-{PORTA_MAX})",),
+            )
+        attivo = stato.state == qdrant_ctl.ATTIVO
+        if attivo and (not stato.ready or stato.version is None):
+            return Esito(
+                ERRORE,
+                ("Qdrant è attivo ma non risponde a /readyz o la sua versione non è leggibile: non lo aggiorno",),
+                (f"guarda il log: {ctx.paths.logs / 'qdrant.log'}", "ferma Qdrant (setup.py --uninstall) e rilancia il setup"),
+            )
+        nuovo = ctx.paths.qdrant_version_dir(asset.versione) / asset.binario
+        vecchie = tuple(v for v in versioni_qdrant(ctx) if v.name != asset.versione)
+        if attivo and stato.version == asset.versione:
+            if not vecchie:
+                return Esito(OK, (f"Qdrant {asset.versione} attivo su {url}: nulla da fare",))
+            nomi = ", ".join(v.name for v in vecchie)
+            return _PianoSync("pulizia", asset, url, porta, nuovo, vecchie, True, stato.version, None,
+                              (f"versioni vecchie da rimuovere: {nomi}",))  # fmt: skip
+        if not attivo and not vecchie:
+            if nuovo.is_file():
+                return Esito(OK, (f"Qdrant {asset.versione} installato ma fermo: avvialo con il setup senza --sync",))
+            return Esito(ERRORE, ("Qdrant non è installato",), ("esegui il setup senza --sync",))
+        vecchio_bin = None
+        if attivo:
+            vecchio_bin = ctx.paths.qdrant_version_dir(stato.version) / asset.binario
+            if not vecchio_bin.is_file():
+                return Esito(
+                    ERRORE,
+                    (f"Qdrant {stato.version} è attivo ma il suo binario manca: non potrei ripristinarlo",),
+                    ("ferma Qdrant (setup.py --uninstall) e rilancia il setup senza --sync",),
+                )
+        da = f"Qdrant {stato.version}" if attivo else "la versione installata"
+        azioni = [f"{da} sarà aggiornato a Qdrant {asset.versione}"]
+        if not nuovo.is_file():
+            azioni.append(f"scarica {asset.nome} e verifica SHA-256")
+        if attivo:
+            azioni.append("snapshot di ogni collection, poi riavvio sugli stessi dati")
+        azioni.append("la versione vecchia si rimuove solo se /readyz risponde")
+        return _PianoSync("aggiorna", asset, url, porta, nuovo, vecchie, attivo, stato.version, vecchio_bin, tuple(azioni))
+
+    @staticmethod
+    def _snapshot(ctx: Ctx, url: str) -> tuple[int, str | None]:
+        """One snapshot per collection [DEDOTTO: API snapshot per collection]. Returns (count, error)."""
+        r = ctx.http("GET", f"{url}/collections", None)
+        if r is None or r[0] != 200:
+            return 0, "l'elenco delle collection non è disponibile"
+        try:
+            nomi = [c["name"] for c in json.loads(r[1])["result"]["collections"]]
+        except (ValueError, KeyError, TypeError):
+            return 0, "la risposta di Qdrant sulle collection non è valida"
+        fatti = 0
+        for nome in nomi:
+            r = ctx.http("POST", f"{url}/collections/{quote(str(nome), safe='')}/snapshots?wait=true", None, TIMEOUT_SNAPSHOT)
+            if r is None or r[0] != 200:
+                return fatti, f"lo snapshot della collection {nome} non è riuscito"
+            fatti += 1
+        return fatti, None
+
+    def _aggiorna(self, ctx: Ctx, piano: _PianoSync) -> Esito:
+        qdir = ctx.paths.qdrant
+        messaggi: list[str] = []
+        if not piano.nuovo.is_file():
+            errore = S5Qdrant._installa(ctx, piano.asset, piano.nuovo)
+            if errore:
+                return errore
+            messaggi.append(f"Qdrant {piano.asset.versione} installato in {piano.nuovo.parent}")
+        if piano.in_esecuzione:
+            fatti, errore = self._snapshot(ctx, piano.url)
+            if errore:
+                return Esito(
+                    ERRORE,
+                    (f"{errore}: Qdrant non è stato toccato",),
+                    (f"guarda il log: {ctx.paths.logs / 'qdrant.log'}", "poi rilancia setup.py --sync"),
+                )
+            messaggi.append(f"snapshot salvati in {ctx.paths.qdrant_snapshots}: {fatti} collection")
+        config = testo_config_qdrant(ctx.paths, piano.porta)
+        try:
+            precedente = ctx.paths.qdrant_config.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            precedente = None
+        scritta = False
+        try:
+            qdrant_ctl.stop(qdir)
+            stato = qdrant_ctl.status(qdir, piano.url, managed=True)
+            if stato.state != qdrant_ctl.FERMO:
+                raise qdrant_ctl.QdrantCtlError(f"Qdrant non si è fermato ({stato.detail or stato.state})")
+            if precedente != config:
+                fsutil.atomic_write_text(ctx.paths.qdrant_config, config)
+                scritta = True
+            stato = qdrant_ctl.start(qdir, piano.nuovo, ctx.paths.qdrant_config, piano.url)
+            if stato.version not in (None, piano.asset.versione):
+                raise qdrant_ctl.QdrantCtlError(f"risponde Qdrant {stato.version}, atteso {piano.asset.versione}")
+        except (qdrant_ctl.QdrantCtlError, OSError) as e:
+            return self._ripristina(ctx, piano, precedente if scritta else config, scritta, e)
+        messaggi.append(f"Qdrant {piano.asset.versione} attivo su {piano.url} (pid {stato.pid})")
+        return self._concludi(ctx, piano, messaggi)
+
+    @staticmethod
+    def _concludi(ctx: Ctx, piano: _PianoSync, messaggi: list[str]) -> Esito:
+        avvisi = [f"avviso: {e}" for v in piano.vecchie if (e := rimuovi(v))]
+        rimosse = [v.name for v in piano.vecchie if not v.exists()]
+        if rimosse:
+            messaggi.append(f"versioni vecchie rimosse: {', '.join(rimosse)}")
+        return Esito(OK, tuple(messaggi), avvisi=tuple(avvisi))
+
+    @staticmethod
+    def _ripristina(ctx: Ctx, piano: _PianoSync, config_precedente: str | None, scritta: bool, causa: Exception) -> Esito:
+        """The new Qdrant did not start: remove it and restart the old one if it was running."""
+        qdir = ctx.paths.qdrant
+        messaggi = [f"l'aggiornamento a Qdrant {piano.asset.versione} non è riuscito:", *str(causa).splitlines()]
+        try:
+            qdrant_ctl.stop(qdir)
+        except qdrant_ctl.QdrantCtlError:
+            pass
+        residuo = rimuovi(piano.nuovo.parent)
+        if residuo:
+            messaggi.append(f"il nuovo binario non è stato rimosso: {residuo}")
+        if scritta:
+            if config_precedente is None:
+                ctx.paths.qdrant_config.unlink(missing_ok=True)
+            else:
+                fsutil.atomic_write_text(ctx.paths.qdrant_config, config_precedente)
+        rimedi = [f"snapshot delle collection: {ctx.paths.qdrant_snapshots}", f"log di Qdrant: {ctx.paths.logs / 'qdrant.log'}"]
+        if piano.vecchio_bin is None:
+            messaggi.append("Qdrant era fermo e resta fermo")
+            return Esito(ERRORE, tuple(messaggi), tuple(rimedi))
+        try:
+            qdrant_ctl.start(qdir, piano.vecchio_bin, ctx.paths.qdrant_config, piano.url)
+        except (qdrant_ctl.QdrantCtlError, OSError) as e:
+            messaggi.append(f"anche il riavvio di Qdrant {piano.versione_attiva} è fallito: {e}".splitlines()[0])
+            rimedi.append("i dati possono essere stati migrati: ripristinali dagli snapshot (API di Qdrant) con la versione indicata")
+            return Esito(ERRORE, tuple(messaggi), tuple(rimedi))
+        messaggi.append(f"ripristinato Qdrant {piano.versione_attiva} su {piano.url}")
+        return Esito(ERRORE, tuple(messaggi), tuple(rimedi))
+
+
+class R1Ambiente(Passo):
+    id = "R1"
+    titolo = "Rimozione dell'ambiente Python"
+    dipende = ("S2",)
+
+    def check(self, ctx: Ctx) -> Esito:
+        if ctx.paths.venv.exists():
+            return Esito(DA_FARE, ("l'ambiente Python sarà ricreato da zero",))
+        return Esito(OK, ("l'ambiente Python non esiste: lo crea S3",))
+
+    def apply(self, ctx: Ctx) -> Esito:
+        ctx.paths.venv_marker.unlink(missing_ok=True)  # an interrupted repair must not look aligned
+        errore = rimuovi(ctx.paths.venv)
+        if errore:
+            return Esito(
+                ERRORE,
+                ("l'ambiente Python non si può rimuovere (file in uso?):", errore),
+                ("chiudi le sessioni di Copilot, la dashboard e i server MCP che lo usano, poi rilancia --repair",),
+            )
+        return Esito(OK, ("ambiente Python rimosso",))
+
+
+class R2Binario(Passo):
+    id = "R2"
+    titolo = "Verifica del binario di Qdrant"
+    dipende = ("S2",)
+
+    @staticmethod
+    def _contesto(ctx: Ctx):
+        """(asset, binary, status) or an ``Esito`` when there is nothing to verify or it cannot proceed."""
+        infra = ctx.infra()
+        if not infra.managed:
+            return Esito(OK, ("Qdrant esterno: nulla da verificare",))
+        try:
+            asset = asset_qdrant(ctx)
+            stato = qdrant_ctl.status(ctx.paths.qdrant, infra.url(ctx.opts.qdrant_port), managed=True)
+        except (ValueError, qdrant_ctl.QdrantCtlError) as e:
+            return Esito(ERRORE, (str(e),), ("reinstalla il plugin, oppure usa infra.qdrant.managed: no",))
+        if stato.state == qdrant_ctl.ATTIVO and stato.ready and stato.version not in (None, asset.versione):
+            return Esito(
+                ERRORE,
+                (f"Qdrant {stato.version} è attivo, ma il plugin fissa la versione {asset.versione}",),
+                ("setup.py --sync: aggiorna Qdrant con uno snapshot dei dati",),
+            )
+        return asset, ctx.paths.qdrant_version_dir(asset.versione) / asset.binario, stato
+
+    def check(self, ctx: Ctx) -> Esito:
+        contesto = self._contesto(ctx)
+        if isinstance(contesto, Esito):
+            return contesto
+        asset, binario, _ = contesto
+        if not binario.is_file():
+            return Esito(OK, (f"il binario di Qdrant {asset.versione} manca: lo installa S5",))
+        r = ctx.esegui([str(binario), "--version"], timeout=30.0)
+        if r.returncode == 0 and asset.versione in f"{r.stdout} {r.stderr}":
+            return Esito(OK, (f"binario di Qdrant {asset.versione} verificato",))
+        return Esito(DA_FARE, (f"il binario di Qdrant {asset.versione} non risponde: sarà reinstallato",))
+
+    def apply(self, ctx: Ctx) -> Esito:
+        contesto = self._contesto(ctx)
+        if isinstance(contesto, Esito):
+            return contesto
+        asset, binario, stato = contesto
+        if stato.state == qdrant_ctl.ATTIVO:
+            return Esito(
+                ERRORE,
+                ("il binario non risponde, ma Qdrant è attivo con quel binario: non lo tolgo",),
+                ("ferma Qdrant (setup.py --uninstall), poi rilancia --repair",),
+            )
+        errore = rimuovi(binario.parent)
+        if errore:
+            return Esito(ERRORE, ("il binario danneggiato non si può rimuovere:", errore), ("chiudi ciò che lo usa e rilancia --repair",))
+        return Esito(OK, (f"binario rimosso: S5 reinstalla Qdrant {asset.versione}",))
+
+
+# --- --uninstall and --purge (ST-11) -------------------------------------------
+
+
+def _ferma_qdrant(ctx: Ctx, *, storage_libero: bool) -> str | None:
+    """Stop the Qdrant of the plugin. Returns the error, or None. ``storage_libero``: also demand that the port is free."""
+    if not ctx.paths.qdrant.is_dir():
+        return None
+    try:
+        qdrant_ctl.stop(ctx.paths.qdrant)
+        infra = ctx.infra()
+        if not infra.managed:
+            return None
+        stato = qdrant_ctl.status(ctx.paths.qdrant, infra.url(ctx.opts.qdrant_port), managed=True)
+    except (qdrant_ctl.QdrantCtlError, OSError) as e:
+        return str(e)
+    if stato.state == qdrant_ctl.ATTIVO:
+        return "Qdrant è ancora attivo"
+    if stato.state == qdrant_ctl.ESTRANEO and storage_libero:
+        return (
+            f"la porta di Qdrant è occupata da un processo che il setup non riconosce: non posso garantire che i dati non siano in uso. "
+            f"Chiudilo, oppure indica la porta giusta con --qdrant-port N"
+        )
+    return None
+
+
+def _controlla_purge(ctx: Ctx) -> str | None:
+    """Reasons to refuse deleting ``LIMET2_HOME``, or None [DEDOTTO: guards against a wrong LIMET2_HOME]."""
+    home = ctx.paths.home
+    if _e_collegamento(home):
+        return f"{home} è un collegamento: non lo seguo per cancellare"
+    try:
+        reale = home.resolve(strict=True)
+        utente = Path.home().resolve()
+        plugin = ctx.plugin_dir.resolve()
+    except (OSError, RuntimeError) as e:
+        return f"percorso non verificabile: {e}"
+    if not reale.is_dir():
+        return f"{home} non è una cartella"
+    if reale.parent == reale:
+        return f"{home} è la radice di un disco"
+    if reale == utente or reale in utente.parents:
+        return f"{home} è la cartella dell'utente o ne contiene una parte"
+    if reale == plugin or reale in plugin.parents:
+        return f"{home} contiene il plugin"
+    ha_config = (home / "config.yaml").is_file() or (home / "setup.lock").is_file()
+    ha_layout = any((home / p.name).is_dir() for p in ctx.paths.directories())
+    if not (ha_config and ha_layout):
+        return f"{home} non sembra una cartella dati di LIMET2-Copilot (mancano config.yaml e le cartelle del setup)"
+    return None
+
+
+def _conferme(ctx: Ctx) -> bool:
+    nome = ctx.paths.home.name
+    ctx.log.scrivi(f"ATTENZIONE: --purge cancella TUTTA la cartella {ctx.paths.home.resolve()}")
+    ctx.log.scrivi("Contiene configurazione, segreti, registry dei progetti e i dati di Qdrant (knowledge base). Non si può annullare.")
+    try:
+        if ctx.chiedi(f"Per continuare scrivi il nome della cartella ({nome}): ").strip() != nome:
+            return False
+        return ctx.chiedi("Ultima conferma: scrivi CANCELLA: ").strip() == "CANCELLA"
+    except (EOFError, KeyboardInterrupt):
+        return False
+
+
+def _cancella_home(ctx: Ctx) -> int:
+    home = ctx.paths.home
+    errore = _controlla_purge(ctx)  # the folder may have changed during the questions
+    if errore:
+        ctx.log.scrivi(f"ERRORE: {errore}. Non è stato cancellato nulla.")
+        return EXIT_ERRORE
+    errore = _ferma_qdrant(ctx, storage_libero=True)
+    if errore:
+        ctx.log.scrivi(f"ERRORE: Qdrant non è fermo: {errore}. Non è stato cancellato nulla.")
+        return EXIT_ERRORE
+    ctx.log.scollega()
+    residui = []
+    for voce in sorted(home.iterdir(), key=lambda p: p.name == ctx.paths.setup_lock.name):  # the lock goes last
+        errore = rimuovi(voce)
+        if errore:
+            residui.append(errore)
+    if not residui:
+        try:
+            home.rmdir()
+        except OSError as e:
+            residui.append(f"{home}: {e}")
+    if residui:
+        ctx.log.scrivi(f"ERRORE: non tutto è stato cancellato ({len(residui)} voci):")
+        for r in residui[:5]:
+            ctx.log.scrivi(f"        {r}")
+        ctx.log.scrivi("        rimedio: chiudi le sessioni di Copilot, la dashboard e ogni programma che usa la cartella, poi rilancia")
+        return EXIT_ERRORE
+    ctx.log.scrivi(f"Cancellata la cartella {home}")
+    return EXIT_OK
+
+
+def disinstalla(ctx: Ctx) -> int:
+    """``--uninstall``: stop Qdrant, remove ``venv/`` and the Qdrant binaries; keep the user data. ``--purge``: delete everything."""
+    paths = ctx.paths
+    if not paths.home.is_dir():
+        ctx.log.scrivi(f"Nulla da disinstallare: {paths.home} non esiste")
+        return EXIT_OK
+    if ctx.opts.purge:
+        if not ctx.interattivo():
+            ctx.log.scrivi(
+                "Doppia conferma richiesta: --purge chiede due conferme scritte nel terminale e --yes non le sostituisce. "
+                "Non è stato cancellato nulla."
+            )
+            return EXIT_ERRORE
+        errore = _controlla_purge(ctx)
+        if errore:
+            ctx.log.scrivi(f"Rifiutato: {errore}. Non è stato cancellato nulla.")
+            return EXIT_ERRORE
+    try:
+        prendi_lock(ctx)
+        if ctx.opts.purge:
+            if not _conferme(ctx):
+                ctx.log.scrivi("Annullato: non è stato cancellato nulla.")
+                return EXIT_ERRORE
+            return _cancella_home(ctx)
+        if paths.logs.is_dir():
+            ctx.log.collega(paths.logs / f"setup-{datetime.now():%Y%m%d-%H%M%S}.log")
+        errore = _ferma_qdrant(ctx, storage_libero=False)
+        if errore:
+            ctx.log.scrivi(f"ERRORE: Qdrant non si è fermato: {errore}. Non è stato rimosso nulla.")
+            return EXIT_ERRORE
+        da_rimuovere = [paths.venv] if paths.venv.exists() or _e_collegamento(paths.venv) else []
+        da_rimuovere += versioni_qdrant(ctx) + residui_qdrant(ctx)
+        if not da_rimuovere:
+            ctx.log.scrivi("Nulla da rimuovere: venv e binari di Qdrant non ci sono.")
+            return EXIT_OK
+        residui = []
+        for voce in da_rimuovere:
+            errore = rimuovi(voce)
+            if errore:
+                residui.append(errore)
+            else:
+                ctx.log.scrivi(f"rimosso: {voce}")
+        if residui:
+            ctx.log.scrivi("ERRORE: non tutto è stato rimosso:")
+            for r in residui:
+                ctx.log.scrivi(f"        {r}")
+            ctx.log.scrivi("        rimedio: chiudi le sessioni di Copilot, la dashboard e i server MCP, poi rilancia --uninstall")
+            return EXIT_ERRORE
+        conservati = [p for p in (paths.config, paths.projects, paths.secrets, paths.qdrant_storage, paths.qdrant_snapshots) if p.exists()]
+        ctx.log.scrivi("Conservati i dati: " + ", ".join(p.name for p in conservati) if conservati else "Nessun dato da conservare.")
+        ctx.log.scrivi("Per toglierli anche: setup.py --uninstall --purge. Poi: copilot plugin uninstall limet2-copilot@limet2-marketplace")
+        return EXIT_OK
+    finally:
+        rilascia_lock(ctx)
+
+
 PASSI: tuple[Passo, ...] = (
     S1Prerequisiti(),
     S2Cartelle(),
@@ -1517,6 +1995,29 @@ PASSI: tuple[Passo, ...] = (
     S7Configurazione(),
     S8Riepilogo(),
 )
+
+
+def _con_dipendenza(passo: Passo, *extra: str) -> Passo:
+    passo.dipende = (*passo.dipende, *extra)
+    return passo
+
+
+def passi_per_modo(modo: str | None) -> tuple[Passo, ...]:
+    """Fresh step objects for ``--sync`` and ``--repair``; ``--check`` and the default run use ``PASSI``."""
+    if modo == "sync":  # S6 and S7 do not run: configuration and data stay as they are
+        return (S1Prerequisiti(), S2Cartelle(), S3Venv(), S4Graphify(), S9Qdrant(), S8Riepilogo())
+    if modo == "repair":
+        return (
+            S1Prerequisiti(),
+            S2Cartelle(),
+            R1Ambiente(),
+            _con_dipendenza(S3Venv(), "R1"),
+            S4Graphify(),
+            R2Binario(),
+            _con_dipendenza(S5Qdrant(), "R2"),
+            S8Riepilogo(),
+        )
+    return PASSI
 
 
 # --- runner --------------------------------------------------------------------
@@ -1587,12 +2088,11 @@ def main(
         return EXIT_OPZIONI
     ctx = Ctx(paths=home_mod.paths(radice), opts=opzioni, log=Log(), **override)
 
-    if opzioni.modo in ("sync", "repair", "uninstall"):
-        ctx.log.scrivi(f"la modalità --{opzioni.modo} non è ancora disponibile")
-        return EXIT_ERRORE
     ctx.log.scrivi(f"Setup LIMET2-Copilot - cartella dati: {radice}")
     try:
-        return esegui_passi(ctx)
+        if opzioni.modo == "uninstall":
+            return disinstalla(ctx)
+        return esegui_passi(ctx, passi_per_modo(opzioni.modo))
     except SetupInCorso as e:
         print(f"{e}. Se non è vero, cancella {ctx.paths.setup_lock}", file=sys.stderr)
         return EXIT_IN_CORSO

@@ -444,13 +444,6 @@ def test_intervallo_porta_nel_messaggio(st, capsys):
     assert "1024–65535" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("modo", ["--sync", "--repair", "--uninstall"])
-def test_modi_non_ancora_disponibili(st, home, modo, capsys):
-    assert lancia(st, [modo], home) == 1
-    assert "non è ancora disponibile" in capsys.readouterr().out
-    assert not home.exists()
-
-
 def test_home_non_valida_esce_2(st, monkeypatch, capsys):
     monkeypatch.setenv("LIMET2_HOME", "relativo/non/ammesso")
     assert st.main([], run=finto_run(st)) == 2
