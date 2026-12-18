@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- Background job store (`limet2.jobs`): state file, incremental log, one active job per project, tree cancellation, recovery after a restart, retention of the last 20 jobs (T62).
 - Project flag `analyze` (bool, default false) in the project schema (CFG-03); `cerebro.py projects list` shows it and the `limet-analyze` skill reads it from there (T61).
 - Change 0005 (dashboard): probe fixtures and tests (T60) pinning the `copilot sessions list --json` format, the detached start on Windows and the frontend build facts.
 
@@ -15,6 +16,7 @@ The LIMET workflow: command line (`status`, `run-tests`, `pr`, `doctor`), instru
 
 ### Added
 
+- Background job store (`limet2.jobs`): state file, incremental log, one active job per project, tree cancellation, recovery after a restart, retention of the last 20 jobs (T62).
 - Project flag `analyze` (bool, default false) in the project schema (CFG-03); `cerebro.py projects list` shows it and the `limet-analyze` skill reads it from there (T61).
 - **Command line** (`scripts/limet.py`, `limet2/cli.py`), change 0004-ciclo-limet: one entry point for `status`, `run-tests`, `pr` (standard library only, no environment needed) and `doctor` (runs in the plugin venv; a missing environment is exit 2 with the setup command).
 - **Agent instructions** (`limet2/instructions.py`, `limet.py instructions --project <slug> --target copilot|agents`): writes one marked block in `.github/copilot-instructions.md` or `AGENTS.md` with the MCP tools to use and the rules R1…R9; the rest of the file is untouched and a second run updates the block instead of duplicating it. The block holds no absolute paths and no old commands.
@@ -43,6 +45,7 @@ First pre-release. It contains the foundation only: setup, hooks and guardrails,
 
 ### Added
 
+- Background job store (`limet2.jobs`): state file, incremental log, one active job per project, tree cancellation, recovery after a restart, retention of the last 20 jobs (T62).
 - Project flag `analyze` (bool, default false) in the project schema (CFG-03); `cerebro.py projects list` shows it and the `limet-analyze` skill reads it from there (T61).
 - **Setup** (`plugins/limet2-copilot/scripts/setup.py`), change 0001-fondamenta:
   - prerequisites check, data folder with lock and log, Python 3.12 venv built from `uv.lock`, Graphify 0.9.32;
