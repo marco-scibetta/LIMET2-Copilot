@@ -6,6 +6,10 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 Work towards 0.2.0 (the workflow: `status`, `run-tests`, skills, agents and rules). Nothing in this section is part of 0.1.0.
 
+### Added
+
+- **Command line** (`scripts/limet.py`, `limet2/cli.py`), change 0004-ciclo-limet: one entry point for `status`, `run-tests`, `pr` (standard library only, no environment needed) and `doctor` (runs in the plugin venv; a missing environment is exit 2 with the setup command).
+
 ## [0.1.0] - 2026-12-18 (pre-release: foundation)
 
 First pre-release. It contains the foundation only: setup, hooks and guardrails, and the CEREBRO, Graphify and DB MCP servers. The LIMET workflow (skills, agents, dashboard) is not included yet.
