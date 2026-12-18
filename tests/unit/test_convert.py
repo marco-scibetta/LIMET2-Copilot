@@ -4,6 +4,7 @@ import os
 import struct
 import subprocess
 import sys
+import zipfile
 import zlib
 from pathlib import Path
 
@@ -56,6 +57,21 @@ def pdf_minimo(pagine: list[str]) -> bytes:
         uscita += f"{o:010d} 00000 n \n".encode()
     uscita += f"trailer\n<< /Size {len(oggetti) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
     return bytes(uscita)
+
+
+def inserisci_istruzione(percorso: Path, membro: str, segnaposto: str, testo: str) -> None:
+    """Replace a placeholder inside one member of an EPUB: ebooklib on Linux drops nav.xhtml when the chapter holds a PI."""
+    with zipfile.ZipFile(percorso) as z:
+        voci = [(i, z.read(i.filename)) for i in z.infolist()]
+    sostituito = False
+    with zipfile.ZipFile(percorso, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, dati in voci:
+            if info.filename == membro:
+                assert segnaposto.encode() in dati
+                dati = dati.replace(segnaposto.encode(), testo.encode())
+                sostituito = True
+            z.writestr(info, dati, compress_type=zipfile.ZIP_STORED if info.filename == "mimetype" else zipfile.ZIP_DEFLATED)
+    assert sostituito
 
 
 def epub_minimo(percorso: Path, immagine: bytes | None = None, src: str | None = None) -> None:
@@ -180,13 +196,14 @@ def test_u415_epub_con_dichiarazione_dentro_al_corpo_e_testo_con_punti_interroga
     libro.set_title("T")
     libro.set_language("it")
     cap = epub.EpubHtml(title="C", file_name="c.xhtml", lang="it")
-    cap.content = "<h1>Titolo</h1><p>Davvero? Sì <?pi dati?> e basta?</p>"
+    cap.content = "<h1>Titolo</h1><p>Davvero? Sì SEGNAPOSTO e basta?</p>"
     libro.add_item(cap)
     libro.toc = (cap,)
     libro.add_item(epub.EpubNcx())
     libro.add_item(epub.EpubNav())
     libro.spine = ["nav", cap]
     epub.write_epub(str(tmp_path / "l.epub"), libro)
+    inserisci_istruzione(tmp_path / "l.epub", "EPUB/c.xhtml", "SEGNAPOSTO", "<?pi dati?>")
     r = to_markdown(tmp_path / "l.epub", assets, SLUG, "l.epub")
     assert "Davvero?" in r.text and "e basta?" in r.text
     assert "dati" not in r.text and "<?" not in r.text
