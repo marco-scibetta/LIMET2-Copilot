@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- Dashboard (T80): the Home is now a project panel: status tiles (chunks, last re-index, Qdrant, Ollama, jobs, cycle) that degrade one by one, a one-row command suggester, the LIMET cycle with its next document, recent jobs and Copilot sessions, and a three-step guide when no project is registered.
 - Dashboard (T79): new shell with an icon sidebar that collapses, a top bar with the project selector and status chips (Qdrant, Ollama, running jobs), floating notifications and a Ctrl+K command palette. Ctrl+K no longer opens Search.
 - Backend della dashboard locale (`limet2.dashboard`): token, controllo `Host`, nessun CORS, percorsi confinati, errori `{errore, causa, rimedio}`, `GET /api/health` e file statici (0005 T64).
 - API impostazioni della dashboard (T65): lettura con origine, modifica validata con anteprima e backup, segreti in sola scrittura, test dei servizi, esportazione/importazione e ripristino dei backup.

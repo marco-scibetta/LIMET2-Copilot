@@ -1,4 +1,4 @@
-"""U687-U692, U705-U706: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
+"""U687-U692, U705-U706, U716: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
 
 import json
 import re
@@ -96,7 +96,10 @@ def test_u692_il_confronto_con_dist_gira_solo_su_ubuntu_dopo_la_build_e_vede_anc
     assert "--ignore-all-space" in run  # index.html differs only in whitespace across OS`n    assert "--others" in run and "exit 1" in run
 
 def _regole(css: str) -> dict[str, str]:
-    return {m.group(1).strip(): m.group(2) for m in re.finditer(r"([^{}@]+)\{([^{}]*)\}", css)}
+    regole: dict[str, str] = {}
+    for m in re.finditer(r"([^{}@]+)\{([^{}]*)\}", css):
+        regole[m.group(1).strip()] = regole.get(m.group(1).strip(), "") + m.group(2)
+    return regole
 
 
 def test_u705_i_contenitori_della_shell_non_hanno_larghezza_massima_fissa():
@@ -115,3 +118,14 @@ def test_u706_le_notifiche_sono_sovrapposte_e_non_nel_flusso_della_pagina():
     assert ".alerts" not in regole
     app = (FRONTEND / "src" / "App.tsx").read_text(encoding="utf-8")
     assert 'className="alerts"' not in app and "<Toasts" in app
+
+def test_u716_la_home_usa_tutta_la_larghezza_e_non_ha_testo_chiave_orfano():
+    css = (FRONTEND / "src" / "theme.css").read_text(encoding="utf-8")
+    regole = _regole(css)
+    for selettore in (".home", ".tiles", ".home-grid", ".home-side"):
+        assert selettore in regole, f"manca {selettore}"
+        assert "max-width" not in regole[selettore], selettore
+    assert "repeat(auto-fit" in regole[".tiles"]
+    home = (FRONTEND / "src" / "views" / "Home.tsx").read_text(encoding="utf-8")
+    assert "ContextPanel" not in home
+    assert not (FRONTEND / "src" / "views" / "ContextPanel.tsx").exists()
