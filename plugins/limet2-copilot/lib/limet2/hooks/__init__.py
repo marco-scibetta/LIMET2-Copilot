@@ -21,6 +21,12 @@ Handler = Callable[[hookio.HookInput, Path], "dict | None"]
 HANDLERS: dict[str, Handler] = {}
 
 
+from limet2.hooks import changelog  # noqa: E402 - needs Handler defined above
+
+HANDLERS["postToolUse"] = changelog.on_post_tool_use
+HANDLERS["sessionStart"] = changelog.on_session_start
+
+
 def dispatch(event: str, raw: bytes | None, home: Path) -> dict | None:
     handler = HANDLERS.get(event)
     if handler is None:
