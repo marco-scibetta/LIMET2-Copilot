@@ -77,10 +77,7 @@ def project_root(cwd: str) -> Path | None:
     if not start:
         return None
     base = Path(start)
-    for folder in (base, *base.parents):
-        if (folder / "limet" / "changes").is_dir() or (folder / "limet" / "TASK_LIST.md").is_file():
-            return folder
-    return base
+    return cycle.find_project_root(base)
 
 
 def project_slug(home: Path, root: Path) -> str:

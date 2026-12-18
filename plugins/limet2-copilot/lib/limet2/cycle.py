@@ -43,6 +43,15 @@ class Task:
     status: str
 
 
+def find_project_root(start: Path | str) -> Path:
+    """The folder holding ``limet/``: ``start`` or its closest ancestor that has it, else ``start``."""
+    base = Path(start)
+    for folder in (base, *base.parents):
+        if (folder / "limet" / "changes").is_dir() or (folder / "limet" / "TASK_LIST.md").is_file():
+            return folder
+    return base
+
+
 def find_active_task_list(root: Path) -> Path | None:
     """Most recently modified ``limet/changes/*/TASK_LIST.md``, else ``limet/TASK_LIST.md``."""
     root = Path(root)
