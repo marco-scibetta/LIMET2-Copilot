@@ -21,10 +21,27 @@ Handler = Callable[[hookio.HookInput, Path], "dict | None"]
 HANDLERS: dict[str, Handler] = {}
 
 
-from limet2.hooks import changelog  # noqa: E402 - needs Handler defined above
+from limet2.hooks import changelog, context  # noqa: E402 - need Handler defined above
+
+# Steps of sessionStart run in order; one failing step never stops the others.
+SESSION_START_STEPS: list[Handler] = [changelog.on_session_start, context.on_session_start]
+
+
+def _session_start(inp: hookio.HookInput, home: Path) -> dict | None:
+    parts: list[str] = []
+    for step in SESSION_START_STEPS:
+        try:
+            out = step(inp, home)
+        except Exception:  # noqa: BLE001
+            continue
+        text = out.get("additionalContext") if isinstance(out, dict) else None
+        if isinstance(text, str) and text:
+            parts.append(text)
+    return {"additionalContext": "\n\n".join(parts)} if parts else None
+
 
 HANDLERS["postToolUse"] = changelog.on_post_tool_use
-HANDLERS["sessionStart"] = changelog.on_session_start
+HANDLERS["sessionStart"] = _session_start
 
 
 def dispatch(event: str, raw: bytes | None, home: Path) -> dict | None:
