@@ -1,7 +1,7 @@
 """Command line of the LIMET cycle tools (CL-01; RF-31).
 
 ``scripts/limet.py`` is a thin trampoline over :func:`trampoline`. Commands that need only the
-standard library (``run-tests``, ``status``, ``pr``) run in the trampoline itself; the others
+standard library (``run-tests``, ``status``, ``pr``, ``instructions``) run in the trampoline itself; the others
 run with the plugin virtual environment (``python -m limet2.cli <command>``).
 
 Exit codes: 0 success, 1 negative outcome of the command, 2 wrong usage or missing environment.
@@ -15,14 +15,14 @@ import sys
 from pathlib import Path
 from typing import Callable, Sequence
 
-from limet2 import cycle, launcher, pr, registry, runtests, status
+from limet2 import cycle, instructions, launcher, pr, registry, runtests, status
 from limet2 import home as home_mod
 from limet2.mcp import project as project_mod
 
 EXIT_OK = 0
 EXIT_USAGE = 2
 MODULE = "limet2.cli"
-LOCAL_COMMANDS = ("run-tests", "status", "pr")
+LOCAL_COMMANDS = ("run-tests", "status", "pr", "instructions")
 VENV_COMMANDS = ("doctor",)
 COMMANDS = LOCAL_COMMANDS + VENV_COMMANDS
 USAGE = "usage: limet.py <command> [options]\ncommands: " + ", ".join(COMMANDS)
@@ -110,10 +110,21 @@ def _doctor(args: list[str], cwd: Path) -> int:
     return doctor.main(args, cwd=cwd)
 
 
+def _instructions(args: list[str], cwd: Path) -> int:
+    try:
+        slug, rest = split_project(args)
+        projects = registry.load(home_mod.resolve())
+        chosen = project_mod.resolve(projects, slug, os.environ, cwd)
+    except (ValueError, home_mod.HomeError, registry.RegistryError, project_mod.ProjectError) as e:
+        return _usage_error(str(e))
+    return instructions.main(rest, Path(projects[chosen]["root"]), chosen)
+
+
 HANDLERS: dict[str, Callable[[list[str], Path], int]] = {
     "status": _with_root(_status),
     "run-tests": _with_root(_run_tests),
     "pr": _with_root(_pr),
+    "instructions": _instructions,
     "doctor": _doctor,
 }
 
