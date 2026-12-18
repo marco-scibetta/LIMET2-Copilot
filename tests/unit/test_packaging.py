@@ -30,7 +30,16 @@ CARTELLE = [
     "tests/bench",
     "tests/fixtures",
     "docs-limet/analisi",
+    "plugins/limet2-copilot/com.github.copilot/agents",
+    "plugins/limet2-copilot/rules",
+    "plugins/limet2-copilot/skills",
 ]
+SKILL = [
+    "limet-new", "limet-task", "limet-test", "limet-bug", "limet-archive",
+    "limet-analyze", "limet-cerebro", "limet-doctor", "limet-status",
+    "limet-pr", "limet-setup", "limet-dashboard",
+]  # fmt: skip
+SKILL_CON_TEMPLATE = {"limet-new": 6, "limet-test": 3, "limet-bug": 1, "limet-archive": 1, "limet-analyze": 6}
 FILE = [
     ".gitignore",
     "README.md",
@@ -122,6 +131,23 @@ FILE = [
     "plugins/limet2-copilot/lib/limet2/hooks/intent.py",
     "plugins/limet2-copilot/lib/limet2/hooks/qdrant_start.py",
     "tests/unit/test_hooks_json.py",
+    "plugins/limet2-copilot/lib/limet2/cli.py",
+    "plugins/limet2-copilot/lib/limet2/instructions.py",
+    "plugins/limet2-copilot/scripts/limet.py",
+    "plugins/limet2-copilot/rules/limet-rules.md",
+    "plugins/limet2-copilot/com.github.copilot/agents/limet-writer.agent.md",
+    "plugins/limet2-copilot/com.github.copilot/agents/limet-gate.agent.md",
+    "plugins/limet2-copilot/com.github.copilot/agents/limet-analyzer.agent.md",
+    "tests/unit/test_cli.py",
+    "tests/unit/test_cycle.py",
+    "tests/unit/test_instructions.py",
+    "tests/unit/test_rules.py",
+    "tests/unit/test_agents.py",
+    "tests/unit/test_skills_cycle.py",
+    "tests/unit/test_skills_support.py",
+    "tests/unit/test_templates.py",
+    "tests/unit/test_fsutil.py",
+    *[f"plugins/limet2-copilot/skills/{s}/SKILL.md" for s in SKILL],
 ]
 
 IGNORATI = [
@@ -360,3 +386,36 @@ def test_contributing_comandi():
     assert _problemi_contributing(completo) == []
     assert _problemi_contributing(completo.replace("--frozen", "")) != []
     assert _problemi_contributing(completo + "\npip install pytest\n") == ["riga 8: pip install (solo uv, DEC-12)"]
+
+
+# --- 0004: cycle skills, agents, rules and templates in the package (T57) ----------------------
+
+
+def test_skill_esattamente_quelle_attese():
+    presenti = sorted(p.name for p in (PLUGIN / "skills").iterdir() if p.is_dir())
+    assert presenti == sorted(SKILL)
+
+
+def test_template_per_skill_in_italiano_e_inglese():
+    for skill in SKILL:
+        for lingua in ("it", "en"):
+            cartella = PLUGIN / "skills" / skill / "templates" / lingua
+            trovati = len(list(cartella.glob("*_TEMPLATE.md"))) if cartella.is_dir() else 0
+            assert trovati == SKILL_CON_TEMPLATE.get(skill, 0), f"{skill}/{lingua}: {trovati} template"
+
+
+def test_changelog_e_install_citano_skill_e_agenti():
+    changelog = (RADICE / "CHANGELOG.md").read_text(encoding="utf-8").split("## [0.1.0]")[0]
+    install = (RADICE / "INSTALL.md").read_text(encoding="utf-8")
+    for nome in [*SKILL, "limet-writer", "limet-gate", "limet-analyzer"]:
+        assert f"`{nome}`" in install, f"INSTALL.md non cita {nome}"
+    for nome in SKILL:
+        assert nome in changelog, f"CHANGELOG [Unreleased] non cita {nome}"
+    assert "doctor" in install and "limet2-copilot:" in install
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git non disponibile")
+def test_nessun_file_compilato_tracciato():
+    r = subprocess.run(["git", "ls-files", "plugins", "tests"], cwd=RADICE, capture_output=True, text=True)
+    assert r.returncode == 0
+    assert [f for f in r.stdout.splitlines() if "__pycache__" in f or f.endswith(".pyc")] == []

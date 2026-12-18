@@ -41,7 +41,7 @@ Dopo aver installato il plugin, prepara l'ambiente una volta sola con il comando
 4. scarica Qdrant dalla release ufficiale, ne verifica l'impronta SHA-256 e lo avvia solo su `127.0.0.1` (porta 6433 di default), senza telemetria;
 5. controlla Ollama (versione 0.11.10 o successiva), scarica il modello `embeddinggemma` se manca (circa 600 MB) e prova un embedding. Se Ollama non è installato, lo installa solo dopo la tua conferma;
 6. scrive `config.yaml` e `projects.json` se non esistono ancora;
-7. chiude con un riepilogo: l'esito di ogni passo e, se qualcosa è andato storto, la causa e il rimedio.
+7. chiude con un riepilogo: l'esito di ogni passo e, se qualcosa è andato storto, la causa e il rimedio. Il riepilogo lancia anche il controllo completo dell'ambiente (doctor) e ne riporta sommario, problemi, rimedi e comandi: un doctor con errori viene segnalato, ma non annulla un setup riuscito né cambia il codice di uscita.
 
 Windows (PowerShell):
 
@@ -121,6 +121,18 @@ Il plugin registra cinque hook (`sessionStart`, `userPromptSubmitted`, `preToolU
 Gli interruttori sono `hooks.reminder`, `hooks.intent` e `hooks.changelog` (`config.yaml`, default `true`). Ogni esecuzione scrive una riga in `logs/hooks.log` dentro `LIMET2_HOME`.
 
 Latenza misurata (`tests/bench/test_bench_hooks.py`, processo Python, avvio dell'interprete incluso, Windows): p95 sotto i 500 ms per `userPromptSubmitted`, `preCompact`, `postToolUse` e `preToolUse`; sotto i 1500 ms per `sessionStart`, che avvia anche il processo staccato di Qdrant. L'avvio della shell di Copilot CLI (~1,5–3 s) è escluso.
+
+## Skill, agenti e regole
+
+Il plugin porta skill, agenti e le regole R1…R9. Le skill si lanciano come `/limet2-copilot:<skill>`:
+
+| Skill | Cosa fa |
+| --- | --- |
+| `limet-new`, `limet-task`, `limet-test`, `limet-bug`, `limet-archive` | Il ciclo LIMET: nuova modifica, task, test, bug, archiviazione. Un task diventa `done` solo dopo l'esito `pass` di `limet-gate`; i test li lanci tu. |
+| `limet-analyze`, `limet-cerebro`, `limet-doctor`, `limet-status` | Analisi del codice in `docs-limet/`, ricerca nei documenti, controllo dell'ambiente, stato del ciclo. |
+| `limet-pr`, `limet-setup`, `limet-dashboard` | Solo su richiesta esplicita. La dashboard arriva con la modifica 0005. |
+
+Gli agenti (`limet-writer`, `limet-gate`, `limet-analyzer`) si chiamano con il nome qualificato `limet2-copilot:<agente>`. Copilot CLI non carica la cartella `rules/`: le regole arrivano all'agente con il blocco di istruzioni, che si scrive nel progetto con `limet.py instructions --project <slug> --target copilot|agents` (lo stesso comando `uv run …` del setup, con `scripts/limet.py`). I template dei documenti sono dentro le skill che li usano, in italiano e inglese.
 
 ## Verifica
 
