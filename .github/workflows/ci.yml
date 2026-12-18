@@ -41,6 +41,25 @@ jobs:
       - name: Sync dependencies
         run: uv sync --project plugins/limet2-copilot --frozen
 
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Dashboard frontend, types and tests
+        working-directory: plugins/limet2-copilot/dashboard/frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+          npx vitest run
+
+      - name: Dashboard build matches the committed dist
+        # Il confronto vale su Ubuntu: la build è deterministica sulla stessa piattaforma (domanda 9 della 0005).
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: plugins/limet2-copilot/dashboard/frontend
+        run: |
+          npm run build
+          test -z "$(git status --porcelain -- ../dist)" || { git status --short -- ../dist; exit 1; }
       - name: Unit, packaging and secrets tests
         run: uv run --project plugins/limet2-copilot --frozen pytest -p no:cacheprovider -rs -m "not qdrant and not postgres and not ollama and not copilot and not slow" tests
 

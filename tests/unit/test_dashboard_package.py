@@ -1,0 +1,96 @@
+"""U687-U692: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+RADICE = Path(__file__).resolve().parents[2]
+PLUGIN = RADICE / "plugins" / "limet2-copilot"
+FRONTEND = PLUGIN / "dashboard" / "frontend"
+DIST = PLUGIN / "dashboard" / "dist"
+CI = RADICE / ".github" / "workflows" / "ci.yml"
+HA_GIT = shutil.which("git") is not None
+
+
+def _git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=RADICE, capture_output=True, text=True)
+
+
+def _passi() -> list[dict]:
+    return yaml.safe_load(CI.read_text(encoding="utf-8"))["jobs"]["test"]["steps"]
+
+
+def _passo(parte: str) -> dict:
+    trovati = [p for p in _passi() if parte in p.get("name", "")]
+    assert len(trovati) == 1, f"{parte!r}: {len(trovati)} passi"
+    return trovati[0]
+
+
+@pytest.mark.skipif(not HA_GIT, reason="git non disponibile")
+def test_u687_la_build_non_e_ignorata_da_git_e_index_e_tracciato():
+    files = [p for p in DIST.rglob("*") if p.is_file()]
+    assert any(p.name == "index.html" for p in files)
+    for p in files:
+        r = _git("check-ignore", "-q", "--no-index", str(p.relative_to(RADICE)))
+        assert r.returncode == 1, f"{p} è ignorato da git"
+    assert "dashboard/dist/index.html" in _git("ls-files", "plugins/limet2-copilot/dashboard/dist").stdout
+
+
+def test_u688_il_lockfile_riflette_package_json_e_la_versione_del_plugin():
+    from limet2 import __version__
+
+    package = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((FRONTEND / "package-lock.json").read_text(encoding="utf-8"))
+    root = lock["packages"][""]
+    assert lock["lockfileVersion"] == 3
+    assert root["dependencies"] == package["dependencies"]
+    assert root["devDependencies"] == package["devDependencies"]
+    assert package["version"] == root["version"] == lock["version"] == __version__
+    for name in [*package["dependencies"], *package["devDependencies"]]:
+        assert f"node_modules/{name}" in lock["packages"], f"{name} manca dal lockfile"
+
+
+def test_u689_le_dipendenze_hanno_intervalli_semver_e_nessuna_sorgente_remota():
+    package = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
+    for name, spec in {**package["dependencies"], **package["devDependencies"]}.items():
+        assert re.fullmatch(r"\^\d+\.\d+\.\d+", spec), f"{name}: {spec}"
+    lock = json.loads((FRONTEND / "package-lock.json").read_text(encoding="utf-8"))
+    for path, entry in lock["packages"].items():
+        if path:
+            assert entry.get("resolved", "https://registry.npmjs.org/").startswith("https://registry.npmjs.org/"), path
+
+
+@pytest.mark.skipif(not HA_GIT, reason="git non disponibile")
+def test_u690_nessun_node_modules_tracciato_e_la_cartella_e_ignorata():
+    tracciati = _git("ls-files").stdout.splitlines()
+    assert not [p for p in tracciati if "node_modules/" in p]
+    r = _git("check-ignore", "-q", "--no-index", "plugins/limet2-copilot/dashboard/frontend/node_modules/x/index.js")
+    assert r.returncode == 0
+
+
+def test_u691_la_ci_ha_il_passo_node_con_azione_fissata_e_comandi_in_ordine():
+    passi = _passi()
+    nomi = [p.get("name", "") for p in passi]
+    setup = _passo("Set up Node")
+    assert re.fullmatch(r"actions/setup-node@[0-9a-f]{40}", setup["uses"]), setup["uses"]
+    assert setup["with"]["node-version"]
+    front = _passo("frontend, types and tests")
+    assert front["working-directory"] == "plugins/limet2-copilot/dashboard/frontend"
+    run = front["run"]
+    assert run.index("npm ci") < run.index("tsc --noEmit") < run.index("vitest run")
+    assert nomi.index("Set up Node") < nomi.index(front["name"]) < nomi.index("Unit, packaging and secrets tests")
+
+
+def test_u692_il_confronto_con_dist_gira_solo_su_ubuntu_dopo_la_build_e_vede_anche_i_file_nuovi():
+    passo = _passo("matches the committed dist")
+    assert "ubuntu" in passo["if"]
+    assert passo["working-directory"] == "plugins/limet2-copilot/dashboard/frontend"
+    run = passo["run"]
+    assert run.index("npm run build") < run.index("git status --porcelain")
+    assert "../dist" in run
+    assert "exit 1" in run

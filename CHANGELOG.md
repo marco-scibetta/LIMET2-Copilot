@@ -22,6 +22,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 - Dashboard, Artifacts view (T73): cycle tree with progress and missing documents, safe Markdown viewer, sidebar panel with active changes, recent Copilot sessions (hidden when unavailable) and a closable status box.
 - Dashboard, Integrations and Other views (T74): service cards (Qdrant start/stop/restart, Ollama model pull, Graphify, database, environment, repositories, Copilot CLI) and maintenance tabs (Re-index with confirmation above the time threshold, Analyze, Diagnostics, Setup, Jobs with live log, cancel and 20-job history, About).
+- CI (T76): Node step (pinned setup-node, npm ci, tsc, vitest) on both OSes and a check on Ubuntu that the rebuilt dashboard dist matches the committed one; packaging tests for dist, lockfile and the CI step.
 - Dashboard, Settings view (T75): every section generated from the server schema with a diff preview, restart and "Re-index force" warnings, write-only secrets, connection tests, and export, import and backup restore of the configuration.
 ## [0.2.0] - 2026-12-18 (pre-release: workflow)
 

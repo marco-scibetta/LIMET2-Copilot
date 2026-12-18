@@ -336,11 +336,17 @@ NOMI_DI_STATO = {".dev-home", ".venv", "__pycache__", ".pytest_cache", ".ruff_ca
 SUFFISSI_DI_STATO = {".pyc", ".tmp", ".log", ".db", ".sqlite", ".pid"}
 
 
+def _dipendenze_frontend(p: Path, radice: Path) -> bool:
+    # npm ci in the frontend folder is git-ignored and never packaged (see test_dashboard_package.py).
+    return Path("dashboard", "frontend", "node_modules") in [Path(*p.relative_to(radice).parts[:i]) for i in range(1, len(p.relative_to(radice).parts) + 1)]
+
+
 def _stato_nel_plugin(radice: Path) -> list[str]:
     return [
         p.relative_to(radice).as_posix()
         for p in sorted(radice.rglob("*"))
-        if p.name in NOMI_DI_STATO or (p.is_file() and p.suffix.lower() in SUFFISSI_DI_STATO)
+        if not _dipendenze_frontend(p, radice)
+        and (p.name in NOMI_DI_STATO or (p.is_file() and p.suffix.lower() in SUFFISSI_DI_STATO))
     ]
 
 
@@ -353,7 +359,9 @@ def test_bug_16_nessuno_stato_nel_plugin(albero_plugin_invariato, tmp_path):
     (tmp_path / "lib").mkdir()
     (tmp_path / "lib" / "x.pyc").write_bytes(b"")
     (tmp_path / "lib" / "x.py").write_text("", encoding="utf-8")
-    assert _stato_nel_plugin(tmp_path) == [".dev-home", "lib/x.pyc"]
+    (tmp_path / "dashboard" / "frontend" / "node_modules" / "a").mkdir(parents=True)
+    (tmp_path / "lib" / "node_modules").mkdir()
+    assert _stato_nel_plugin(tmp_path) == [".dev-home", "lib/node_modules", "lib/x.pyc"]
 
 
 COMANDI_CONTRIBUTING = [
