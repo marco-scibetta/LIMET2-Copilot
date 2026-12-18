@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- Dashboard (T79): new shell with an icon sidebar that collapses, a top bar with the project selector and status chips (Qdrant, Ollama, running jobs), floating notifications and a Ctrl+K command palette. Ctrl+K no longer opens Search.
 - Backend della dashboard locale (`limet2.dashboard`): token, controllo `Host`, nessun CORS, percorsi confinati, errori `{errore, causa, rimedio}`, `GET /api/health` e file statici (0005 T64).
 - API impostazioni della dashboard (T65): lettura con origine, modifica validata con anteprima e backup, segreti in sola scrittura, test dei servizi, esportazione/importazione e ripristino dei backup.
 - API progetti della dashboard (T66): elenco con chunk e grafo, registrazione, collegamenti, rimozione senza toccare la collection, valori effettivi per progetto, scelta cartelle e apertura delle radici registrate.

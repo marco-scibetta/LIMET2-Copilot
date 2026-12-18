@@ -74,8 +74,8 @@ describe("router", () => {
     expect(pageOf(parseHash("#/boh"))).toBe("home");
     expect(pageOf(parseHash("#/altro/job"))).toBe("altro");
   });
-  it("u638 shortcuts need Ctrl and map to search, new and settings", () => {
-    expect(shortcutTarget({ ctrl: true, key: "k" })).toEqual(["cerca"]);
+  it("u638 shortcuts need Ctrl and map to new and settings; Ctrl+K belongs to the palette", () => {
+    expect(shortcutTarget({ ctrl: true, key: "k" })).toBeNull();
     expect(shortcutTarget({ ctrl: true, key: "n" })).toEqual(["nuovo"]);
     expect(shortcutTarget({ ctrl: true, key: "," })).toEqual(["impostazioni", "generale"]);
     expect(shortcutTarget({ ctrl: false, key: "k" })).toBeNull();

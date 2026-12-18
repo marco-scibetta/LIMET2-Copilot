@@ -2,20 +2,28 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, ApiError } from "./api";
 import { Ctx, type Alert, type AppContext, type General, type Project } from "./context";
 import { resolveShell, type Shell } from "./commands";
-import ContextPanel from "./views/ContextPanel";
+import { Icon, type IconName } from "./icons";
+import { addToast, chips, type Chip, type Toast } from "./shellui";
+import type { DoctorReport } from "./artifacts";
+import type { Job } from "./ops";
+import Palette from "./views/Palette";
+import Toasts from "./views/Toasts";
 import { normalizeLang, translate, type Lang } from "./i18n";
 import { buildHash, pageOf, parseHash, shortcutTarget, PAGES, type Route } from "./router";
 import { viewFor } from "./views";
 
 const PROJECT_KEY = "limet-project";
-const NAV = PAGES.filter((p) => p !== "home" && p !== "impostazioni");
+const NAV = PAGES.filter((p) => p !== "impostazioni");
 
 export default function App({ client }: { client: ReturnType<typeof createClient> }) {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   const [lang, setLangState] = useState<Lang>("it");
   const [projects, setProjects] = useState<Project[]>([]);
   const [slug, setSlug] = useState<string>(() => localStorage.getItem(PROJECT_KEY) ?? "");
-  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [report, setReport] = useState<DoctorReport | null>(null);
+  const [jobs, setJobs] = useState<Job[] | null>(null);
   const [command, setCommand] = useState("");
   const [general, setGeneral] = useState<General>({ displayName: "", playground: false });
   const [version, setVersion] = useState("");
@@ -24,7 +32,7 @@ export default function App({ client }: { client: ReturnType<typeof createClient
   const [open, setOpen] = useState(false);
 
   const alert = useCallback((kind: Alert["kind"], text: string, hint?: string) => {
-    setAlerts((list) => [...list, { id: Date.now() + Math.random(), kind, text, hint }]);
+    setToasts((list) => addToast(list, { kind, text, hint }, Date.now(), Date.now() + Math.random()));
   }, []);
   const fail = useCallback((error: unknown) => {
     if (error instanceof ApiError) alert("error", `${error.failure.errore}${error.failure.causa ? ": " + error.failure.causa : ""}`, error.failure.rimedio);
@@ -39,6 +47,7 @@ export default function App({ client }: { client: ReturnType<typeof createClient
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPaletteOpen(true); return; }
       const target = shortcutTarget({ ctrl: e.ctrlKey || e.metaKey, key: e.key });
       if (target) { e.preventDefault(); window.location.hash = buildHash(target); }
     };
@@ -65,6 +74,17 @@ export default function App({ client }: { client: ReturnType<typeof createClient
       .catch(fail);
     client.get<{ versione: string }>("/api/info").then((b) => setVersion(b.versione)).catch(() => undefined);
   }, [client, fail, reloadProjects]);
+
+  useEffect(() => {
+    let live = true;
+    const pull = () => {
+      client.get<DoctorReport>("/api/doctor").then((r) => live && setReport(r), () => live && setReport(null));
+      client.get<{ job: Job[] }>("/api/jobs").then((b) => live && setJobs(b.job), () => live && setJobs(null));
+    };
+    pull();
+    const timer = window.setInterval(pull, 15000);
+    return () => { live = false; window.clearInterval(timer); };
+  }, [client]);
 
   const wanted = route.params.progetto || slug;
   const project = projects.find((p) => p.slug === wanted) ?? projects[0] ?? null;
@@ -101,49 +121,57 @@ export default function App({ client }: { client: ReturnType<typeof createClient
       <div className={`shell${collapsed ? " collapsed" : ""}${open ? " open" : ""}`}>
         <a className="skip" href="#contenuto">{t("skip")}</a>
         <aside className="sidebar" aria-label="LIMET2">
-          <div className="brand">LIMET2</div>
-          <button className="icon" aria-label={t("nav.collapse")} onClick={() => setCollapsed(!collapsed)}>◧</button>
-          <label className="label muted" htmlFor="progetto">{t("project.label")}</label>
-          <select id="progetto" value={project?.slug ?? ""} onChange={(e) => setProject(e.target.value)} aria-label={t("project.label")}>
-            {projects.length === 0 && <option value="">{t("project.none")}</option>}
-            {projects.map((p) => <option key={p.slug} value={p.slug}>{p.nome}</option>)}
-          </select>
-          <button onClick={() => navigate(["nuovo"])}><span className="label">+ {t("project.add")}</span></button>
+          <div className="brand"><span className="brand-mark" aria-hidden="true">L2</span><span className="label">LIMET2</span></div>
           <nav className="nav" aria-label="Navigazione">
             {NAV.map((p) => (
-              <a key={p} href={buildHash([p], project ? { progetto: project.slug } : {})} aria-current={page === p ? "page" : undefined}>
-                <span className="label">{t(`nav.${p}` as const)}</span>
+              <a key={p} href={buildHash(p === "home" ? [] : [p], project ? { progetto: project.slug } : {})} aria-current={page === p ? "page" : undefined} title={t(`nav.${p}` as const)}>
+                <Icon name={p as IconName} /><span className="label">{t(`nav.${p}` as const)}</span>
               </a>
             ))}
           </nav>
-          <ContextPanel />
           <div className="userfoot">
             <span className="avatar" aria-hidden="true">{initial}</span>
-            <span className="label">{general.displayName || t("user.name")} · {version}</span>
-            <a href={buildHash(["impostazioni", "generale"])} aria-current={page === "impostazioni" ? "page" : undefined} className="label">{t("nav.impostazioni")}</a>
+            <span className="label who">{general.displayName || t("user.name")}<span className="muted"> {version}</span></span>
+            <a className="label" href={buildHash(["impostazioni", "generale"])} aria-current={page === "impostazioni" ? "page" : undefined} aria-label={t("nav.impostazioni")} title={t("nav.impostazioni")}><Icon name="impostazioni" /></a>
           </div>
+          <button className="icon collapse" aria-label={t("nav.collapse")} aria-pressed={collapsed} onClick={() => setCollapsed(!collapsed)}><Icon name="panel" /></button>
         </aside>
         <header className="topbar">
-          <button className="icon only-narrow" aria-label={t("nav.menu")} onClick={() => setOpen(!open)}>☰</button>
-          <h1>{t(`nav.${page}` as const)}{project ? ` · ${project.nome}` : ""}</h1>
+          <button className="icon only-narrow" aria-label={t("nav.menu")} onClick={() => setOpen(!open)}><Icon name="menu" /></button>
+          <h1>{t(`nav.${page}` as const)}</h1>
+          <select id="progetto" className="project-select" value={project?.slug ?? ""} onChange={(e) => setProject(e.target.value)} aria-label={t("top.project")}>
+            {projects.length === 0 && <option value="">{t("project.none")}</option>}
+            {projects.map((p) => <option key={p.slug} value={p.slug}>{p.nome}</option>)}
+          </select>
+          <button className="add-project" onClick={() => navigate(["nuovo"])} title={t("project.add")}>+ <span className="label">{t("project.add")}</span></button>
+          <div className="chips" role="group" aria-label="Status">
+            {chips(report, jobs).map((c) => <StatusChip key={c.key} chip={c} t={t} />)}
+          </div>
+          <span className="spacer" />
           {general.playground && <span className="badge">{t("top.playground")}</span>}
-          <button className="icon" aria-label={t("top.copy")} disabled={!command} onClick={() => copy(command)}>&gt;_</button>
+          <button className="icon" aria-label={t("top.palette")} title={t("top.palette")} onClick={() => setPaletteOpen(true)}><Icon name="cerca" /></button>
+          <button className="icon" aria-label={t("top.copy")} disabled={!command} onClick={() => copy(command)}><Icon name="terminal" /></button>
           <button className="icon" aria-label={t("top.lang")} onClick={() => setLang(lang === "it" ? "en" : "it")}>{lang === "it" ? "IT" : "EN"}</button>
-          <button className="icon" aria-label={t("top.folder")} disabled={!project} onClick={openFolder}>📁</button>
-          <a className="icon" role="button" aria-label={t("top.help")} href={buildHash(["documentazione"])}>?</a>
+          <button className="icon" aria-label={t("top.folder")} disabled={!project} onClick={openFolder}><Icon name="folder" /></button>
+          <a className="icon" role="button" aria-label={t("top.help")} href={buildHash(["documentazione"])}><Icon name="help" /></a>
         </header>
         <main className="main" id="contenuto">
-          <div className="alerts" role="status" aria-live="polite">
-            {alerts.map((a) => (
-              <div key={a.id} className={`alert ${a.kind}`}>
-                <div className="body">{a.text}{a.hint && <div className="muted">{a.hint}</div>}</div>
-                <button className="icon" aria-label={t("alerts.close")} onClick={() => setAlerts((l) => l.filter((x) => x.id !== a.id))}>×</button>
-              </div>
-            ))}
-          </div>
           {viewFor(page)}
         </main>
+        <Toasts toasts={toasts} setToasts={setToasts} />
+        {paletteOpen && <Palette onClose={() => setPaletteOpen(false)} />}
       </div>
     </Ctx.Provider>
+  );
+}
+
+function StatusChip({ chip, t }: { chip: Chip; t: AppContext["t"] }) {
+  const name = t(`chip.${chip.key}` as "chip.qdrant");
+  const state = chip.key === "jobs" ? `${chip.count}` : t(`chip.level.${chip.level}` as "chip.level.ok");
+  const title = [name, state, chip.cause].filter(Boolean).join(" · ");
+  return (
+    <a className={`chip ${chip.level}`} href={chip.href} title={title} aria-label={title}>
+      <span className={`dot ${chip.level}`} aria-hidden="true" />{name}{chip.key === "jobs" ? ` ${chip.count}` : ""}
+    </a>
   );
 }

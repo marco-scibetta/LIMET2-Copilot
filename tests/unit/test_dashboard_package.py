@@ -1,4 +1,4 @@
-"""U687-U692: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
+"""U687-U692, U705-U706: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
 
 import json
 import re
@@ -94,3 +94,24 @@ def test_u692_il_confronto_con_dist_gira_solo_su_ubuntu_dopo_la_build_e_vede_anc
     assert run.index("npm run build") < run.index("git diff")
     assert "../dist" in run
     assert "--ignore-all-space" in run  # index.html differs only in whitespace across OS`n    assert "--others" in run and "exit 1" in run
+
+def _regole(css: str) -> dict[str, str]:
+    return {m.group(1).strip(): m.group(2) for m in re.finditer(r"([^{}@]+)\{([^{}]*)\}", css)}
+
+
+def test_u705_i_contenitori_della_shell_non_hanno_larghezza_massima_fissa():
+    css = (FRONTEND / "src" / "theme.css").read_text(encoding="utf-8")
+    regole = _regole(css)
+    for selettore in (".shell", ".main", ".topbar"):
+        assert selettore in regole, f"manca {selettore}"
+        assert "max-width" not in regole[selettore], selettore
+    assert "prefers-reduced-motion" in css
+
+
+def test_u706_le_notifiche_sono_sovrapposte_e_non_nel_flusso_della_pagina():
+    css = (FRONTEND / "src" / "theme.css").read_text(encoding="utf-8")
+    regole = _regole(css)
+    assert "position: fixed" in regole[".toasts"]
+    assert ".alerts" not in regole
+    app = (FRONTEND / "src" / "App.tsx").read_text(encoding="utf-8")
+    assert 'className="alerts"' not in app and "<Toasts" in app

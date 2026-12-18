@@ -42,7 +42,6 @@ export interface Shortcut {
 /** Ctrl+K search, Ctrl+N new, Ctrl+, settings. */
 export function shortcutTarget(e: Shortcut): string[] | null {
   if (!e.ctrl) return null;
-  if (e.key === "k") return ["cerca"];
   if (e.key === "n") return ["nuovo"];
   if (e.key === ",") return ["impostazioni", "generale"];
   return null;
