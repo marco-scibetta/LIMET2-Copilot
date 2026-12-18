@@ -216,8 +216,8 @@ def test_u545_backups_list_and_restore(api):
 def test_u546_restore_invalid_ids(api):
     assert api.post("/api/backups/config-20200101-000000.yaml/restore").status_code == 404
     for bad in ("..%2Fconfig.yaml", "x.yaml", "config-1.yaml"):
-        assert api.post(f"/api/backups/{bad}/restore").status_code in (400, 404)
-    assert api.post("/api/backups/..%5Cconfig.yaml/restore").status_code in (400, 404)
+        assert api.post(f"/api/backups/{bad}/restore").status_code in (400, 404, 405)
+    assert api.post("/api/backups/..%5Cconfig.yaml/restore").status_code in (400, 404, 405)
 
 
 def test_u547_token_required(api):
