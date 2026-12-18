@@ -75,4 +75,7 @@ def create_app(home: Path, token: str, port: int, static_dir: Path | None = None
 def factory() -> FastAPI:
     """Entry point of ``uvicorn --factory``: the token comes from the environment and is not kept there."""
     token = os.environ.pop(ENV_TOKEN, "") or new_token()
-    return create_app(home_mod.resolve(), token, int(os.environ[ENV_PORT]))
+    from limet2.dashboard import api_content, api_jobs, api_projects, api_settings, api_system
+
+    routers = [api_system.router, api_projects.router, api_jobs.router, api_settings.router, api_content.router]
+    return create_app(home_mod.resolve(), token, int(os.environ[ENV_PORT]), routers=routers)

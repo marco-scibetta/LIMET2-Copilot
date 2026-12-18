@@ -179,3 +179,15 @@ def test_u524_nessuna_scrittura_in_copilot_e_factory_consuma_il_token(tmp_path, 
     built = app_mod.factory()
     assert built.state.token == "da-ambiente" and built.state.port == 9001
     assert app_mod.ENV_TOKEN not in os.environ
+
+
+def test_u524b_la_factory_registra_tutte_le_rotte_api(tmp_path, monkeypatch):
+    monkeypatch.setenv(app_mod.ENV_TOKEN, "t")
+    monkeypatch.setenv(app_mod.ENV_PORT, "9001")
+    monkeypatch.setenv("LIMET2_HOME", str(tmp_path / "h3"))
+    web = TestClient(app_mod.factory(), base_url="http://127.0.0.1:9001")
+    for percorso in ["/api/projects", "/api/jobs", "/api/settings/generale", "/api/doctor", "/api/qdrant"]:
+        r = web.get(percorso, headers={"x-limet-token": "t"})
+        assert r.status_code != 404, percorso
+    r = web.get("/api/artifacts", headers={"x-limet-token": "t"})
+    assert r.json()["errore"] == "Progetto sconosciuto"  # a content route, not the generic 404
