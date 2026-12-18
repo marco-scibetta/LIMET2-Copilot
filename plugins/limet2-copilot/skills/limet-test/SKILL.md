@@ -5,6 +5,8 @@ description: Write the test plan and the test execution record of the active LIM
 
 Plan and record tests. Documents are written in the language configured for the project (R9).
 
+Templates are bundled in `<plugin>/skills/limet-test/templates/<language>/` (`it` or `en`, the project language): `TEST_PLAN`, `TEST_EXECUTION` and `E2E_VERIFICATION`, each as `<NAME>_TEMPLATE.md`. Keep their headings and fields.
+
 Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugin>/scripts/limet.py" <command>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder.
 
 1. Write or update `TEST_PLAN.md` (from `TEST_PLAN_TEMPLATE.md`) with, for each task, the cases that verify it, including missing, empty and invalid inputs and not only the happy path.

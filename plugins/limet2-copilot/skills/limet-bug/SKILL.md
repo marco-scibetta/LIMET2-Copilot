@@ -5,6 +5,8 @@ description: Handle a bug in a LIMET cycle: report, reproduction by a failing te
 
 Fix a bug with a reproduction first. Documents are written in the language configured for the project (R9).
 
+The template is bundled in `<plugin>/skills/limet-bug/templates/<language>/BUG_REPORT_TEMPLATE.md` (`it` or `en`, the project language). Keep its headings and fields.
+
 Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugin>/scripts/limet.py" <command>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder.
 
 1. Ground yourself with `cerebro_search` and `project=<slug>` (R4), then write the report from `BUG_REPORT_TEMPLATE.md` inside the active cycle (or open one with `/limet2-copilot:limet-new`): symptom, steps, expected and actual behavior, suspected cause marked as such.

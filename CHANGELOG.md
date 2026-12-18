@@ -14,9 +14,11 @@ Work towards 0.2.0 (the workflow: `status`, `run-tests`, skills, agents and rule
 - **Agents** (`com.github.copilot/agents/`): `limet-writer`, `limet-gate` (read-only, returns a pass/fail verdict) and `limet-analyzer`; none has `execute` and none pins a model.
 - **Cycle skills** (`skills/`): `limet-new`, `limet-task`, `limet-test`, `limet-bug`, `limet-archive`, invoked as `/limet2-copilot:<skill>`. A task becomes done only after a `limet-gate` pass, tests are run by the user, and archiving stops when a task or a test outcome is missing.
 - **Support skills** (`skills/`): `limet-analyze`, `limet-cerebro`, `limet-doctor`, `limet-status`, `limet-pr`, `limet-setup`, `limet-dashboard`. The last three are manual-only; the dashboard skill answers `disponibile dalla 0005` until the command exists.
+- **Bundled templates** (`skills/<skill>/templates/<it|en>/`): the LIMET document templates, including `CODEBASE_ANALYSIS`, shipped inside the skill that uses them with the same headings as LIMET2.
 
 ### Fixed
 
+- **Atomic writes on Windows**: the final rename is retried briefly when a scanner holds the file for a moment.
 - **EPUB conversion**: the text extracted from an EPUB no longer starts with the `xml version=…` residue of the XML declaration.
 
 ## [0.1.0] - 2026-12-18 (pre-release: foundation)

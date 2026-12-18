@@ -5,6 +5,8 @@ description: Open a new LIMET cycle (feature, refactor or change) with a plan, a
 
 Open a new work cycle. Documents are written in the language configured for the project (R9); these instructions are in English.
 
+Templates are bundled in `<plugin>/skills/limet-new/templates/<language>/` (`it` or `en`, the project language): `PLAN`, `CHANGE_PROPOSAL`, `SPEC`, `DESIGN`, `TASK_LIST` and `TASK`, each as `<NAME>_TEMPLATE.md`. Keep their headings and fields.
+
 Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugin>/scripts/limet.py" <command>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder.
 
 1. Identify the project (`--project <slug>` or the folder registered for the current directory). If it is not registered, stop and tell the user to register it.
