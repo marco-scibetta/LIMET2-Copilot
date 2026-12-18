@@ -2,8 +2,10 @@ import type { ReactElement } from "react";
 import { useApp } from "./context";
 import type { Page } from "./router";
 import Artifacts from "./views/Artifacts";
+import Integrations from "./views/Integrations";
 import Home from "./views/Home";
 import New from "./views/New";
+import Other from "./views/Other";
 import Search from "./views/Search";
 
 function Soon({ page }: { page: Page }) {
@@ -17,7 +19,7 @@ function Soon({ page }: { page: Page }) {
 }
 
 /** Views are plugged in here by the later frontend tasks. */
-export const VIEWS: Partial<Record<Page, () => ReactElement>> = { home: Home, nuovo: New, cerca: Search, artefatti: Artifacts };
+export const VIEWS: Partial<Record<Page, () => ReactElement>> = { home: Home, nuovo: New, cerca: Search, artefatti: Artifacts, integrazioni: Integrations, altro: Other };
 
 export function viewFor(page: Page): ReactElement {
   const View = VIEWS[page];

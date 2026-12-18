@@ -91,3 +91,10 @@ pre { white-space: pre-wrap; word-break: break-all; background: var(--bg); paddi
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 progress { width: 100%; accent-color: var(--accent); }
 @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--info); }
+.dot.ok { background: var(--accent); } .dot.warn { background: var(--warning); } .dot.error { background: var(--danger); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tabs a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
+.joblog { max-height: 50vh; overflow: auto; white-space: pre-wrap; }
