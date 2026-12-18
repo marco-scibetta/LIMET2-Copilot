@@ -153,6 +153,26 @@ def test_vcs_spento_per_default(home, radice):
     assert "vcs" not in reg.load(home)["my_app"]  # opt-in: nothing is stored unless the user asks
 
 
+def test_analyze_bool_con_default_falso(home, radice, tmp_path):
+    """U470-U473: ``analyze`` is a CFG-03 bool, default false, and near-miss values or keys are refused."""
+    from limet2.config_schema import PROJECT_SCHEMA
+
+    chiave = PROJECT_SCHEMA["analyze"]
+    assert (chiave.cfg_id, chiave.type, chiave.default_value()) == ("CFG-03", "bool", False)
+    altra = tmp_path / "app due"
+    (altra / "docs").mkdir(parents=True)
+    reg.add(home, progetto(radice, analyze=True))
+    reg.add(home, progetto(altra, "Due", analyze=False))
+    assert reg.load(home)["my_app"]["analyze"] is True
+    assert reg.load(home)["due"]["analyze"] is False
+    for valore in ("si", 1, "true", None):
+        with pytest.raises(reg.RegistryError, match="analyze"):
+            reg.add(home, progetto(radice, "Tre", analyze=valore))
+    with pytest.raises(reg.RegistryError, match="analyse: chiave sconosciuta"):
+        reg.add(home, progetto(radice, "Tre", analyse=True))
+    assert sorted(reg.load(home)) == ["due", "my_app"]
+
+
 def test_collegamenti_e_rimozione(home, radice, tmp_path):
     altra = tmp_path / "app due"
     (altra / "docs").mkdir(parents=True)

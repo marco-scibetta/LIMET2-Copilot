@@ -158,6 +158,7 @@ def _projects_list(args: argparse.Namespace, home: Path) -> int:
             "root": entry.get("root", ""),
             "docs": list(entry.get("docs") or []),
             "linked": list(entry.get("linked") or []),
+            "analyze": entry.get("analyze") is True,
             "collection": qdrant.collection_name(slug),
         }
         for slug, entry in sorted(projects.items())
@@ -169,7 +170,8 @@ def _projects_list(args: argparse.Namespace, home: Path) -> int:
     else:
         for row in rows:
             extra = f" collegati: {', '.join(row['linked'])}" if row["linked"] else ""
-            _out(f"{row['slug']}  {row['root']}  docs: {', '.join(row['docs']) or '-'}{extra}")
+            analyze = " analyze: sì" if row["analyze"] else ""
+            _out(f"{row['slug']}  {row['root']}  docs: {', '.join(row['docs']) or '-'}{extra}{analyze}")
     return EXIT_OK
 
 

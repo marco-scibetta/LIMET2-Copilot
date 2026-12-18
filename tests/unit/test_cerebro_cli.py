@@ -151,6 +151,20 @@ def test_projects_list(amb, capsys):
     assert "beta" in capsys.readouterr().out
 
 
+def test_projects_list_mostra_il_flag_analyze(amb, capsys):
+    """U474-U475: the flag is read from the registry (true only for a real ``true``) and shown in both formats."""
+    radice_si = amb.progetto("si")
+    amb.progetto("no")
+    registry.remove(amb.home, "si")
+    registry.add(amb.home, {"name": "si", "root": str(radice_si), "docs": ["docs"], "analyze": True})
+    assert amb.esegui("projects", "list", "--json") == 0
+    righe = {r["slug"]: r for r in json.loads(capsys.readouterr().out)["projects"]}
+    assert righe["si"]["analyze"] is True and righe["no"]["analyze"] is False
+    assert amb.esegui("projects", "list") == 0
+    testo = {r.split()[0]: r for r in capsys.readouterr().out.splitlines()}
+    assert "analyze: sì" in testo["si"] and "analyze: sì" not in testo["no"]
+
+
 def test_remove_non_cancella_collection(amb, capsys):
     """U185: the entry goes, the Qdrant collection and the documents stay, and the output says so."""
     root = amb.progetto("p")

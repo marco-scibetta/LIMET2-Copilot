@@ -98,6 +98,7 @@ def test_u447_limet_analyze_elenca_i_sette_documenti_in_docs_limet():
 def test_u448_limet_analyze_chiede_conferma_se_il_flag_e_falso_prima_di_agire():
     text = read("limet-analyze")
     assert "analyze: true" in text
+    assert "projects list --json" in text
     assert text.index("ask the user to confirm") < text.index("limet2-copilot:limet-analyzer")
 
 

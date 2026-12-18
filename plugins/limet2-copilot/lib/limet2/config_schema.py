@@ -116,6 +116,7 @@ PROJECT_SCHEMA: dict[str, Key] = {
     "modules": Key("CFG-03", "list[str]", list),
     "linked": Key("CFG-03", "list[str]", list),
     "graphify": Key("CFG-03", "bool", False),
+    "analyze": Key("CFG-03", "bool", False),
     # CFG-04 Database
     "db.enabled": Key("CFG-04", "bool", False),
     "db.engine": Key("CFG-04", "str", "postgresql", _one_of("postgresql")),
