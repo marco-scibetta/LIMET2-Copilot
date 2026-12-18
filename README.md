@@ -91,6 +91,8 @@ uv run --no-project --no-config --managed-python --python 3.12 ~/.copilot/instal
 
 On Linux, if you don't have Ollama yet, install `zstd` first (`sudo apt-get install zstd`): Ollama's installer needs it.
 
+To check that everything is in place without changing anything, run the same setup command with `--check`.
+
 To remove it, run the setup with `--uninstall` first, then `copilot plugin uninstall limet2-copilot@limet2-marketplace`.
 
 The full guide, with every setup option, is in [INSTALL-EN.md](INSTALL-EN.md). In italiano: [INSTALL.md](INSTALL.md).
