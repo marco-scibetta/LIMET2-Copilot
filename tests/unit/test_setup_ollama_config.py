@@ -62,6 +62,13 @@ def url_chiuso() -> str:
     return f"http://127.0.0.1:{porta}"
 
 
+def rapporto_doctor(*controlli: dict) -> dict:
+    """A doctor ``--json`` report; each check is ``{"status", "title", "cause", ...}``."""
+    conteggi = {s: sum(c["status"] == s for c in controlli) for s in ("ok", "warn", "error", "info")}
+    return {"home": "x", "project": None, "checks": list(controlli), "summary": conteggi,
+            "exit_code": 1 if conteggi["error"] else 0}  # fmt: skip
+
+
 class Amb:
     """A context with a controllable terminal, installer, ``which``, clock and venv interpreter."""
 
@@ -78,6 +85,7 @@ class Amb:
         self.su_attesa = None
         self.http = st.richiesta_http
         self.chiamate: list[list[str]] = []
+        self.doctor = None  # canned doctor report (dict) or a ready ``Risultato``; None = all ok
         # a refused loopback connection takes ~2 s on Windows: keep the post-install polling short
         monkeypatch.setattr(st, "ATTESA_OLLAMA", 3.0)
 
@@ -112,6 +120,12 @@ class Amb:
             with redirect_stdout(out), redirect_stderr(err):
                 codice = config_mod.main(cmd[4:])
             return self.st.Risultato(codice, out.getvalue(), err.getvalue())
+        if cmd[1:2] == ["-c"] and "limet2.doctor" in cmd[2]:
+            assert cmd[3] == str(PLUGIN / "lib") and cmd[4:] == ["--json"]
+            if isinstance(self.doctor, self.st.Risultato):
+                return self.doctor
+            rapporto = self.doctor or rapporto_doctor()
+            return self.st.Risultato(1 if rapporto["summary"]["error"] else 0, json.dumps(rapporto), "")
         raise AssertionError(f"comando inatteso: {cmd}")
 
     def ctx(self, **opzioni):
@@ -673,6 +687,56 @@ def test_riepilogo_nel_log_di_s2(st, amb):
     ctx.log.collega(log)
     st.esegui_passi(ctx, [*passi_finti(st, {"S1": ("OK", (), ())}), passo(st, "S8")])
     assert "Prossimo passo: nessuno" in log.read_text(encoding="utf-8")
+
+
+def _problema(stato, titolo, causa, **extra):
+    return {"status": stato, "title": titolo, "cause": causa, **extra}
+
+
+def test_s8_chiama_il_doctor_e_riporta_il_sommario(st, amb):
+    amb.doctor = rapporto_doctor(_problema("ok", "uv", "presente"), _problema("info", "Graphify", "non attivo"))
+    ctx = amb.con_venv(amb.ctx())
+    assert st.esegui_passi(ctx, [*passi_finti(st, {"S1": ("OK", (), ())}), passo(st, "S8")]) == 0
+    assert sum("limet2.doctor" in c[2] for c in amb.chiamate if c[1:2] == ["-c"]) == 1
+    assert "Doctor: 1 ok, 0 avvisi, 0 errori, 1 info" in amb.testo
+    assert "Prossimo passo: nessuno." in amb.testo
+
+
+def test_s8_doctor_in_errore_e_riportato_senza_cambiare_l_exit(st, amb):
+    amb.doctor = rapporto_doctor(
+        _problema("error", "Qdrant", "non raggiungibile", remedy="avvia Qdrant", command="docker start qdrant"),
+        _problema("warn", "Ollama", "modello assente"),
+        _problema("ok", "uv", "presente"),
+    )
+    ctx = amb.con_venv(amb.ctx())
+    assert st.esegui_passi(ctx, [*passi_finti(st, {"S1": ("OK", (), ())}), passo(st, "S8")]) == 0
+    riepilogo = amb.testo.split("[S8]")[1]
+    assert "Doctor: 1 ok, 1 avvisi, 1 errori, 0 info" in riepilogo
+    assert "doctor ERRORE Qdrant: non raggiungibile" in riepilogo
+    assert "rimedio: avvia Qdrant" in riepilogo and "comando: docker start qdrant" in riepilogo
+    assert "doctor AVVISO Ollama: modello assente" in riepilogo
+    assert "uv: presente" not in riepilogo  # an ok check is not detailed
+    assert "Prossimo passo: applica i rimedi indicati dal doctor." in riepilogo
+    assert "Esito: OK" in amb.testo
+
+
+def test_s8_doctor_non_eseguito_senza_venv(st, amb):
+    ctx = amb.ctx()
+    assert st.esegui_passi(ctx, [*passi_finti(st, {"S1": ("OK", (), ())}), passo(st, "S8")]) == 0
+    assert amb.chiamate == []
+    assert "Doctor: non eseguito" in amb.testo
+
+
+def test_s8_doctor_che_non_produce_json_non_blocca_il_setup(st, amb):
+    amb.doctor = st.Risultato(1, "", "Traceback\nImportError: boom")
+    ctx = amb.con_venv(amb.ctx())
+    assert st.esegui_passi(ctx, [*passi_finti(st, {"S1": ("OK", (), ())}), passo(st, "S8")]) == 0
+    assert "Doctor: non riuscito a produrre il rapporto (ImportError: boom)" in amb.testo
+
+
+def test_s8_il_testo_non_rimanda_piu_alla_0004(st, amb):
+    st.esegui_passi(amb.ctx(), [*passi_finti(st, {"S1": ("OK", (), ())}), passo(st, "S8")])
+    assert "0004" not in amb.testo and "arriva con" not in amb.testo
 
 
 def test_exit_code_su_errore(st, amb, ollama):

@@ -1492,10 +1492,42 @@ class S7Configurazione(Passo):
 
 # --- S8: summary (ST-10) -------------------------------------------------------
 
+_CODICE_DOCTOR = "import sys; sys.path.insert(0, sys.argv[1]); from limet2.doctor import main; sys.exit(main(sys.argv[2:]))"
+TIMEOUT_DOCTOR = 180.0  # seconds: the doctor probes Qdrant, Ollama and a search
+
 
 class S8Riepilogo(Passo):
     id = "S8"
     titolo = "Riepilogo"
+
+    @staticmethod
+    def _doctor(ctx: Ctx) -> tuple[list[str], int]:
+        """Run the full doctor with the venv interpreter. Returns the report lines and its error count."""
+        python = python_venv(ctx)
+        if not python.is_file():
+            return ["Doctor: non eseguito, l'ambiente Python del plugin non c'è ancora"], 0
+        cmd = [str(python), "-c", _CODICE_DOCTOR, str(ctx.plugin_dir / "lib"), "--json"]
+        r = ctx.esegui(cmd, timeout=TIMEOUT_DOCTOR)
+        try:
+            rapporto = json.loads(r.stdout)
+            sommario = rapporto["summary"]
+            controlli = rapporto["checks"]
+        except (ValueError, KeyError, TypeError):
+            causa = (r.stderr or r.stdout).strip().splitlines()[-1:] or [f"codice {r.returncode}"]
+            return [f"Doctor: non riuscito a produrre il rapporto ({causa[0]})"], 0
+        righe = [
+            f"Doctor: {sommario['ok']} ok, {sommario['warn']} avvisi, {sommario['error']} errori, {sommario['info']} info"
+        ]
+        etichette = {"error": "ERRORE", "warn": "AVVISO"}
+        for c in controlli:
+            if c["status"] not in etichette:
+                continue
+            righe.append(f"    doctor {etichette[c['status']]} {c['title']}: {c['cause']}")
+            if c.get("remedy"):
+                righe.append(f"        rimedio: {c['remedy']}")
+            if c.get("command"):
+                righe.append(f"        comando: {c['command']}")
+        return righe, int(sommario["error"])
 
     def check(self, ctx: Ctx) -> Esito:
         righe: list[str] = []
@@ -1509,12 +1541,16 @@ class S8Riepilogo(Passo):
                     righe.append(f"    rimedio: {rimedio}")
             errori += esito.stato in (ERRORE, SALTATO)
             da_fare += esito.stato == DA_FARE
+        righe_doctor, errori_doctor = self._doctor(ctx)
+        righe.extend(righe_doctor)  # a doctor error is reported but never undoes a setup that succeeded
         if errori:
             righe.append("Prossimo passo: applica i rimedi indicati e rilancia il setup.")
         elif da_fare:
             righe.append("Prossimo passo: rilancia il setup senza --check per applicare le azioni.")
+        elif errori_doctor:
+            righe.append("Prossimo passo: applica i rimedi indicati dal doctor.")
         else:
-            righe.append("Prossimo passo: nessuno. Il controllo completo dell'ambiente (doctor) arriva con la modifica 0004.")
+            righe.append("Prossimo passo: nessuno.")
         return Esito(OK, tuple(righe))
 
 
