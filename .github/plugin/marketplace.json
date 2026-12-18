@@ -1,12 +1,12 @@
 {
   "name": "limet2-marketplace",
   "owner": { "name": "Marco Scibetta" },
-  "metadata": { "description": "LIMET2-Copilot marketplace", "version": "0.1.0" },
+  "metadata": { "description": "LIMET2-Copilot marketplace", "version": "0.2.0" },
   "plugins": [
     {
       "name": "limet2-copilot",
       "description": "LIMET workflow (spec, design, task, test, archive) with integrated CEREBRO, Graphify and DB tools",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./plugins/limet2-copilot"
     }
   ]

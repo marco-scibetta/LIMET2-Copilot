@@ -4,7 +4,9 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ## [Unreleased]
 
-Work towards 0.2.0 (the workflow: `status`, `run-tests`, skills, agents and rules). Nothing in this section is part of 0.1.0.
+## [0.2.0] - 2026-12-18 (pre-release: workflow)
+
+The LIMET workflow: command line (`status`, `run-tests`, `pr`, `doctor`), instruction block with rules R1…R9, agents and skills. The dashboard is not included yet (planned for 0.3.0).
 
 ### Added
 
@@ -21,6 +23,13 @@ Work towards 0.2.0 (the workflow: `status`, `run-tests`, skills, agents and rule
 
 - **Atomic writes on Windows**: the final rename is retried briefly when a scanner holds the file for a moment.
 - **EPUB conversion**: the text extracted from an EPUB no longer starts with the `xml version=…` residue of the XML declaration.
+- **Skills in a real Copilot CLI run**: the skills tell the model to keep the current folder when running plugin commands, and `limet-new` creates the cycle folder.
+
+### Known limitations
+
+- `/limet2-copilot:limet-dashboard` answers `disponibile dalla 0005` until the dashboard exists.
+- Only the cycle of this repository was tried; projects created with older templates and older archives were not.
+- Coexistence with LIMET2 for Claude (no duplicated hooks) is planned for a later release.
 
 ## [0.1.0] - 2026-12-18 (pre-release: foundation)
 

@@ -1,6 +1,6 @@
 [project]
 name = "limet2-copilot"
-version = "0.1.0"
+version = "0.2.0"
 description = "LIMET2-Copilot: plugin per GitHub Copilot CLI"
 requires-python = "==3.12.*"
 dependencies = [
