@@ -1,4 +1,4 @@
-"""U687-U692, U705-U706, U716: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
+"""U687-U692, U705-U706, U716, U722: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
 
 import json
 import re
@@ -129,3 +129,17 @@ def test_u716_la_home_usa_tutta_la_larghezza_e_non_ha_testo_chiave_orfano():
     home = (FRONTEND / "src" / "views" / "Home.tsx").read_text(encoding="utf-8")
     assert "ContextPanel" not in home
     assert not (FRONTEND / "src" / "views" / "ContextPanel.tsx").exists()
+
+def test_u722_cerca_e_artefatti_affiancano_elenco_e_anteprima_a_tutta_larghezza():
+    regole = _regole((FRONTEND / "src" / "theme.css").read_text(encoding="utf-8"))
+    for selettore in (".split-pane", ".pane", ".searchbar"):
+        assert selettore in regole, f"manca {selettore}"
+        assert "max-width" not in regole[selettore], selettore
+    assert "grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr)" in regole[".split-pane"]
+    assert "overflow: auto" in regole[".pane"]
+    viste = FRONTEND / "src" / "views"
+    for nome in ("Search.tsx", "Artifacts.tsx"):
+        sorgente = (viste / nome).read_text(encoding="utf-8")
+        assert 'className="split-pane"' in sorgente, nome
+        assert 'className="card searchbar"' in sorgente, nome
+        assert 'className="card form"' not in sorgente, nome

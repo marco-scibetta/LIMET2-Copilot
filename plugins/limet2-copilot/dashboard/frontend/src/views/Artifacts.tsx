@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { buildCommand } from "../commands";
 import { useApp } from "../context";
-import { type Cycle, missingDocs, orderCycles, percent, progressLabel } from "../artifacts";
+import { type Cycle, type CycleScope, filterCycles, missingDocs, orderCycles, percent, progressLabel } from "../artifacts";
 import { parseMarkdown, type Block, type Inline } from "../markdown";
 
 function InlineView({ items }: { items: Inline[] }) {
@@ -48,6 +48,8 @@ export default function Artifacts() {
   const [cycles, setCycles] = useState<Cycle[] | null>(null);
   const [doc, setDoc] = useState<{ file: string; contenuto: string } | null>(null);
   const [taskNo, setTaskNo] = useState("");
+  const [scope, setScope] = useState<CycleScope>("all");
+  const [filter, setFilter] = useState("");
   const slug = project?.slug;
   const file = route.params.file;
 
@@ -71,14 +73,22 @@ export default function Artifacts() {
   };
   const open = (path: string) => navigate(["artefatti"], { progetto: slug ?? "", file: path });
 
-  const ordered = orderCycles(cycles ?? []);
+  const ordered = orderCycles(filterCycles(cycles ?? [], scope, filter));
   const groups: [string, Cycle[]][] = [[t("art.active"), ordered.filter((c) => c.stato === "attivo")], [t("art.archived"), ordered.filter((c) => c.stato === "archiviato")]];
   const area = (c: Cycle) => (c.stato === "attivo" ? "changes" : "archive");
 
   return (
-    <section className="split">
-      <div>
+    <section className="page-stack">
+      <div className="card searchbar">
+        <input type="search" className="grow" value={filter} placeholder={t("art.filter")} aria-label={t("art.filter")} onChange={(e) => setFilter(e.target.value)} />
+        <div className="segmented" role="group">
+          {(["all", "attivo", "archiviato"] as const).map((s) => <button key={s} type="button" aria-pressed={scope === s} onClick={() => setScope(s)}>{t(`art.scope.${s}` as "art.scope.all")}</button>)}
+        </div>
+      </div>
+      <div className="split-pane">
+      <div className="pane">
         {cycles && cycles.length === 0 && <p className="muted">{t("art.empty")}</p>}
+        {cycles && cycles.length > 0 && ordered.length === 0 && <p className="muted">{t("art.nomatch")}</p>}
         {groups.map(([title, list]) => list.length > 0 && (
           <div key={title}>
             <h2>{title}</h2>
@@ -110,12 +120,15 @@ export default function Artifacts() {
           </div>
         ))}
       </div>
-      {doc && (
-        <aside className="card viewer" aria-label={doc.file}>
-          <p className="muted mono">{doc.file} · {t("art.readonly")} <button className="icon" aria-label={t("art.close")} onClick={() => navigate(["artefatti"], { progetto: slug ?? "" })}>×</button></p>
-          <MarkdownView source={doc.contenuto} />
-        </aside>
-      )}
+      <aside className="card viewer pane" aria-label={doc?.file ?? t("art.pick")}>
+        {doc ? (
+          <>
+            <p className="muted mono">{doc.file} · {t("art.readonly")} <button className="icon" aria-label={t("art.close")} onClick={() => navigate(["artefatti"], { progetto: slug ?? "" })}>×</button></p>
+            <MarkdownView source={doc.contenuto} />
+          </>
+        ) : <p className="muted">{t("art.pick")}</p>}
+      </aside>
+      </div>
     </section>
   );
 }

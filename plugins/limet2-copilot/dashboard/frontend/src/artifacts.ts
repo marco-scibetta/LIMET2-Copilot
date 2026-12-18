@@ -25,6 +25,18 @@ export function orderCycles(cycles: Cycle[]): Cycle[] {
   return [...cycles].sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
 }
 
+export type CycleScope = "all" | "attivo" | "archiviato";
+
+/** Cycles of the chosen state whose id or document names contain every word typed. */
+export function filterCycles(cycles: Cycle[], scope: CycleScope, text: string): Cycle[] {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return cycles.filter((c) => {
+    if (scope !== "all" && c.stato !== scope) return false;
+    const hay = [c.id, ...c.documenti.map((d) => d.nome)].join(" ").toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
+
 export function missingDocs(c: Cycle): string[] {
   return c.documenti.filter((d) => d.atteso && !d.presente).map((d) => d.nome);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Cycle, type DoctorCheck, indicators, missingDocs, orderCycles, percent, problemCount, progressLabel, resumeCommand, sessionsVisible } from "./artifacts";
+import { type Cycle, type DoctorCheck, filterCycles, indicators, missingDocs, orderCycles, percent, problemCount, progressLabel, resumeCommand, sessionsVisible } from "./artifacts";
 import { parseInline, parseMarkdown, safeHref } from "./markdown";
 
 const cycle = (id: string, stato: "attivo" | "archiviato"): Cycle => ({ id, stato, documenti: [], mancanti: [], avanzamento: null });
@@ -79,5 +79,24 @@ describe("markdown", () => {
     expect(parseMarkdown("- a\n1. b").map((b) => b.kind)).toEqual(["list", "list"]);
     expect(parseMarkdown("a\rb")).toEqual([{ kind: "paragraph", inline: [{ kind: "text", text: "a b" }] }]);
     expect(parseMarkdown("a\r\nb")).toEqual([{ kind: "paragraph", inline: [{ kind: "text", text: "a b" }] }]);
+  });
+});
+
+describe("T81 filterCycles", () => {
+  const withDocs = (id: string, stato: "attivo" | "archiviato", names: string[]): Cycle => ({ ...cycle(id, stato), documenti: names.map((nome) => ({ nome, presente: true, atteso: true })) });
+  const all = [withDocs("0004-ciclo", "archiviato", ["PLAN.md"]), withDocs("0005-dashboard", "attivo", ["SPEC-dashboard.md", "TASK_LIST.md"])];
+  it("u719 the scope keeps only that state and all keeps both", () => {
+    expect(filterCycles(all, "all", "").map((c) => c.id)).toEqual(["0004-ciclo", "0005-dashboard"]);
+    expect(filterCycles(all, "attivo", "").map((c) => c.id)).toEqual(["0005-dashboard"]);
+    expect(filterCycles(all, "archiviato", "").map((c) => c.id)).toEqual(["0004-ciclo"]);
+  });
+  it("u720 the text matches id or document names, every word, any case", () => {
+    expect(filterCycles(all, "all", "PLAN").map((c) => c.id)).toEqual(["0004-ciclo"]);
+    expect(filterCycles(all, "all", "task dashboard").map((c) => c.id)).toEqual(["0005-dashboard"]);
+    expect(filterCycles(all, "all", "plan dashboard")).toEqual([]);
+    expect(filterCycles(all, "all", "   ").length).toBe(2);
+  });
+  it("u721 scope and text combine", () => {
+    expect(filterCycles(all, "attivo", "plan")).toEqual([]);
   });
 });
