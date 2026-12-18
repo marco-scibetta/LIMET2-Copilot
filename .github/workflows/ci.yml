@@ -42,7 +42,7 @@ jobs:
         run: uv sync --project plugins/limet2-copilot --frozen
 
       - name: Unit, packaging and secrets tests
-        run: uv run --project plugins/limet2-copilot --frozen pytest -p no:cacheprovider -rs -m "not qdrant and not postgres and not ollama and not copilot" tests
+        run: uv run --project plugins/limet2-copilot --frozen pytest -p no:cacheprovider -rs -m "not qdrant and not postgres and not ollama and not copilot and not slow" tests
 
       - name: Full setup on a clean runner
         run: uv run --project plugins/limet2-copilot --frozen pytest -p no:cacheprovider -rs -m slow --basetemp "$RUNNER_TEMP/setup-completo" tests/integration/test_setup_completo.py

@@ -9,6 +9,8 @@
   <sub>30 slides, right in your browser. Built for developers and managers alike.</sub>
 </p>
 
+> **Pre-release 0.1.0.** The foundation is available: setup, hooks and guardrails, and the CEREBRO, Graphify and DB MCP servers. The LIMET workflow (skills, agents, dashboard) is still in development. See the [changelog](CHANGELOG.md) for the exact contents and known limitations.
+
 ## Your AI assistant is brilliant. Is it reliable?
 
 AI assistants write great code, but they work like a brilliant consultant on day one: they don't know the history of your project and they don't follow a process. The risk is not that the AI is slow. The risk is that it is fast in the wrong direction.
