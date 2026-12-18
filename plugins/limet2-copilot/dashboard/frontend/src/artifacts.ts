@@ -85,3 +85,9 @@ export function indicators(report: DoctorReport | null): Indicator[] {
 export function problemCount(report: DoctorReport | null): number {
   return report ? report.checks.filter((c) => c.status === "warn" || c.status === "error").length : 0;
 }
+
+/** Integration cards: problems first, then warnings, unknown, healthy; ties keep their order. */
+export function bySeverity<T extends { level?: string }>(items: T[]): T[] {
+  const rank = (l?: string) => (l === "error" ? 3 : l === "warn" ? 2 : l === "ok" ? 0 : 1);
+  return items.map((item, order) => ({ item, order })).sort((a, b) => rank(b.item.level) - rank(a.item.level) || a.order - b.order).map((x) => x.item);
+}

@@ -1,4 +1,4 @@
-"""U687-U692, U705-U706, U716, U722: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
+"""U687-U692, U705-U706, U716, U722, U726-U727: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
 
 import json
 import re
@@ -143,3 +143,18 @@ def test_u722_cerca_e_artefatti_affiancano_elenco_e_anteprima_a_tutta_larghezza(
         assert 'className="split-pane"' in sorgente, nome
         assert 'className="card searchbar"' in sorgente, nome
         assert 'className="card form"' not in sorgente, nome
+
+def test_u726_altro_usa_tab_segmentati_e_log_a_tutta_altezza():
+    regole = _regole((FRONTEND / "src" / "theme.css").read_text(encoding="utf-8"))
+    assert "calc(100vh" in regole[".joblog"]
+    assert "50vh" not in regole[".joblog"]
+    assert "max-width" not in regole[".two-col"]
+    sorgente = (FRONTEND / "src" / "views" / "Other.tsx").read_text(encoding="utf-8")
+    assert 'className="segmented"' in sorgente
+    assert 'className="tabs"' not in sorgente
+    assert 'className="split-pane"' in sorgente
+
+
+def test_u727_integrazioni_ordina_le_schede_per_gravita():
+    sorgente = (FRONTEND / "src" / "views" / "Integrations.tsx").read_text(encoding="utf-8")
+    assert "bySeverity(entries)" in sorgente

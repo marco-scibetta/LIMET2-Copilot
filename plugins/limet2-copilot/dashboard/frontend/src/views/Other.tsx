@@ -150,8 +150,8 @@ function Jobs() {
   const pct = selected ? jobPercent(selected) : null;
 
   return (
-    <div className="split">
-      <div className="card">
+    <div className="split-pane">
+      <div className="card pane">
         <h2>{t("ops.jobs")}</h2>
         {jobs.length === 0 && <p className="muted">{t("ops.jobs.none")}</p>}
         <ul>{history(jobs).map((j) => (
@@ -163,7 +163,7 @@ function Jobs() {
           </li>
         ))}</ul>
       </div>
-      <div className="card">
+      <div className="card pane">
         {selected ? (
           <>
             <h2>{selected.tipo} {selected.progetto ?? ""} — {selected.stato}</h2>
@@ -197,6 +197,33 @@ function Information() {
   );
 }
 
+/** Compact list of the latest jobs, shown beside the operation forms. */
+function RecentJobs() {
+  const { t, client, project } = useApp();
+  const [jobs, setJobs] = useState<Job[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    const pull = () => client.get<{ job: Job[] }>("/api/jobs").then((b) => live && setJobs(b.job), () => live && setJobs(null));
+    void pull();
+    const timer = window.setInterval(pull, 5000);
+    return () => { live = false; window.clearInterval(timer); };
+  }, [client]);
+  const q = project ? `?progetto=${encodeURIComponent(project.slug)}` : "";
+  return (
+    <div className="card">
+      <h3>{t("ops.jobs")}</h3>
+      {jobs === null ? <p className="muted">—</p> : jobs.length === 0 ? <p className="muted">{t("ops.jobs.none")}</p> : (
+        <ul className="plain">{history(jobs).slice(0, 6).map((j) => (
+          <li key={j.id}><a href={`#/altro/job${q}${q ? "&" : "?"}job=${encodeURIComponent(j.id)}`}><span className={`dot ${jobLevel(j.stato)}`} aria-hidden="true" /> {j.tipo} {j.progetto ?? ""} — {j.stato}</a></li>
+        ))}</ul>
+      )}
+      <a href={`#/altro/job${q}`}>{t("home.jobs.all")}</a>
+    </div>
+  );
+}
+
+const WITH_JOBS = new Set(["reindex", "analizza"]);
+
 const PANELS = { reindex: Reindex, analizza: Analyze, diagnostica: Diagnostics, setup: Setup, job: Jobs, informazioni: Information } as const;
 
 /** UI-14 and UI-15: maintenance operations, jobs and information. The Playground never appears here. */
@@ -205,13 +232,13 @@ export default function Other() {
   const section = sectionOf(route.path);
   const Panel = PANELS[section];
   return (
-    <section>
-      <nav className="tabs" aria-label="Altro">
+    <section className="page-stack">
+      <nav className="segmented" aria-label="Altro">
         {SECTIONS.map((s) => (
           <a key={s} href={`#/altro/${s}${project ? `?progetto=${encodeURIComponent(project.slug)}` : ""}`} aria-current={s === section ? "page" : undefined}>{t(`ops.tab.${s}` as "ops.tab.job")}</a>
         ))}
       </nav>
-      <Panel />
+      {WITH_JOBS.has(section) ? <div className="two-col"><Panel /><RecentJobs /></div> : <Panel />}
     </section>
   );
 }

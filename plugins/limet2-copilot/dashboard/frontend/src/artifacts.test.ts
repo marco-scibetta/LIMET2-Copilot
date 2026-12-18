@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Cycle, type DoctorCheck, filterCycles, indicators, missingDocs, orderCycles, percent, problemCount, progressLabel, resumeCommand, sessionsVisible } from "./artifacts";
+import { type Cycle, type DoctorCheck, bySeverity, filterCycles, indicators, missingDocs, orderCycles, percent, problemCount, progressLabel, resumeCommand, sessionsVisible } from "./artifacts";
 import { parseInline, parseMarkdown, safeHref } from "./markdown";
 
 const cycle = (id: string, stato: "attivo" | "archiviato"): Cycle => ({ id, stato, documenti: [], mancanti: [], avanzamento: null });
@@ -98,5 +98,14 @@ describe("T81 filterCycles", () => {
   });
   it("u721 scope and text combine", () => {
     expect(filterCycles(all, "attivo", "plan")).toEqual([]);
+  });
+});
+
+describe("bySeverity", () => {
+  it("u725 errors first, then warnings, unknown, ok; stable on ties", () => {
+    const items = [{ n: "a", level: "ok" }, { n: "b", level: "warn" }, { n: "c" }, { n: "d", level: "error" }, { n: "e", level: "warn" }, { n: "f", level: "error" }];
+    expect(bySeverity(items).map((i) => i.n)).toEqual(["d", "f", "b", "e", "c", "a"]);
+    expect(items[0].n).toBe("a");
+    expect(bySeverity([])).toEqual([]);
   });
 });
