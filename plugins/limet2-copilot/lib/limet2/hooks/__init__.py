@@ -21,27 +21,33 @@ Handler = Callable[[hookio.HookInput, Path], "dict | None"]
 HANDLERS: dict[str, Handler] = {}
 
 
-from limet2.hooks import changelog, context  # noqa: E402 - need Handler defined above
+from limet2.hooks import changelog, context, intent, snapshot  # noqa: E402 - need Handler defined above
 
-# Steps of sessionStart run in order; one failing step never stops the others.
-SESSION_START_STEPS: list[Handler] = [changelog.on_session_start, context.on_session_start]
-
-
-def _session_start(inp: hookio.HookInput, home: Path) -> dict | None:
-    parts: list[str] = []
-    for step in SESSION_START_STEPS:
-        try:
-            out = step(inp, home)
-        except Exception:  # noqa: BLE001
-            continue
-        text = out.get("additionalContext") if isinstance(out, dict) else None
-        if isinstance(text, str) and text:
-            parts.append(text)
-    return {"additionalContext": "\n\n".join(parts)} if parts else None
+# Steps of an event run in order; one failing step never stops the others.
+SESSION_START_STEPS: list[Handler] = [changelog.on_session_start, context.on_session_start, snapshot.inject]
+POST_TOOL_USE_STEPS: list[Handler] = [changelog.on_post_tool_use, snapshot.inject]
 
 
-HANDLERS["postToolUse"] = changelog.on_post_tool_use
-HANDLERS["sessionStart"] = _session_start
+def _chain(steps_name: str) -> Handler:
+    def run(inp: hookio.HookInput, home: Path) -> dict | None:
+        parts: list[str] = []
+        for step in globals()[steps_name]:
+            try:
+                out = step(inp, home)
+            except Exception:  # noqa: BLE001
+                continue
+            text = out.get("additionalContext") if isinstance(out, dict) else None
+            if isinstance(text, str) and text:
+                parts.append(text)
+        return {"additionalContext": "\n\n".join(parts)} if parts else None
+
+    return run
+
+
+HANDLERS["sessionStart"] = _chain("SESSION_START_STEPS")
+HANDLERS["postToolUse"] = _chain("POST_TOOL_USE_STEPS")
+HANDLERS["preCompact"] = snapshot.on_pre_compact
+HANDLERS["userPromptSubmitted"] = intent.on_user_prompt
 
 
 def dispatch(event: str, raw: bytes | None, home: Path) -> dict | None:

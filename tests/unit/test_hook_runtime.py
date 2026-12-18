@@ -271,7 +271,7 @@ def test_dispatch_venv(home, monkeypatch):
     monkeypatch.setitem(venv_hooks.HANDLERS, "postToolUse", lambda inp, h: {"additionalContext": inp.tool})
     raw = json.dumps({"toolName": "edit"}).encode()
     assert venv_hooks.dispatch("postToolUse", raw, home) == {"additionalContext": "edit"}
-    assert venv_hooks.dispatch("preCompact", raw, home) is None
+    assert venv_hooks.dispatch("sessionEnd", raw, home) is None
     assert venv_hooks.dispatch("postToolUse", b"{bad", home) is None
     monkeypatch.setitem(venv_hooks.HANDLERS, "postToolUse", lambda inp, h: {})
     assert venv_hooks.dispatch("postToolUse", raw, home) is None
