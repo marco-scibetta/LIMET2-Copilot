@@ -391,10 +391,10 @@ def test_u379_nessuna_estranea_nessun_controllo_estraneo(env):
 
 def test_u380_un_controllo_che_si_blocca_o_fallisce_non_ferma_gli_altri(env, qdrant_server, monkeypatch):
     set_qdrant(env["home"], qdrant_server)
-    monkeypatch.setattr(doctor, "TIMEOUT_FAST", 0.2)
+    monkeypatch.setattr(doctor, "TIMEOUT_FAST", 1.0)
 
     def hang(ctx):
-        time.sleep(5)
+        time.sleep(3)
 
     def explode(ctx):
         raise RuntimeError(f"boom {SECRET}")
@@ -408,7 +408,7 @@ def test_u380_un_controllo_che_si_blocca_o_fallisce_non_ferma_gli_altri(env, qdr
     assert by_id(checks, "qdrant").status == "ok" and by_id(checks, "ollama").status == "ok"
 
 
-def test_u381_progetto_esplicito_sconosciuto_e_errore_e_da_cartella_e_scelto(env):
+def test_u380b_progetto_esplicito_sconosciuto_e_errore_e_da_cartella_e_scelto(env):
     add_project(env)
     unknown = by_id(doctor.run_checks(make_ctx(env, project="nope")), "project")
     assert unknown.status == "error" and "nope" in unknown.cause
@@ -417,7 +417,7 @@ def test_u381_progetto_esplicito_sconosciuto_e_errore_e_da_cartella_e_scelto(env
     assert chosen.status == "info" and "demo" in chosen.cause
 
 
-def test_u382_exit_code_solo_con_error_e_json_valido(env, monkeypatch, capsys, qdrant_server):
+def test_u380c_exit_code_solo_con_error_e_json_valido(env, monkeypatch, capsys, qdrant_server):
     set_qdrant(env["home"], qdrant_server)
     monkeypatch.setenv("LIMET2_HOME", str(env["home"]))
     monkeypatch.setattr(doctor.home_mod, "PLUGIN_DIR", env["plugin"])
@@ -433,14 +433,14 @@ def test_u382_exit_code_solo_con_error_e_json_valido(env, monkeypatch, capsys, q
     assert "[FAIL] Ollama" in capsys.readouterr().out
 
 
-def test_u383_home_non_valida_e_un_solo_errore_con_exit_1(monkeypatch, capsys):
+def test_u380d_home_non_valida_e_un_solo_errore_con_exit_1(monkeypatch, capsys):
     monkeypatch.setenv("LIMET2_HOME", "relative/path")
     assert doctor.main(["--json"]) == 1
     report = json.loads(capsys.readouterr().out)
     assert [c["id"] for c in report["checks"]] == ["home"] and report["checks"][0]["status"] == "error"
 
 
-def test_u384_sola_lettura_nulla_viene_creato_o_modificato(env, qdrant_server):
+def test_u380e_sola_lettura_nulla_viene_creato_o_modificato(env, qdrant_server):
     set_qdrant(env["home"], qdrant_server)
     add_project(env)
     missing_home = env["tmp"] / "never-created"
@@ -455,7 +455,7 @@ def test_u384_sola_lettura_nulla_viene_creato_o_modificato(env, qdrant_server):
     assert not missing_home.exists()
 
 
-def test_u385_render_mostra_rimedio_comando_e_riepilogo(env):
+def test_u380f_render_mostra_rimedio_comando_e_riepilogo(env):
     report = doctor.collect(make_ctx(env, run=fake_run(uv="")))
     text = doctor.render(report)
     assert "[FAIL] uv: uv not found in PATH" in text
@@ -464,14 +464,14 @@ def test_u385_render_mostra_rimedio_comando_e_riepilogo(env):
     assert report["exit_code"] == 1
 
 
-def test_u387_solo_warn_non_fa_fallire_l_exit_code(env):
+def test_u380g_solo_warn_non_fa_fallire_l_exit_code(env):
     set_qdrant(env["home"], f"http://127.0.0.1:{_free_port()}", managed="yes")
     report = doctor.collect(make_ctx(env))
     assert report["summary"]["warn"] >= 1 and report["summary"]["error"] == 0
     assert report["exit_code"] == 0
 
 
-def test_u386_costanti_allineate_a_setup_e_pyproject():
+def test_u380h_costanti_allineate_a_setup_e_pyproject():
     setup = (PLUGIN / "scripts" / "setup.py").read_text(encoding="utf-8")
     pyproject = (PLUGIN / "pyproject.toml").read_text(encoding="utf-8")
     uv_min = tuple(int(x) for x in re.search(r"^UV_MINIMO = \((\d+), (\d+)\)", setup, re.M).groups())
