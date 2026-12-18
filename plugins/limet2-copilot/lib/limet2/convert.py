@@ -214,6 +214,7 @@ def _resolve_href(document: str, src: str) -> str:
 def _epub(path: Path, images_dir: Path) -> ConvertResult:
     import ebooklib
     from bs4 import BeautifulSoup
+    from bs4.element import ProcessingInstruction
     from ebooklib import epub
     from markdownify import markdownify
 
@@ -226,6 +227,9 @@ def _epub(path: Path, images_dir: Path) -> ConvertResult:
         except Exception:
             continue
         soup = BeautifulSoup(html, "html.parser")
+        # the XML declaration and other processing instructions would come out as plain text (CL-11)
+        for node in soup.find_all(string=lambda s: isinstance(s, ProcessingInstruction)):
+            node.extract()
         for tag in soup.find_all(["img", "image"]):
             href = _resolve_href(item.get_name() or "", tag.get("src") or tag.get("xlink:href") or "")
             image = book.get_item_with_href(href) if href else None

@@ -158,6 +158,40 @@ def test_epub_immagine_assente_o_remota_non_ferma(tmp_path, assets, src):
     assert not (assets / SLUG / "l.epub" / "images").exists()
 
 
+def test_u413_epub_senza_residuo_xml_version(tmp_path, assets):
+    epub_minimo(tmp_path / "l.epub", png_minimo())
+    r = to_markdown(tmp_path / "l.epub", assets, SLUG, "l.epub")
+    assert "xml version" not in r.text and "<?" not in r.text and "?>" not in r.text
+
+
+def test_u414_epub_il_resto_del_testo_non_cambia(tmp_path, assets):
+    epub_minimo(tmp_path / "l.epub", png_minimo())
+    r = to_markdown(tmp_path / "l.epub", assets, SLUG, "l.epub")
+    assert "# Capitolo uno" in r.text and "Testo del Capitolo uno." in r.text
+    assert "# Capitolo due" in r.text and "Testo del Capitolo due." in r.text
+    assert "![schema](images/fig_0001.png)" in r.text
+
+
+def test_u415_epub_con_dichiarazione_dentro_al_corpo_e_testo_con_punti_interrogativi(tmp_path, assets):
+    from ebooklib import epub
+
+    libro = epub.EpubBook()
+    libro.set_identifier("id")
+    libro.set_title("T")
+    libro.set_language("it")
+    cap = epub.EpubHtml(title="C", file_name="c.xhtml", lang="it")
+    cap.content = "<h1>Titolo</h1><p>Davvero? Sì <?pi dati?> e basta?</p>"
+    libro.add_item(cap)
+    libro.toc = (cap,)
+    libro.add_item(epub.EpubNcx())
+    libro.add_item(epub.EpubNav())
+    libro.spine = ["nav", cap]
+    epub.write_epub(str(tmp_path / "l.epub"), libro)
+    r = to_markdown(tmp_path / "l.epub", assets, SLUG, "l.epub")
+    assert "Davvero?" in r.text and "e basta?" in r.text
+    assert "dati" not in r.text and "<?" not in r.text
+
+
 def test_estensione_non_supportata(tmp_path, assets):
     (tmp_path / "x.xyz").write_text("a")
     with pytest.raises(ConvertError, match="non supportato"):

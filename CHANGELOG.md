@@ -11,6 +11,10 @@ Work towards 0.2.0 (the workflow: `status`, `run-tests`, skills, agents and rule
 - **Command line** (`scripts/limet.py`, `limet2/cli.py`), change 0004-ciclo-limet: one entry point for `status`, `run-tests`, `pr` (standard library only, no environment needed) and `doctor` (runs in the plugin venv; a missing environment is exit 2 with the setup command).
 - **Agent instructions** (`limet2/instructions.py`, `limet.py instructions --project <slug> --target copilot|agents`): writes one marked block in `.github/copilot-instructions.md` or `AGENTS.md` with the MCP tools to use and the rules R1…R9; the rest of the file is untouched and a second run updates the block instead of duplicating it. The block holds no absolute paths and no old commands.
 
+### Fixed
+
+- **EPUB conversion**: the text extracted from an EPUB no longer starts with the `xml version=…` residue of the XML declaration.
+
 ## [0.1.0] - 2026-12-18 (pre-release: foundation)
 
 First pre-release. It contains the foundation only: setup, hooks and guardrails, and the CEREBRO, Graphify and DB MCP servers. The LIMET workflow (skills, agents, dashboard) is not included yet.
