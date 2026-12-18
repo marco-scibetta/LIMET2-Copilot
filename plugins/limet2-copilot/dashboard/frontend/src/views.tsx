@@ -1,6 +1,9 @@
 import type { ReactElement } from "react";
 import { useApp } from "./context";
 import type { Page } from "./router";
+import Home from "./views/Home";
+import New from "./views/New";
+import Search from "./views/Search";
 
 function Soon({ page }: { page: Page }) {
   const { t } = useApp();
@@ -13,7 +16,7 @@ function Soon({ page }: { page: Page }) {
 }
 
 /** Views are plugged in here by the later frontend tasks. */
-export const VIEWS: Partial<Record<Page, () => ReactElement>> = {};
+export const VIEWS: Partial<Record<Page, () => ReactElement>> = { home: Home, nuovo: New, cerca: Search };
 
 export function viewFor(page: Page): ReactElement {
   const View = VIEWS[page];

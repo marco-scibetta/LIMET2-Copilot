@@ -14,6 +14,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 - API dei contenuti della dashboard (T69): ricerca nella knowledge base e negli artefatti, albero e lettura dei documenti LIMET (confinata), stato del ciclo e sessioni di Copilot CLI del progetto.
 - Comando `dashboard` (T70): avvia la dashboard locale come processo staccato, la riusa se è già attiva e la ferma con `--stop`; la skill `limet-dashboard` lo lancia e mostra l'URL.
 - Guscio del frontend della dashboard (T71): React + Vite + TypeScript, token di sessione, routing a hash, IT/EN, tema grafite e smeraldo, senza risorse esterne; build committata in `dashboard/dist/`.
+- Viste Home, Nuovo e Cerca della dashboard (T72): casella di comando che prepara il comando Copilot da copiare (PowerShell e bash, Copilot CLI e VS Code), procedura guidata per un nuovo progetto, ricerca nella knowledge base e negli artefatti.
 - Comandi `init`, `reindex --mode incremental|force|clean`, `graphify` e `ollama-pull` di `limet.py`, con fase e avanzamento n/N; pronti per essere eseguiti come job dalla dashboard (0005 T63).
 - Background job store (`limet2.jobs`): state file, incremental log, one active job per project, tree cancellation, recovery after a restart, retention of the last 20 jobs (T62).
 - Project flag `analyze` (bool, default false) in the project schema (CFG-03); `cerebro.py projects list` shows it and the `limet-analyze` skill reads it from there (T61).
