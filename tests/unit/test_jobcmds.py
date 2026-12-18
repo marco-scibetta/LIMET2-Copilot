@@ -143,7 +143,7 @@ def test_u508_init_registra_scrive_istruzioni_e_indicizza(amb, job_dir, capsys):
     assert "1 file" in capsys.readouterr().out 
 
 
-def test_u509_init_duplicato_e_root_inesistente_sono_errori_d_uso(amb, capsys):
+def test_u508b_init_duplicato_e_root_inesistente_sono_errori_d_uso(amb, capsys):
     amb.progetto("p")
     assert run(amb, "init", "p", "--root", str(amb.tmp / "root_p")) == 2
     assert run(amb, "init", "x", "--root", str(amb.tmp / "non-esiste")) == 2
