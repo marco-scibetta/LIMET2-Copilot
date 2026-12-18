@@ -1,0 +1,1 @@
+{"sessionId": "11111111-2222-3333-4444-555555555555", "timestamp": 1797000001000, "cwd": "C:\\Users\\x\\proj è prova", "toolCallId": "call_2", "toolName": "apply_patch", "toolArgs": "*** Begin Patch\n*** Add File: b.txt\n+hi\n*** Update File: c.txt\n@@\n-old\n+new\n*** End Patch", "toolResult": {"resultType": "success", "textResultForLlm": "Done"}}

@@ -1,0 +1,1 @@
+{"session_id": "11111111-2222-3333-4444-555555555555", "cwd": "C:\\Users\\x\\proj è prova", "hook_event_name": "PostToolUse", "tool_name": "Edit", "tool_input": {"file_path": "C:\\Users\\x\\proj è prova\\a.txt", "old_string": "a", "new_string": "b"}, "tool_result": {"result_type": "success", "result": "ok"}}

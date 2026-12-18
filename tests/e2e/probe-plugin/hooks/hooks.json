@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "r=\"${COPILOT_PLUGIN_ROOT:-${PLUGIN_ROOT:-$(dirname \"$COPILOT_HOOK_DIR\")}}\"; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" sessionStart hr; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r) { $r = $env:PLUGIN_ROOT }; if (-not $r) { $r = Split-Path $env:COPILOT_HOOK_DIR }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" sessionStart hr; exit 0",
+        "timeoutSec": 20
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "r=\"${COPILOT_PLUGIN_ROOT:-${PLUGIN_ROOT:-$(dirname \"$COPILOT_HOOK_DIR\")}}\"; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" userPromptSubmitted hr; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r) { $r = $env:PLUGIN_ROOT }; if (-not $r) { $r = Split-Path $env:COPILOT_HOOK_DIR }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" userPromptSubmitted hr; exit 0",
+        "timeoutSec": 20
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "r=\"${COPILOT_PLUGIN_ROOT:-${PLUGIN_ROOT:-$(dirname \"$COPILOT_HOOK_DIR\")}}\"; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" preToolUse hr; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r) { $r = $env:PLUGIN_ROOT }; if (-not $r) { $r = Split-Path $env:COPILOT_HOOK_DIR }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" preToolUse hr; exit 0",
+        "timeoutSec": 20,
+        "matcher": ".*"
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "r=\"${COPILOT_PLUGIN_ROOT:-${PLUGIN_ROOT:-$(dirname \"$COPILOT_HOOK_DIR\")}}\"; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" postToolUse hr; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r) { $r = $env:PLUGIN_ROOT }; if (-not $r) { $r = Split-Path $env:COPILOT_HOOK_DIR }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" postToolUse hr; exit 0",
+        "timeoutSec": 20,
+        "matcher": ".*"
+      }
+    ],
+    "preCompact": [
+      {
+        "type": "command",
+        "bash": "r=\"${COPILOT_PLUGIN_ROOT:-${PLUGIN_ROOT:-$(dirname \"$COPILOT_HOOK_DIR\")}}\"; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" preCompact hr; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r) { $r = $env:PLUGIN_ROOT }; if (-not $r) { $r = Split-Path $env:COPILOT_HOOK_DIR }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" preCompact hr; exit 0",
+        "timeoutSec": 20
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "r=\"${COPILOT_PLUGIN_ROOT:-${PLUGIN_ROOT:-$(dirname \"$COPILOT_HOOK_DIR\")}}\"; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" sessionEnd hr; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r) { $r = $env:PLUGIN_ROOT }; if (-not $r) { $r = Split-Path $env:COPILOT_HOOK_DIR }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/probe_hook.py\" sessionEnd hr; exit 0",
+        "timeoutSec": 20
+      }
+    ]
+  }
+}

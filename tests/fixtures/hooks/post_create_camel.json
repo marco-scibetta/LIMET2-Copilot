@@ -1,0 +1,1 @@
+{"sessionId": "11111111-2222-3333-4444-555555555555", "timestamp": 1797000000000, "cwd": "C:\\Users\\x\\proj è prova", "toolCallId": "call_1", "toolName": "create", "toolArgs": {"path": "C:\\Users\\x\\proj è prova\\a.txt", "file_text": "hello"}, "toolResult": {"resultType": "success", "textResultForLlm": "Created file"}}
