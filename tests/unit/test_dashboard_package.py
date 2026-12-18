@@ -1,4 +1,4 @@
-"""U687-U692, U705-U706, U716, U722, U726-U727, U733: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
+"""U687-U692, U705-U706, U716, U722, U726-U727, U733, U741-U744: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
 
 import json
 import re
@@ -170,3 +170,57 @@ def test_u733_impostazioni_ha_elenco_sezioni_a_sinistra_campi_a_due_colonne_e_ba
     assert 'className="sidenav"' in sorgente
     assert 'className="savebar"' in sorgente
     assert 'className="tabs"' not in sorgente
+
+def _luminanza(esadecimale: str) -> float:
+    canali = [int(esadecimale[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    lineari = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canali]
+    return 0.2126 * lineari[0] + 0.7152 * lineari[1] + 0.0722 * lineari[2]
+
+
+def _contrasto(a: str, b: str) -> float:
+    chiaro, scuro = sorted((_luminanza(a), _luminanza(b)), reverse=True)
+    return (chiaro + 0.05) / (scuro + 0.05)
+
+
+def _token(css: str, nome: str) -> str:
+    trovato = re.search(rf"--{nome}:\s*(#[0-9a-fA-F]{{6}})\s*;", css)
+    assert trovato, f"manca il token --{nome}"
+    return trovato.group(1)
+
+
+def test_u741_i_colori_del_testo_hanno_contrasto_aa_su_ogni_sfondo():
+    css = (FRONTEND / "src" / "theme.css").read_text(encoding="utf-8")
+    sfondi = [_token(css, n) for n in ("bg", "bg-sidebar", "surface", "surface-2")]
+    for primo_piano in ("text", "text-muted", "accent", "accent-hover", "warning", "danger", "info"):
+        for sfondo in sfondi:
+            assert _contrasto(_token(css, primo_piano), sfondo) >= 4.5, f"--{primo_piano} su {sfondo}"
+
+
+def test_u742_il_calcolo_del_contrasto_e_corretto():
+    assert round(_contrasto("#000000", "#ffffff"), 2) == 21.0
+    assert _contrasto("#777777", "#777777") == 1.0
+    assert _contrasto("#767676", "#ffffff") >= 4.5 > _contrasto("#777777", "#ffffff")
+
+
+def _chiavi_e_segnaposto(blocco: str) -> dict[str, set[str]]:
+    voci = re.findall(r'^\s*"([^"]+)":\s*"((?:[^"\\]|\\.)*)",?\s*$', blocco, flags=re.M)
+    return {chiave: set(re.findall(r"\{(\w+)\}", testo)) for chiave, testo in voci}
+
+
+def test_u743_testi_it_ed_en_hanno_le_stesse_chiavi_e_gli_stessi_segnaposto():
+    sorgente = (FRONTEND / "src" / "i18n.ts").read_text(encoding="utf-8").replace("\r\n", "\n")
+    it = _chiavi_e_segnaposto(sorgente.split("const it = {", 1)[1].split("} as const;", 1)[0])
+    en = _chiavi_e_segnaposto(sorgente.split("const en: Dictionary = {", 1)[1].split("\n};", 1)[0])
+    assert len(it) > 200
+    assert it.keys() == en.keys()
+    assert {k for k in it if it[k] != en[k]} == set()
+
+
+def test_u744_la_pagina_non_ha_larghezze_massime_fisse_e_ha_i_punti_di_rottura():
+    css = (FRONTEND / "src" / "theme.css").read_text(encoding="utf-8")
+    regole = _regole(css)
+    for selettore in (".page-stack", ".home", ".home-grid", ".tiles", ".settings", ".split-pane", ".two-col", ".cards"):
+        assert selettore in regole, selettore
+        assert "max-width" not in regole[selettore], selettore
+    assert "prefers-reduced-motion: reduce" in css
+    assert "(max-width: 900px)" in css

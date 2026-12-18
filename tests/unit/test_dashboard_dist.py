@@ -27,7 +27,7 @@ PALETTE = {
     "--accent": "#22c55e",
     "--accent-hover": "#4ade80",
     "--warning": "#f59e0b",
-    "--danger": "#ef4444",
+    "--danger": "#f87171",
     "--info": "#38bdf8",
 }
 
