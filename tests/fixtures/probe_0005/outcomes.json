@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-18",
+  "vite_build": {
+    "deterministic_same_machine": true,
+    "cross_os_verified": false,
+    "toolchain": {"node": "24.14.0", "npm": "11.9.0", "vite": "8.4.3", "react": "19.3.1", "typescript": "7.0.2"},
+    "decision": "commit dist/, pin versions with package-lock.json, CI compares a rebuild on Ubuntu with the committed dist/ and falls back to a warning if hashes differ"
+  },
+  "sessions_list": {
+    "command": ["copilot", "sessions", "list", "--json", "--cwd", "<path>", "--limit", "<N>"],
+    "root_key": "sessions",
+    "required_keys": ["source", "resumeId", "taskId", "name", "createdAt", "modifiedAt", "cwd", "repository", "branch"],
+    "nullable_keys": ["taskId", "repository", "branch"],
+    "order": "modifiedAt descending",
+    "empty_list_exit_code": 0
+  },
+  "detached_start_windows": {
+    "creationflags": ["DETACHED_PROCESS", "CREATE_NEW_PROCESS_GROUP", "CREATE_NO_WINDOW"],
+    "stdio": "DEVNULL",
+    "survives_parent_exit": true
+  }
+}

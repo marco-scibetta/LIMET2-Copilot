@@ -4,6 +4,10 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ## [Unreleased]
 
+### Added
+
+- Change 0005 (dashboard): probe fixtures and tests (T60) pinning the `copilot sessions list --json` format, the detached start on Windows and the frontend build facts.
+
 ## [0.2.0] - 2026-12-18 (pre-release: workflow)
 
 The LIMET workflow: command line (`status`, `run-tests`, `pr`, `doctor`), instruction block with rules R1…R9, agents and skills. The dashboard is not included yet (planned for 0.3.0).
