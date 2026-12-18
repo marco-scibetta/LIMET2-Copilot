@@ -13,6 +13,7 @@ Work towards 0.2.0 (the workflow: `status`, `run-tests`, skills, agents and rule
 - **Always-on rules** (`rules/limet-rules.md`): R1…R9, same text as the instruction block; `doctor` now warns when a project has no up-to-date instruction block, with the command to run.
 - **Agents** (`com.github.copilot/agents/`): `limet-writer`, `limet-gate` (read-only, returns a pass/fail verdict) and `limet-analyzer`; none has `execute` and none pins a model.
 - **Cycle skills** (`skills/`): `limet-new`, `limet-task`, `limet-test`, `limet-bug`, `limet-archive`, invoked as `/limet2-copilot:<skill>`. A task becomes done only after a `limet-gate` pass, tests are run by the user, and archiving stops when a task or a test outcome is missing.
+- **Support skills** (skills/): limet-analyze, limet-cerebro, limet-doctor, limet-status, limet-pr, limet-setup, limet-dashboard. The last three are manual-only; the dashboard skill answers disponibile dalla 0005 until the command exists.
 
 ### Fixed
 
