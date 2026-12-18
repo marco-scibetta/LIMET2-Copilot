@@ -22,6 +22,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 - Dashboard, Artifacts view (T73): cycle tree with progress and missing documents, safe Markdown viewer, sidebar panel with active changes, recent Copilot sessions (hidden when unavailable) and a closable status box.
 - Dashboard, Integrations and Other views (T74): service cards (Qdrant start/stop/restart, Ollama model pull, Graphify, database, environment, repositories, Copilot CLI) and maintenance tabs (Re-index with confirmation above the time threshold, Analyze, Diagnostics, Setup, Jobs with live log, cancel and 20-job history, About).
+- Dashboard, Settings view (T75): every section generated from the server schema with a diff preview, restart and "Re-index force" warnings, write-only secrets, connection tests, and export, import and backup restore of the configuration.
 ## [0.2.0] - 2026-12-18 (pre-release: workflow)
 
 The LIMET workflow: command line (`status`, `run-tests`, `pr`, `doctor`), instruction block with rules R1…R9, agents and skills. The dashboard is not included yet (planned for 0.3.0).

@@ -98,3 +98,8 @@ progress { width: 100%; accent-color: var(--accent); }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .tabs a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
 .joblog { max-height: 50vh; overflow: auto; white-space: pre-wrap; }
+
+.field { margin: 10px 0; }
+.field input[type=text], .field input[type=number], .field input[type=password], .field textarea { min-width: 280px; }
+.warn { color: var(--warning); }
+textarea { font-family: var(--mono, monospace); width: 100%; max-width: 640px; }

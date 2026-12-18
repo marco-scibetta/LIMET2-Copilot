@@ -44,7 +44,7 @@ export function describeFailure(status: number, body: unknown): ApiFailure {
 type Fetcher = (input: string, init?: RequestInit) => Promise<Response>;
 
 export function createClient(store: KeyValueStore, fetcher: Fetcher = (i, n) => fetch(i, n)) {
-  async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  async function call<T>(method: string, path: string, body?: unknown, asText = false): Promise<T> {
     const headers: Record<string, string> = { "X-Limet-Token": readToken(store) };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     let response: Response;
@@ -53,6 +53,7 @@ export function createClient(store: KeyValueStore, fetcher: Fetcher = (i, n) => 
     } catch (error) {
       throw new ApiError({ status: 0, errore: "Dashboard non raggiungibile", causa: String(error), rimedio: "Riavvia la dashboard con limet-dashboard" });
     }
+    if (asText && response.ok) return (await response.text()) as T;
     let payload: unknown = null;
     try {
       payload = await response.json();
@@ -64,6 +65,7 @@ export function createClient(store: KeyValueStore, fetcher: Fetcher = (i, n) => 
   }
   return {
     get: <T>(path: string) => call<T>("GET", path),
+    getText: (path: string) => call<string>("GET", path, undefined, true),
     post: <T>(path: string, body?: unknown) => call<T>("POST", path, body ?? {}),
     put: <T>(path: string, body: unknown) => call<T>("PUT", path, body),
     del: <T>(path: string) => call<T>("DELETE", path),
