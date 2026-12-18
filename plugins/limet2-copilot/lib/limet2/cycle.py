@@ -29,6 +29,7 @@ _STATUS_HEADERS = ("stato", "status")
 _STATUS_RE = re.compile(r"^(pending|in[_ -]progress|blocked|done)\b", re.IGNORECASE)
 _SECTION_RE = re.compile(r"^##\s+(registro modifiche|change\s*log)\s*$", re.IGNORECASE)
 _SEPARATOR_RE = re.compile(r"^\s*:?-{1,}:?\s*$")
+TEST_OUTCOME_RE = re.compile(r"^\W*Test outcome\b[^\n]*?\b(OK|FAIL)\b", re.IGNORECASE | re.MULTILINE)
 
 
 class LockTimeout(Exception):
@@ -61,6 +62,39 @@ def find_active_task_list(root: Path) -> Path | None:
         return best[2]
     fallback = root / "limet" / "TASK_LIST.md"
     return fallback if fallback.is_file() else None
+
+
+def list_task_lists(root: Path) -> list[Path]:
+    """All ``limet/changes/*/TASK_LIST.md``, most recently modified first (same order as ``find_active_task_list``)."""
+    keyed: list[tuple[float, str, Path]] = []
+    try:
+        candidates = list((Path(root) / "limet" / "changes").glob("*/TASK_LIST.md"))
+    except OSError:
+        candidates = []
+    for path in candidates:
+        try:
+            keyed.append((path.stat().st_mtime, path.parent.name, path))
+        except OSError:
+            continue
+    keyed.sort(key=lambda k: k[:2], reverse=True)
+    return [k[2] for k in keyed]
+
+
+def cycle_documents(folder: Path) -> list[str]:
+    """Names of the Markdown documents present in a cycle folder, sorted."""
+    try:
+        return sorted(p.name for p in Path(folder).glob("*.md") if p.is_file())
+    except OSError:
+        return []
+
+
+def last_test_outcome(folder: Path) -> str | None:
+    """``ok`` or ``fail`` from the last ``Test outcome … OK|FAIL`` line of TEST_EXECUTION.md, else None."""
+    text = read_text(Path(folder) / "TEST_EXECUTION.md")
+    if text is None:
+        return None
+    found = TEST_OUTCOME_RE.findall(text)
+    return found[-1].lower() if found else None
 
 
 def read_text(path: Path) -> str | None:
