@@ -11,6 +11,7 @@ Work towards 0.2.0 (the workflow: `status`, `run-tests`, skills, agents and rule
 - **Command line** (`scripts/limet.py`, `limet2/cli.py`), change 0004-ciclo-limet: one entry point for `status`, `run-tests`, `pr` (standard library only, no environment needed) and `doctor` (runs in the plugin venv; a missing environment is exit 2 with the setup command).
 - **Agent instructions** (`limet2/instructions.py`, `limet.py instructions --project <slug> --target copilot|agents`): writes one marked block in `.github/copilot-instructions.md` or `AGENTS.md` with the MCP tools to use and the rules R1…R9; the rest of the file is untouched and a second run updates the block instead of duplicating it. The block holds no absolute paths and no old commands.
 - **Always-on rules** (`rules/limet-rules.md`): R1…R9, same text as the instruction block; `doctor` now warns when a project has no up-to-date instruction block, with the command to run.
+- **Agents** (`com.github.copilot/agents/`): `limet-writer`, `limet-gate` (read-only, returns a pass/fail verdict) and `limet-analyzer`; none has `execute` and none pins a model.
 
 ### Fixed
 
