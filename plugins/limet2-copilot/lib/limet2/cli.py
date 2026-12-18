@@ -23,7 +23,7 @@ EXIT_OK = 0
 EXIT_USAGE = 2
 MODULE = "limet2.cli"
 LOCAL_COMMANDS = ("run-tests", "status", "pr", "instructions")
-VENV_COMMANDS = ("doctor", "init", "reindex", "graphify", "ollama-pull")
+VENV_COMMANDS = ("doctor", "init", "reindex", "graphify", "ollama-pull", "dashboard")
 COMMANDS = LOCAL_COMMANDS + VENV_COMMANDS
 USAGE = "usage: limet.py <command> [options]\ncommands: " + ", ".join(COMMANDS)
 
@@ -120,6 +120,12 @@ def _instructions(args: list[str], cwd: Path) -> int:
     return instructions.main(rest, Path(projects[chosen]["root"]), chosen)
 
 
+def _dashboard(args: list[str], cwd: Path) -> int:
+    from limet2 import launch
+
+    return launch.main(args, cwd)
+
+
 def _job_command(name: str) -> Callable[[list[str], Path], int]:
     def run(args: list[str], cwd: Path) -> int:
         from limet2 import jobcmds
@@ -139,6 +145,7 @@ HANDLERS: dict[str, Callable[[list[str], Path], int]] = {
     "reindex": _job_command("reindex"),
     "graphify": _job_command("graphify"),
     "ollama-pull": _job_command("ollama-pull"),
+    "dashboard": _dashboard,
 }
 
 

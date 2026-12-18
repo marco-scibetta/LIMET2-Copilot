@@ -102,9 +102,10 @@ def test_u448_limet_analyze_chiede_conferma_se_il_flag_e_falso_prima_di_agire():
     assert text.index("ask the user to confirm") < text.index("limet2-copilot:limet-analyzer")
 
 
-def test_u449_limet_dashboard_risponde_disponibile_dalla_0005():
+def test_u449_limet_dashboard_avvia_il_comando_e_mostra_l_url():
     text = read("limet-dashboard")
-    assert '"disponibile dalla 0005"' in text
+    assert 'disponibile dalla 0005' not in text
+    assert 'exits with 2' in text and '--stop' in text
     assert "<plugin>/scripts/limet.py\" dashboard" in text
 
 
