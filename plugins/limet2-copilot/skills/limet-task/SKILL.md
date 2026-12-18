@@ -5,7 +5,7 @@ description: Implement the next task of the active LIMET cycle, from the brief t
 
 Work on one task at a time. Documents are written in the language configured for the project (R9).
 
-Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugin>/scripts/limet.py" <command>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder.
+Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugin>/scripts/limet.py" <command>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder, and never change directory: the command runs in the user's project folder.
 
 1. Read the active cycle with `status` and take the next open task of `TASK_LIST.md` (or the one the user names). If you do not know which task you are on, run `status`, never guess.
 2. Present the brief: the task, the requirement it serves, the files you expect to touch and the planned verification.

@@ -126,3 +126,24 @@ def test_u452_limet_cerebro_e_status_non_modificano_senza_richiesta():
     assert "only after the user asks" in read("limet-cerebro")
     assert "Read-only" in read("limet-status")
     assert "limet2-copilot:limet-new" in read("limet-status")
+
+
+# --- findings of the real Copilot CLI run (T58) -------------------------------------------------
+
+COMMAND_SKILLS = [
+    "limet-new", "limet-task", "limet-test", "limet-bug", "limet-archive",
+    "limet-cerebro", "limet-doctor", "limet-status", "limet-pr", "limet-setup", "limet-dashboard",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("name", COMMAND_SKILLS)
+def test_skill_con_comandi_vieta_il_cambio_di_cartella(name):
+    testo = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+    assert "never change directory" in testo, f"{name}: the model moved to the plugin folder and read the wrong project"
+
+
+def test_limet_new_crea_la_cartella_prima_dello_scrittore():
+    testo = (SKILLS / "limet-new" / "SKILL.md").read_text(encoding="utf-8")
+    passo = next(r for r in testo.splitlines() if r.startswith("7."))
+    assert passo.index("Create the folder") < passo.index("limet-writer") < passo.index("delegate")
+    assert "cannot create folders" in passo

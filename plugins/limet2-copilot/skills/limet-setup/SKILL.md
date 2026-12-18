@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Manage the installation. Documents are written in the language configured for the project (R9).
 
-Run commands only in the form `uv run --no-project --no-config --managed-python --python 3.12 "<plugin>/scripts/setup.py" <option>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder.
+Run commands only in the form `uv run --no-project --no-config --managed-python --python 3.12 "<plugin>/scripts/setup.py" <option>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder, and never change directory: the command runs in the user's project folder.
 
 1. Start with `--check`: it changes nothing. Report what is missing.
 2. `--sync` and `--repair` change the installation: show the command and run it only after the user approves it.

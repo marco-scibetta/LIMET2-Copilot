@@ -7,7 +7,7 @@ Plan and record tests. Documents are written in the language configured for the 
 
 Templates are bundled in `<plugin>/skills/limet-test/templates/<language>/` (`it` or `en`, the project language): `TEST_PLAN`, `TEST_EXECUTION` and `E2E_VERIFICATION`, each as `<NAME>_TEMPLATE.md`. Keep their headings and fields.
 
-Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugin>/scripts/limet.py" <command>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder.
+Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugin>/scripts/limet.py" <command>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder, and never change directory: the command runs in the user's project folder.
 
 1. Write or update `TEST_PLAN.md` (from `TEST_PLAN_TEMPLATE.md`) with, for each task, the cases that verify it, including missing, empty and invalid inputs and not only the happy path.
 2. Review each test before declaring it complete: which single plausible alteration of the production code would make no test fail? If one exists, a test is missing. Check that every assert can fail for its stated reason and that no expected value is derived from the object under test. Report the outcome of this review.
