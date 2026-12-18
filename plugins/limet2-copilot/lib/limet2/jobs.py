@@ -194,7 +194,7 @@ class JobStore:
         if (_read_json(path) or {}).get("id") == job_id:
             path.unlink(missing_ok=True)
 
-    def start(self, kind: str, project: str | None, argv: Sequence[str], *, cwd: Path | None = None) -> dict[str, Any]:
+    def start(self, kind: str, project: str | None, argv: Sequence[str], *, cwd: Path | None = None, env: Mapping[str, str] | None = None) -> dict[str, Any]:
         """Start ``argv`` (a list, never a shell string) as a job. One active job per project."""
         if not argv or not all(isinstance(a, str) for a in argv):
             raise JobError("argv: elenco non vuoto di stringhe")
@@ -208,7 +208,7 @@ class JobStore:
                 job = {"id": job_id, "tipo": kind, "progetto": project, "stato": QUEUED, "inizio": _now(),
                        "fine": None, "codice": None, "pid": None, "lock": key}
                 self._save(folder, job)
-                env = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8", **{ENV_JOB_DIR: str(folder)})
+                env = dict(env if env is not None else os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8", **{ENV_JOB_DIR: str(folder)})
                 kwargs: dict[str, Any] = {}
                 if os.name == "nt":
                     kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
