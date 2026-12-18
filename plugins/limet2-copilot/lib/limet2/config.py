@@ -156,6 +156,11 @@ def _coerce_env(key: str, spec: Key, text: str) -> Any:
     return text
 
 
+def file_values(home: Path) -> dict[str, Any]:
+    """The flat values stored in ``config.yaml`` (no defaults, no variables)."""
+    return _read_file(home_mod.paths(home).config)[0]
+
+
 def load(home: Path) -> Config:
     """Return the effective configuration of ``home``."""
     p = home_mod.paths(home)

@@ -93,6 +93,17 @@ def add(home: Path, project: Mapping[str, Any]) -> str:
     return slug
 
 
+def update(home: Path, slug: str, changes: Mapping[str, Any]) -> None:
+    """Change flat keys of a registered project; the whole entry is validated again before it is written."""
+    registry = load(home)
+    if slug not in registry:
+        raise RegistryError(f"progetto sconosciuto: {slug}")
+    flat = flatten(registry[slug])
+    flat.update(flatten(changes))
+    registry[slug] = unflatten(_check_project(flat))
+    save(home, registry)
+
+
 def remove(home: Path, slug: str) -> None:
     """Remove a project and the links that point to it. The Qdrant collection is never touched."""
     registry = load(home)

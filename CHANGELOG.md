@@ -7,6 +7,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 ### Added
 
 - Backend della dashboard locale (`limet2.dashboard`): token, controllo `Host`, nessun CORS, percorsi confinati, errori `{errore, causa, rimedio}`, `GET /api/health` e file statici (0005 T64).
+- API impostazioni della dashboard (T65): lettura con origine, modifica validata con anteprima e backup, segreti in sola scrittura, test dei servizi, esportazione/importazione e ripristino dei backup.
 - Comandi `init`, `reindex --mode incremental|force|clean`, `graphify` e `ollama-pull` di `limet.py`, con fase e avanzamento n/N; pronti per essere eseguiti come job dalla dashboard (0005 T63).
 - Background job store (`limet2.jobs`): state file, incremental log, one active job per project, tree cancellation, recovery after a restart, retention of the last 20 jobs (T62).
 - Project flag `analyze` (bool, default false) in the project schema (CFG-03); `cerebro.py projects list` shows it and the `limet-analyze` skill reads it from there (T61).
