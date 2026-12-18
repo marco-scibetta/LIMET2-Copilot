@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError, createClient, type KeyValueStore } from "./api";
-import { changeSet, envOverrides, type Field, hasTest, isProjectSection, needsReindex, needsRestart, parseDraft, type SaveAnswer, secretOwner, showValue, tabOf, toDraft } from "./settings";
+import { changeCount, changeSet, envOverrides, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, parseDraft, type SaveAnswer, secretOwner, showValue, tabOf, toDraft } from "./settings";
 
 const f = (chiave: string, tipo: Field["tipo"], valore: unknown, extra: Partial<Field> = {}): Field => ({ chiave, tipo, riavvio: false, segreto: false, valore, ...extra });
 const answer = (extra: Partial<SaveAnswer> = {}): SaveAnswer => ({ differenze: [], scritto: false, backup: null, riavvio: [], avvisi: [], ...extra });
@@ -110,5 +110,19 @@ describe("client text download", () => {
   it("u686c getText still turns an error body into an ApiError", async () => {
     const client = createClient(store, async () => new Response(JSON.stringify({ errore: "E", causa: "C", rimedio: "R" }), { status: 500 }));
     await expect(client.getText("/x")).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe("grouping and change count", () => {
+  const f = (chiave: string): Field => ({ chiave, tipo: "str", riavvio: false, segreto: false });
+  it("u731 groups by area before the first dot, keeping first-seen order", () => {
+    const groups = groupByArea([f("db.host"), f("qdrant.url"), f("db.port"), f("plain")]);
+    expect(groups.map((g) => g.area)).toEqual(["db", "qdrant", ""]);
+    expect(groups[0].campi.map((x) => x.chiave)).toEqual(["db.host", "db.port"]);
+    expect(groupByArea([])).toEqual([]);
+  });
+  it("u732 the change count adds changed and unparsable drafts", () => {
+    expect(changeCount({ values: {}, invalid: [] })).toBe(0);
+    expect(changeCount({ values: { a: 1, b: 2 }, invalid: ["c"] })).toBe(3);
   });
 });

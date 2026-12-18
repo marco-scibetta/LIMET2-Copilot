@@ -84,3 +84,19 @@ export const needsReindex = (answer: SaveAnswer): boolean => answer.avvisi.some(
 export function envOverrides(fields: Field[]): Field[] {
   return fields.filter((f) => f.origine === "variabile");
 }
+
+export interface Group { area: string; campi: Field[] }
+
+/** Fields grouped by the area before the first dot of the key, in the order the server sent them. */
+export function groupByArea(fields: Field[]): Group[] {
+  const groups: Group[] = [];
+  for (const f of fields) {
+    const area = f.chiave.includes(".") ? f.chiave.split(".")[0] : "";
+    const group = groups.find((g) => g.area === area);
+    if (group) group.campi.push(f); else groups.push({ area, campi: [f] });
+  }
+  return groups;
+}
+
+/** Drafts that differ from the stored values, plus the ones that cannot be parsed yet. */
+export const changeCount = (set: ChangeSet): number => Object.keys(set.values).length + set.invalid.length;

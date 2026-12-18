@@ -1,4 +1,4 @@
-"""U687-U692, U705-U706, U716, U722, U726-U727: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
+"""U687-U692, U705-U706, U716, U722, U726-U727, U733: la build del frontend nel pacchetto e il passo Node della CI (T76, DB-09)."""
 
 import json
 import re
@@ -158,3 +158,15 @@ def test_u726_altro_usa_tab_segmentati_e_log_a_tutta_altezza():
 def test_u727_integrazioni_ordina_le_schede_per_gravita():
     sorgente = (FRONTEND / "src" / "views" / "Integrations.tsx").read_text(encoding="utf-8")
     assert "bySeverity(entries)" in sorgente
+
+def test_u733_impostazioni_ha_elenco_sezioni_a_sinistra_campi_a_due_colonne_e_barra_di_salvataggio():
+    regole = _regole((FRONTEND / "src" / "theme.css").read_text(encoding="utf-8"))
+    assert "180px" in regole[".settings"]
+    assert "repeat(2, minmax(0, 1fr))" in regole[".field-grid"]
+    assert "position: sticky" in regole[".savebar"]
+    assert "position: sticky" in regole[".sidenav"]
+    assert "max-width" not in regole[".settings"]
+    sorgente = (FRONTEND / "src" / "views" / "Settings.tsx").read_text(encoding="utf-8")
+    assert 'className="sidenav"' in sorgente
+    assert 'className="savebar"' in sorgente
+    assert 'className="tabs"' not in sorgente

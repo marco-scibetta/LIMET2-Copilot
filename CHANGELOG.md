@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- Dashboard (T83): Settings has a section list on the left, fields grouped by area in two columns, and a sticky save bar showing the number of unsaved changes with a discard button.
 - Dashboard (T82): Integrations cards are sorted by severity (problems first); Other uses segmented tabs, shows the latest jobs beside the Re-index and Analyze forms, and the job log fills the viewport height.
 - Dashboard (T81): Search and Artifacts show the list and a preview side by side under a single-row toolbar; Artifacts can be filtered by text and by state.
 - Dashboard (T80): the Home is now a project panel: status tiles (chunks, last re-index, Qdrant, Ollama, jobs, cycle) that degrade one by one, a one-row command suggester, the LIMET cycle with its next document, recent jobs and Copilot sessions, and a three-step guide when no project is registered.

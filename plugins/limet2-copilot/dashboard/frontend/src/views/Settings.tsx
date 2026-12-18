@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../context";
-import { changeSet, envOverrides, type Field, hasTest, isProjectSection, needsReindex, needsRestart, type SaveAnswer, secretOwner, showValue, TABS, type Tab, tabOf, toDraft } from "../settings";
+import { changeCount, changeSet, envOverrides, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, type SaveAnswer, secretOwner, showValue, TABS, type Tab, tabOf, toDraft } from "../settings";
 
 type Drafts = Record<string, string | boolean>;
 interface Section { campi: Field[]; cartella_dati?: { valore: string; origine: string } }
@@ -74,6 +74,7 @@ function SectionForm({ tab }: { tab: Tab }) {
   const send = (dry: boolean) => client.put<SaveAnswer>(`/api/settings/${tab}${query}${query ? "&" : "?"}dry_run=${dry ? 1 : 0}`, { valori: values })
     .then((a) => { setAnswer(a); if (!dry) load2(a); }, fail);
   const load2 = (a: SaveAnswer) => { client.get<Section>(`/api/settings/${tab}${query}`).then((d) => { setData(d); setAnswer(a); }, fail); };
+  const count = changeCount({ values, invalid });
   const overrides = envOverrides(fields);
   const set = (key: string, value: string | boolean) => { setDrafts({ ...drafts, [key]: value }); setAnswer(null); };
 
@@ -81,25 +82,27 @@ function SectionForm({ tab }: { tab: Tab }) {
     <div>
       {overrides.length > 0 && <p className="warn">{t("cfg.env", { keys: overrides.map((f) => f.variabile).join(", ") })}</p>}
       {data.cartella_dati && <p className="muted">{t("cfg.datafolder")}: <code>{data.cartella_dati.valore}</code> ({data.cartella_dati.origine})</p>}
-      {fields.map((f) => f.segreto
-        ? <SecretRow key={f.chiave} field={f} slug={slug ?? ""} onChange={load} />
-        : (
-          <div className="field" key={f.chiave}>
-            <label htmlFor={f.chiave}><code>{f.chiave}</code></label>
-            {f.tipo === "bool"
-              ? <input id={f.chiave} type="checkbox" checked={drafts[f.chiave] === true} disabled={f.sola_lettura} onChange={(e) => set(f.chiave, e.target.checked)} />
-              : f.tipo === "list[str]"
-                ? <textarea id={f.chiave} rows={3} value={String(drafts[f.chiave] ?? "")} disabled={f.sola_lettura} onChange={(e) => set(f.chiave, e.target.value)} />
-                : <input id={f.chiave} type={f.tipo === "int" ? "number" : "text"} value={String(drafts[f.chiave] ?? "")} disabled={f.sola_lettura} onChange={(e) => set(f.chiave, e.target.value)} />}
-            <span className="muted"> {t("cfg.origin")}: {f.origine}{f.riavvio ? ` · ${t("cfg.needsRestart")}` : ""}{f.sola_lettura ? ` · ${t("cfg.readonly")}` : ""} · {t("cfg.default")}: {showValue(f.predefinito)}</span>
-            {invalid.includes(f.chiave) && <span className="warn" role="alert"> {t("cfg.invalid")}</span>}
+      {groupByArea(fields).map((g) => (
+        <fieldset className="group" key={g.area}>
+          {g.area && <legend>{g.area}</legend>}
+          <div className="field-grid">
+            {g.campi.map((f) => f.segreto
+              ? <SecretRow key={f.chiave} field={f} slug={slug ?? ""} onChange={load} />
+              : (
+                <div className={`field${f.tipo === "list[str]" ? " wide" : ""}`} key={f.chiave}>
+                  <label htmlFor={f.chiave}><code>{f.chiave}</code></label>
+                  {f.tipo === "bool"
+                    ? <input id={f.chiave} type="checkbox" checked={drafts[f.chiave] === true} disabled={f.sola_lettura} onChange={(e) => set(f.chiave, e.target.checked)} />
+                    : f.tipo === "list[str]"
+                      ? <textarea id={f.chiave} rows={3} value={String(drafts[f.chiave] ?? "")} disabled={f.sola_lettura} onChange={(e) => set(f.chiave, e.target.value)} />
+                      : <input id={f.chiave} type={f.tipo === "int" ? "number" : "text"} value={String(drafts[f.chiave] ?? "")} disabled={f.sola_lettura} onChange={(e) => set(f.chiave, e.target.value)} />}
+                  <span className="muted hint">{t("cfg.origin")}: {f.origine}{f.riavvio ? ` · ${t("cfg.needsRestart")}` : ""}{f.sola_lettura ? ` · ${t("cfg.readonly")}` : ""} · {t("cfg.default")}: {showValue(f.predefinito)}</span>
+                  {invalid.includes(f.chiave) && <span className="warn" role="alert"> {t("cfg.invalid")}</span>}
+                </div>
+              ))}
           </div>
-        ))}
-      <div className="quick">
-        <button disabled={invalid.length > 0 || Object.keys(values).length === 0} onClick={() => void send(true)}>{t("cfg.preview.btn")}</button>
-        <button disabled={invalid.length > 0 || Object.keys(values).length === 0} onClick={() => void send(false)}>{t("cfg.save")}</button>
-        {hasTest(tab) && <button onClick={() => client.post<TestAnswer>(`/api/settings/${tab}/test${query}`).then(setTest, fail)}>{t("cfg.test")}</button>}
-      </div>
+        </fieldset>
+      ))}
       {answer && <Preview answer={answer} />}
       {test && (
         <div className="card" role="status">
@@ -107,12 +110,19 @@ function SectionForm({ tab }: { tab: Tab }) {
           <ul>{test.risultati.map((r) => <li key={r.id}><span className={`dot ${r.stato}`} aria-hidden="true" /> {r.id}: {r.causa}{r.rimedio && r.stato !== "ok" ? ` — ${r.rimedio}` : ""}</li>)}</ul>
         </div>
       )}
+      <div className="savebar" role="group" aria-label={t("cfg.save")}>
+        <span className={count > 0 ? "warn" : "muted"} aria-live="polite">{count > 0 ? t("cfg.changes", { n: count }) : t("cfg.changes.none")}</span>
+        <span className="spacer" />
+        {hasTest(tab) && <button onClick={() => client.post<TestAnswer>(`/api/settings/${tab}/test${query}`).then(setTest, fail)}>{t("cfg.test")}</button>}
+        <button disabled={count === 0} onClick={() => { setDrafts(Object.fromEntries(fields.filter((f) => !f.segreto).map((f) => [f.chiave, toDraft(f.tipo, f.valore)]))); setAnswer(null); }}>{t("cfg.discard")}</button>
+        <button disabled={invalid.length > 0 || Object.keys(values).length === 0} onClick={() => void send(true)}>{t("cfg.preview.btn")}</button>
+        <button className="primary" disabled={invalid.length > 0 || Object.keys(values).length === 0} onClick={() => void send(false)}>{t("cfg.save")}</button>
+      </div>
     </div>
   );
 }
 
-function ConfigTools() {
-  const { t, client, alert } = useApp();
+function ConfigTools() {  const { t, client, alert } = useApp();
   const fail = useFail();
   const [yaml, setYaml] = useState("");
   const [diff, setDiff] = useState<SaveAnswer | null>(null);
@@ -155,13 +165,15 @@ export default function Settings() {
   const { t, route, project } = useApp();
   const tab = tabOf(route.path);
   return (
-    <section>
-      <nav className="tabs" aria-label="Impostazioni">
+    <section className="settings">
+      <nav className="sidenav" aria-label={t("cfg.nav")}>
         {TABS.map((s) => (
           <a key={s} href={`#/impostazioni/${s}${project ? `?progetto=${encodeURIComponent(project.slug)}` : ""}`} aria-current={s === tab ? "page" : undefined}>{t(`cfg.tab.${s}` as "cfg.tab.generale")}</a>
         ))}
       </nav>
-      {tab === "configurazione" ? <ConfigTools /> : <SectionForm key={tab + (project?.slug ?? "")} tab={tab} />}
+      <div className="settings-main">
+        {tab === "configurazione" ? <ConfigTools /> : <SectionForm key={tab + (project?.slug ?? "")} tab={tab} />}
+      </div>
     </section>
   );
 }

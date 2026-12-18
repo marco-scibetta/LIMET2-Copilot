@@ -171,3 +171,18 @@ textarea { font-family: var(--mono, monospace); width: 100%; max-width: 640px; }
 .segmented { flex-wrap: wrap; }
 .two-col { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: var(--space-4); align-items: start; }
 @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+.settings { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.sidenav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: var(--space-3); }
+.sidenav a { padding: 8px 12px; border-radius: 6px; color: var(--text); text-decoration: none; }
+.sidenav a[aria-current="page"] { background: var(--accent-dim); color: var(--accent); font-weight: 700; }
+.group { border: 1px solid var(--border); border-radius: 8px; padding: var(--space-3) var(--space-4); margin: 0 0 var(--space-3); }
+.group legend { padding: 0 var(--space-2); font-weight: 700; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); }
+.field-grid .field { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.field-grid .field.wide { grid-column: 1 / -1; }
+.field-grid .field input[type=text], .field-grid .field input[type=number], .field-grid .field input[type=password], .field-grid .field textarea { min-width: 0; width: 100%; box-sizing: border-box; }
+.field-grid .field input[type=checkbox] { align-self: flex-start; }
+.hint { font-size: 0.85em; }
+.savebar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-top: var(--space-3); }
+.savebar .spacer { flex: 1; }
+@media (max-width: 900px) { .settings { grid-template-columns: 1fr; } .sidenav { flex-direction: row; flex-wrap: wrap; position: static; } .field-grid { grid-template-columns: 1fr; } }
