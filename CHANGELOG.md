@@ -10,6 +10,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 - API impostazioni della dashboard (T65): lettura con origine, modifica validata con anteprima e backup, segreti in sola scrittura, test dei servizi, esportazione/importazione e ripristino dei backup.
 - API progetti della dashboard (T66): elenco con chunk e grafo, registrazione, collegamenti, rimozione senza toccare la collection, valori effettivi per progetto, scelta cartelle e apertura delle radici registrate.
 - API job della dashboard (T67): Init, stima, Re-index (un job per progetto, conferma sopra soglia), Graphify e download del modello come job, con elenco, log a offset e annullamento.
+- API di sistema della dashboard (T68): doctor sulla configurazione effettiva, stato di Copilot in sola lettura, controllo del Qdrant del plugin, stato del setup e informazioni.
 - Comandi `init`, `reindex --mode incremental|force|clean`, `graphify` e `ollama-pull` di `limet.py`, con fase e avanzamento n/N; pronti per essere eseguiti come job dalla dashboard (0005 T63).
 - Background job store (`limet2.jobs`): state file, incremental log, one active job per project, tree cancellation, recovery after a restart, retention of the last 20 jobs (T62).
 - Project flag `analyze` (bool, default false) in the project schema (CFG-03); `cerebro.py projects list` shows it and the `limet-analyze` skill reads it from there (T61).
