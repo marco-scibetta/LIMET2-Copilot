@@ -1,0 +1,20 @@
+---
+name: limet-new
+description: Open a new LIMET cycle (feature, refactor or change) with a plan, an open-questions log and a task list. Use when the user wants to start new work on a registered project.
+---
+
+Open a new work cycle. Documents are written in the language configured for the project (R9); these instructions are in English.
+
+Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugin>/scripts/limet.py" <command>`, where `<plugin>` is the plugin root given in the session context. Never use a path relative to the current folder.
+
+1. Identify the project (`--project <slug>` or the folder registered for the current directory). If it is not registered, stop and tell the user to register it.
+2. Ground yourself in the project: search the knowledge base with `cerebro_search` and `project=<slug>` (R4) before proposing anything.
+3. Ask what the work is. Classify it with R5: a bug goes to `/limet2-copilot:limet-bug`, an analysis to `/limet2-copilot:limet-analyze`.
+4. Create `limet/changes/<YYYY-MM-DD>-<slug>/` with the same folder and file names LIMET2 uses, so either plugin can resume the cycle:
+   - a plan from `PLAN_TEMPLATE.md`, or for wide changes a proposal from `CHANGE_PROPOSAL_TEMPLATE.md` plus `SPEC_TEMPLATE.md`;
+   - `TASK_LIST.md` from `TASK_LIST_TEMPLATE.md`, every task with its verification strategy.
+   Use the templates of the project (`limet/templates/`) or, if it has none, the copies bundled with this skill. Keep their headings and fields unchanged.
+5. Every ambiguity becomes a contextual question in the plan with its answer and date. Never settle one silently.
+6. Make sure the project `.gitignore` contains the exact line `limet/.test-logs/`; add it only if missing.
+7. Delegate the writing of documents to the agent `limet2-copilot:limet-writer` through the `task` tool, giving it the approved brief.
+8. Present the plan and wait for the approval of the user; record who approved and the date in the document before any implementation starts. Then suggest `/limet2-copilot:limet-task` for the first task.

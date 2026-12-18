@@ -12,6 +12,7 @@ Work towards 0.2.0 (the workflow: `status`, `run-tests`, skills, agents and rule
 - **Agent instructions** (`limet2/instructions.py`, `limet.py instructions --project <slug> --target copilot|agents`): writes one marked block in `.github/copilot-instructions.md` or `AGENTS.md` with the MCP tools to use and the rules R1…R9; the rest of the file is untouched and a second run updates the block instead of duplicating it. The block holds no absolute paths and no old commands.
 - **Always-on rules** (`rules/limet-rules.md`): R1…R9, same text as the instruction block; `doctor` now warns when a project has no up-to-date instruction block, with the command to run.
 - **Agents** (`com.github.copilot/agents/`): `limet-writer`, `limet-gate` (read-only, returns a pass/fail verdict) and `limet-analyzer`; none has `execute` and none pins a model.
+- **Cycle skills** (`skills/`): `limet-new`, `limet-task`, `limet-test`, `limet-bug`, `limet-archive`, invoked as `/limet2-copilot:<skill>`. A task becomes done only after a `limet-gate` pass, tests are run by the user, and archiving stops when a task or a test outcome is missing.
 
 ### Fixed
 
