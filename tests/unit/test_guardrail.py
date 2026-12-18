@@ -31,6 +31,7 @@ ALLOWED = [
     "git stash list", "ls", "echo mvn", "cat pytest.ini", "git checkout main", "git reset", "git branch -d x",
     "npm install", "npm run lint", "python script.py", "dotnet --version", "Remove-Item x", "rm -LiteralPath x",
     "git commit-tree x", "echo a 2>&1", "git log && ls", "gh pr view 3", "terraform plan", "make", "kubectl get pods",
+    "flyway migrations", "flyway info-deploy", "heroku deployments",
 ]
 
 
