@@ -46,9 +46,14 @@ class InstructionsError(Exception):
     """The target file cannot be updated safely."""
 
 
+def render_rules() -> str:
+    """The rules as the bullet list used in the block and in ``rules/limet-rules.md``."""
+    return "\n".join(f"- **{rid}** {text}" for rid, text in RULES)
+
+
 def render_block(slug: str) -> str:
     """Return the block, markers included, with ``\\n`` line ends and no trailing newline."""
-    rules = "\n".join(f"- **{rid}** {text}" for rid, text in RULES)
+    rules = render_rules()
     return (
         f"{START}\n"
         "## LIMET2 for Copilot\n"

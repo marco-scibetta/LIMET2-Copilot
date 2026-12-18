@@ -439,6 +439,34 @@ def check_search(ctx: Context, config: Mapping[str, Any] | None, slug: str) -> C
     )  # fmt: skip
 
 
+def check_instructions(root: Path | None, slug: str) -> Check:
+    """The rules R1…R9 reach the agent only through the instruction block (CL-09.2)."""
+    from limet2 import instructions
+
+    if root is None:
+        return Check("instructions", "Agent instructions", INFO, f"project {slug} has no root folder")
+    expected = instructions.render_block(slug)
+    stale: list[str] = []
+    for target, relative in instructions.TARGETS.items():
+        try:
+            text = (root / relative).read_bytes().decode("utf-8").replace("\r\n", "\n")
+        except (OSError, UnicodeDecodeError):
+            continue
+        begin, finish = text.find(instructions.START), text.find(instructions.END)
+        if begin < 0 or finish < begin:
+            continue
+        if text[begin : finish + len(instructions.END)] == expected:
+            return Check("instructions", "Agent instructions", OK, f"block up to date in {relative.as_posix()}")
+        stale.append(relative.as_posix())
+    command = f"run `limet.py instructions --project {slug} --target copilot` (or `--target agents`)"
+    if stale:
+        return Check("instructions", "Agent instructions", WARN, f"the block in {stale[0]} is out of date", command)
+    return Check(
+        "instructions", "Agent instructions", WARN,
+        "no instruction block: the always-on rules do not reach the agent", command,
+    )  # fmt: skip
+
+
 def foreign_checks(ctx: Context, config: Mapping[str, Any] | None, root: Path | None) -> list[Check]:
     """Things that exist outside the plugin: reported, never used (CL-04.4, RF-47)."""
     found: list[Check] = []
@@ -511,6 +539,8 @@ def run_checks(ctx: Context) -> list[Check]:
     if slug and entry is not None:
         add(_guard("db", "Database", lambda: check_db(ctx, slug, entry), TIMEOUT_FAST * 2))
         add(_guard("vcs", "Remote repository", lambda: check_vcs(entry), TIMEOUT_FAST))
+        project_root = Path(entry["root"]) if isinstance(entry.get("root"), str) and entry["root"] else None
+        add(_guard("instructions", "Agent instructions", lambda: check_instructions(project_root, slug), TIMEOUT_FAST))
         if qdrant_check.status == OK and ollama_check.status == OK:
             add(_guard("search", "CEREBRO search", lambda: check_search(ctx, config, slug), TIMEOUT_SEARCH))
         else:
