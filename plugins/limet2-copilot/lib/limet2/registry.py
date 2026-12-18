@@ -100,7 +100,11 @@ def update(home: Path, slug: str, changes: Mapping[str, Any]) -> None:
         raise RegistryError(f"progetto sconosciuto: {slug}")
     flat = flatten(registry[slug])
     flat.update(flatten(changes))
-    registry[slug] = unflatten(_check_project(flat))
+    checked = _check_project(flat)
+    for other in checked.get("linked", []):
+        if other == slug or other not in registry:
+            raise RegistryError(f"linked: progetto sconosciuto o uguale a sé stesso: {other}")
+    registry[slug] = unflatten(checked)
     save(home, registry)
 
 
