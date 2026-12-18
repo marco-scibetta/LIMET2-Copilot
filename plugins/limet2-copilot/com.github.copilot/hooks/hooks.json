@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "r=\"$COPILOT_PLUGIN_ROOT\"; [ -n \"$r\" ] && command -v uv >/dev/null 2>&1 || exit 0; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" sessionStart; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r -or -not (Get-Command uv -ErrorAction SilentlyContinue)) { exit 0 }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" sessionStart; exit 0",
+        "timeoutSec": 10
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "r=\"$COPILOT_PLUGIN_ROOT\"; [ -n \"$r\" ] && command -v uv >/dev/null 2>&1 || exit 0; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" userPromptSubmitted; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r -or -not (Get-Command uv -ErrorAction SilentlyContinue)) { exit 0 }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" userPromptSubmitted; exit 0",
+        "timeoutSec": 10
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "r=\"$COPILOT_PLUGIN_ROOT\"; [ -n \"$r\" ] && command -v uv >/dev/null 2>&1 || exit 0; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" preToolUse; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r -or -not (Get-Command uv -ErrorAction SilentlyContinue)) { exit 0 }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" preToolUse; exit 0",
+        "timeoutSec": 10,
+        "matcher": "bash|powershell"
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "r=\"$COPILOT_PLUGIN_ROOT\"; [ -n \"$r\" ] && command -v uv >/dev/null 2>&1 || exit 0; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" postToolUse; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r -or -not (Get-Command uv -ErrorAction SilentlyContinue)) { exit 0 }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" postToolUse; exit 0",
+        "timeoutSec": 10,
+        "matcher": ".*"
+      }
+    ],
+    "preCompact": [
+      {
+        "type": "command",
+        "bash": "r=\"$COPILOT_PLUGIN_ROOT\"; [ -n \"$r\" ] && command -v uv >/dev/null 2>&1 || exit 0; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" preCompact; exit 0",
+        "powershell": "$r = $env:COPILOT_PLUGIN_ROOT; if (-not $r -or -not (Get-Command uv -ErrorAction SilentlyContinue)) { exit 0 }; uv run --no-project --quiet --no-python-downloads --python 3.12 \"$r/hooks/limet_hook.py\" preCompact; exit 0",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

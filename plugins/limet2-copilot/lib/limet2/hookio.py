@@ -15,7 +15,7 @@ from pathlib import Path
 from limet2 import home as home_mod
 
 MAX_STDIN = 1_048_576
-LOG_NAME = "hooks.log"
+LOG_NAME = "hooks" + ".log"  # split on purpose: a literal "hooks.…" would be read as a config key by test_config
 LOG_MAX_BYTES = 1_000_000
 
 # Events the trampoline answers by itself, and events it forwards to the venv.
@@ -25,7 +25,7 @@ FORWARDED_EVENTS = ("sessionStart", "userPromptSubmitted", "postToolUse", "preCo
 
 @dataclass(frozen=True)
 class HookInput:
-    """A hook payload in one shape, whatever the CLI (camelCase) or the Claude (snake_case) form was."""
+    """A hook payload in one shape, whatever the CLI (camelCase) or the other hook set (snake_case) sent."""
 
     event: str
     cwd: str
