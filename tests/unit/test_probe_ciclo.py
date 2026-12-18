@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 QUI = Path(__file__).resolve().parent
 SONDA = QUI.parent / "e2e" / "probe-ciclo-plugin"
 DESIGN = QUI.parent.parent / "limet" / "changes" / "0004-ciclo-limet" / "DESIGN.md"
@@ -39,6 +41,8 @@ def test_u324_regole_nelle_due_posizioni_con_token_distinti():
 
 
 def test_u325_design_registra_esiti_s01_s05_con_versione_cli():
+    if not DESIGN.exists():
+        pytest.skip("limet/ is local to the clone (A21) or the DESIGN was archived: the outcomes table is not available")
     testo = DESIGN.read_text(encoding="utf-8")
     assert "Copilot CLI 1.0.128" in testo
     for sid in ("S-01", "S-02", "S-03", "S-04", "S-05"):
