@@ -59,7 +59,8 @@ jobs:
         working-directory: plugins/limet2-copilot/dashboard/frontend
         run: |
           npm run build
-          test -z "$(git status --porcelain -- ../dist)" || { git status --short -- ../dist; exit 1; }
+          git diff --ignore-all-space --exit-code -- ../dist
+          test -z "$(git ls-files --others --exclude-standard -- ../dist)" || { git ls-files --others --exclude-standard -- ../dist; exit 1; }
       - name: Unit, packaging and secrets tests
         run: uv run --project plugins/limet2-copilot --frozen pytest -p no:cacheprovider -rs -m "not qdrant and not postgres and not ollama and not copilot and not slow" tests
 

@@ -91,6 +91,6 @@ def test_u692_il_confronto_con_dist_gira_solo_su_ubuntu_dopo_la_build_e_vede_anc
     assert "ubuntu" in passo["if"]
     assert passo["working-directory"] == "plugins/limet2-copilot/dashboard/frontend"
     run = passo["run"]
-    assert run.index("npm run build") < run.index("git status --porcelain")
+    assert run.index("npm run build") < run.index("git diff")
     assert "../dist" in run
-    assert "exit 1" in run
+    assert "--ignore-all-space" in run  # index.html differs only in whitespace across OS`n    assert "--others" in run and "exit 1" in run
