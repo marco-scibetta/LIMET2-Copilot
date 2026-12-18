@@ -21,10 +21,15 @@ Handler = Callable[[hookio.HookInput, Path], "dict | None"]
 HANDLERS: dict[str, Handler] = {}
 
 
-from limet2.hooks import changelog, context, intent, snapshot  # noqa: E402 - need Handler defined above
+from limet2.hooks import changelog, context, intent, qdrant_start, snapshot  # noqa: E402 - need Handler defined above
 
 # Steps of an event run in order; one failing step never stops the others.
-SESSION_START_STEPS: list[Handler] = [changelog.on_session_start, context.on_session_start, snapshot.inject]
+SESSION_START_STEPS: list[Handler] = [
+    changelog.on_session_start,
+    context.on_session_start,
+    snapshot.inject,
+    qdrant_start.on_session_start,
+]
 POST_TOOL_USE_STEPS: list[Handler] = [changelog.on_post_tool_use, snapshot.inject]
 
 

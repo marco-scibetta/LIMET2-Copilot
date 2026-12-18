@@ -74,6 +74,16 @@ def albero_plugin_invariato():
         pytest.fail("la cartella del plugin è cambiata durante il test:\n" + "\n".join(righe), pytrace=False)
 
 
+@pytest.fixture(autouse=True)
+def no_real_qdrant_spawn(monkeypatch):
+    """The sessionStart hook must never start a real detached Qdrant starter from a test."""
+    try:
+        from limet2.hooks import qdrant_start
+    except ImportError:
+        return
+    monkeypatch.setattr(qdrant_start, "spawn", lambda home: None)
+
+
 # --- Qdrant protection ---------------------------------------------------------
 
 
