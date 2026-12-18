@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type { Client } from "./api";
+import type { Shell } from "./commands";
 import type { Key, Lang } from "./i18n";
 import type { Route } from "./router";
 
@@ -43,6 +44,7 @@ export interface AppContext {
   setCommand(value: string): void;
   general: General;
   version: string;
+  shell: Shell;
 }
 
 export const Ctx = createContext<AppContext | null>(null);

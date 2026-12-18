@@ -20,6 +20,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 - Project flag `analyze` (bool, default false) in the project schema (CFG-03); `cerebro.py projects list` shows it and the `limet-analyze` skill reads it from there (T61).
 - Change 0005 (dashboard): probe fixtures and tests (T60) pinning the `copilot sessions list --json` format, the detached start on Windows and the frontend build facts.
 
+- Dashboard, Artifacts view (T73): cycle tree with progress and missing documents, safe Markdown viewer, sidebar panel with active changes, recent Copilot sessions (hidden when unavailable) and a closable status box.
 ## [0.2.0] - 2026-12-18 (pre-release: workflow)
 
 The LIMET workflow: command line (`status`, `run-tests`, `pr`, `doctor`), instruction block with rules R1…R9, agents and skills. The dashboard is not included yet (planned for 0.3.0).

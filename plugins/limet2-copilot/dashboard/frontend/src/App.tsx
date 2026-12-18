@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, ApiError } from "./api";
 import { Ctx, type Alert, type AppContext, type General, type Project } from "./context";
+import { resolveShell, type Shell } from "./commands";
+import ContextPanel from "./views/ContextPanel";
 import { normalizeLang, translate, type Lang } from "./i18n";
 import { buildHash, pageOf, parseHash, shortcutTarget, PAGES, type Route } from "./router";
 import { viewFor } from "./views";
@@ -17,6 +19,7 @@ export default function App({ client }: { client: ReturnType<typeof createClient
   const [command, setCommand] = useState("");
   const [general, setGeneral] = useState<General>({ displayName: "", playground: false });
   const [version, setVersion] = useState("");
+  const [shell, setShell] = useState<Shell>(() => resolveShell("auto", navigator.platform));
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -56,6 +59,7 @@ export default function App({ client }: { client: ReturnType<typeof createClient
       .then((body) => {
         const value = (key: string) => body.campi.find((f) => f.chiave === key)?.valore;
         setLangState(normalizeLang(value("general.language")));
+        setShell(resolveShell(String(value("general.shell") ?? "auto"), navigator.platform));
         setGeneral({ displayName: String(value("general.display_name") ?? ""), playground: value("general.playground") === true });
       })
       .catch(fail);
@@ -80,8 +84,8 @@ export default function App({ client }: { client: ReturnType<typeof createClient
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   const value: AppContext = useMemo(() => ({
-    client, lang, setLang, t, route, navigate, projects, reloadProjects, project, setProject, alert, command, setCommand, general, version,
-  }), [client, lang, setLang, t, route, navigate, projects, reloadProjects, project, setProject, alert, command, general, version]);
+    client, lang, setLang, t, route, navigate, projects, reloadProjects, project, setProject, alert, command, setCommand, general, version, shell,
+  }), [client, lang, setLang, t, route, navigate, projects, reloadProjects, project, setProject, alert, command, general, version, shell]);
 
   const page = pageOf(route);
   const copy = (text: string) => navigator.clipboard?.writeText(text).then(() => alert("info", t("copied")), () => alert("warning", text));
@@ -112,6 +116,7 @@ export default function App({ client }: { client: ReturnType<typeof createClient
               </a>
             ))}
           </nav>
+          <ContextPanel />
           <div className="userfoot">
             <span className="avatar" aria-hidden="true">{initial}</span>
             <span className="label">{general.displayName || t("user.name")} · {version}</span>

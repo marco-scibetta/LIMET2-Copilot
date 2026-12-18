@@ -1,25 +1,18 @@
 import { useEffect, useState } from "react";
-import { ACTIONS, buildCommand, resolveShell, type Action, type Destination } from "../commands";
+import { ACTIONS, buildCommand, type Action, type Destination } from "../commands";
 import { useApp } from "../context";
 import { Results, runSearch } from "./Search";
 
 type Answer = Awaited<ReturnType<typeof runSearch>>;
 
 export default function Home() {
-  const { t, client, project, projects, setProject, general, setCommand, alert, route, navigate } = useApp();
+  const { t, client, project, projects, setProject, general, setCommand, alert, route, navigate, shell } = useApp();
   const [action, setAction] = useState<Action>((route.params.azione as Action) || "new");
   const [destination, setDestination] = useState<Destination>("cli");
   const [text, setText] = useState("");
-  const [shellSetting, setShellSetting] = useState("auto");
-  const [prepared, setPrepared] = useState<string | null>(null);
+ const [prepared, setPrepared] = useState<string | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [asked, setAsked] = useState("");
-
-  useEffect(() => {
-    client.get<{ campi: { chiave: string; valore: unknown }[] }>("/api/settings/generale")
-      .then((b) => setShellSetting(String(b.campi.find((f) => f.chiave === "general.shell")?.valore ?? "auto")))
-      .catch(() => undefined);
-  }, [client]);
 
   useEffect(() => { setPrepared(null); setAnswer(null); setCommand(""); }, [action, destination, text, project, setCommand]);
 
@@ -30,7 +23,7 @@ export default function Home() {
       catch { setAnswer(null); }
       return;
     }
-    const built = buildCommand({ action, text, root: project.root, destination, shell: resolveShell(shellSetting, navigator.platform) });
+    const built = buildCommand({ action, text, root: project.root, destination, shell });
     if (built === null) { alert("warning", t("home.task.hint")); return; }
     setPrepared(built);
     setCommand(built);
