@@ -110,6 +110,20 @@ ALTER ROLE limet2_ro SET default_transaction_read_only = on;
 
 Do not give the role `SUPERUSER`, the `pg_write_server_files` or `pg_execute_server_program` roles, or `EXECUTE` on functions such as `dblink`. Then use this role as the project's database user and password, never the database owner. The password is a secret: it never appears in responses, messages or logs.
 
+## Hooks (automations)
+
+The plugin registers five hooks (`sessionStart`, `userPromptSubmitted`, `preToolUse`, `postToolUse`, `preCompact`) with bash and PowerShell variants. They need Python 3.12 and `uv` on the PATH: if `uv` is missing the hooks exit silently and never block the session.
+
+- **Guardrail**: denies `git commit`/`git push` and unauthorised commands with persistent effects.
+- **Change log**: every created or modified file is recorded in the active cycle's `TASK_LIST.md`.
+- **Session context**: at start the agent receives the cycle, task and linked projects; a snapshot survives compaction.
+- **Intent**: tells whether the request is analysis, bug or feature (`hooks.intent`).
+- **Qdrant**: opening a session starts Qdrant when the plugin manages it and the URL is local.
+
+The switches are `hooks.reminder`, `hooks.intent` and `hooks.changelog` (`config.yaml`, default `true`). Each run writes a line to `logs/hooks.log` under `LIMET2_HOME`.
+
+Measured latency (`tests/bench/test_bench_hooks.py`, Python process including interpreter start, Windows): p95 under 500 ms for `userPromptSubmitted`, `preCompact`, `postToolUse` and `preToolUse`; under 1500 ms for `sessionStart`, which also spawns the detached Qdrant starter. The Copilot CLI shell start (~1.5–3 s) is excluded.
+
 ## Check
 
 ```text

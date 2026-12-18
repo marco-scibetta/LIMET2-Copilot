@@ -6,6 +6,7 @@ Versioni SemVer `X.Y.Z`. Il tag `vX.Y.Z` coincide con la versione di `plugin.jso
 
 ### Aggiunto
 
+- Hook multipiattaforma (bash e PowerShell) in `com.github.copilot/hooks/hooks.json`: guardrail, registro modifiche automatico, contesto di sessione, snapshot prima della compattazione, riconoscimento dell'intento e avvio di Qdrant; caricamento pigro dei moduli e bench di latenza (modifica 0003-hook-guardrail, T31…T40).
 - Scheletro del repository: cartelle, `.gitignore` e documenti minimi (modifica 0001-fondamenta, T01).
 - Catalogo del marketplace `limet2-marketplace` e manifest del plugin `limet2-copilot` 0.1.0 (modifica 0001-fondamenta, T02).
 - `pyproject.toml` con Python 3.12 e dipendenze bloccate, `pytest.ini` con i marcatori (modifica 0001-fondamenta, T03).

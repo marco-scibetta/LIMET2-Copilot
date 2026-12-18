@@ -7,6 +7,7 @@ snapshot, Qdrant start). Nothing here may raise or exit non-zero.
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 import time
@@ -21,16 +22,23 @@ Handler = Callable[[hookio.HookInput, Path], "dict | None"]
 HANDLERS: dict[str, Handler] = {}
 
 
-from limet2.hooks import changelog, context, intent, qdrant_start, snapshot  # noqa: E402 - need Handler defined above
+def _lazy(module: str, attr: str) -> Handler:
+    """A handler that imports its module on first use: an event loads only the code it needs (HK-12)."""
+
+    def step(inp: hookio.HookInput, home: Path) -> dict | None:
+        return getattr(importlib.import_module(f"limet2.hooks.{module}"), attr)(inp, home)
+
+    return step
+
 
 # Steps of an event run in order; one failing step never stops the others.
 SESSION_START_STEPS: list[Handler] = [
-    changelog.on_session_start,
-    context.on_session_start,
-    snapshot.inject,
-    qdrant_start.on_session_start,
+    _lazy("changelog", "on_session_start"),
+    _lazy("context", "on_session_start"),
+    _lazy("snapshot", "inject"),
+    _lazy("qdrant_start", "on_session_start"),
 ]
-POST_TOOL_USE_STEPS: list[Handler] = [changelog.on_post_tool_use, snapshot.inject]
+POST_TOOL_USE_STEPS: list[Handler] = [_lazy("changelog", "on_post_tool_use"), _lazy("snapshot", "inject")]
 
 
 def _chain(steps_name: str) -> Handler:
@@ -51,8 +59,8 @@ def _chain(steps_name: str) -> Handler:
 
 HANDLERS["sessionStart"] = _chain("SESSION_START_STEPS")
 HANDLERS["postToolUse"] = _chain("POST_TOOL_USE_STEPS")
-HANDLERS["preCompact"] = snapshot.on_pre_compact
-HANDLERS["userPromptSubmitted"] = intent.on_user_prompt
+HANDLERS["preCompact"] = _lazy("snapshot", "on_pre_compact")
+HANDLERS["userPromptSubmitted"] = _lazy("intent", "on_user_prompt")
 
 
 def dispatch(event: str, raw: bytes | None, home: Path) -> dict | None:

@@ -8,7 +8,6 @@ start log. The child outlives the session (probe T31). Nothing here may raise.
 from __future__ import annotations
 
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -16,7 +15,7 @@ from typing import Any, Callable, Mapping
 from urllib.parse import urlparse
 
 from limet2 import home as home_mod
-from limet2 import hookio, qdrant
+from limet2 import hookio
 
 EVENT = "qdrant-start"
 LOG_NAME = "qdrant-start.log"
@@ -54,10 +53,13 @@ def wants_start(config: Mapping[str, Any]) -> bool:
     """HK-09.1/09.3: managed instance on the local URL. ``autostart`` is ignored (Q-H1 = b)."""
     if not bool(config.get("infra.qdrant.managed", True)):
         return False
-    return _is_local(str(config.get("infra.qdrant.url", qdrant.DEFAULT_URL) or qdrant.DEFAULT_URL))
+    url = str(config.get("infra.qdrant.url") or "")
+    return not url or _is_local(url)  # no URL means the default one, which is local
 
 
 def spawn(home: Path) -> subprocess.Popen:
+    import subprocess
+
     env = dict(os.environ)
     env["LIMET2_HOME"] = str(home)
     lib = str(_lib_dir())
@@ -101,11 +103,16 @@ def _write_detail(home: Path, text: str) -> None:
         return
 
 
-def run(home: Path, ensure: Callable[..., None] = qdrant.ensure_running) -> str:
+def run(home: Path, ensure: Callable[..., None] | None = None) -> str:
     """Child side: make Qdrant answer and log the result. Returns ``ok``, ``skipped`` or ``error``."""
     started = time.monotonic()
     try:
         from limet2 import config
+
+        if ensure is None:
+            from limet2 import qdrant
+
+            ensure = qdrant.ensure_running
 
         values = config.load(home)
         if not wants_start(values):
