@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- VCS (change 0006, T94): Settings and token rules for the opt-in VCS integration. `limet2.vcs.settings` reads `vcs.*`, requires https (http only toward loopback), takes the token from a dedicated variable or `secrets.yaml` and refuses `GH_TOKEN`, `GITHUB_TOKEN` and `COPILOT_GITHUB_TOKEN` as `token_env`.
 - VCS (change 0006, T93): test tools for the opt-in GitHub/GitLab integration: a fake GitHub REST / GitLab v4 server on 127.0.0.1 and a network guard that refuses any non-loopback connection. Development and tests never contact a real remote.
 - Dashboard (T89): the command prepared for Copilot CLI names the skill in words (`copilot -C <root> -i "Use the limet-new skill with this input: …"`), because `copilot -i` rejects slash commands at startup ("Unknown command"). The VS Code chat command is unchanged.
 - Dashboard (T87): the Home "active cycle" tile no longer says "unknown" (it shows "in progress"/"none"), and the Diagnostica texts follow the interface language (`/api/doctor?lang=it`); on Windows the dashboard starts without a console window. The Home Qdrant/Ollama tiles show "checking" until the diagnostics answer, and resizing the command text area no longer stretches the selector and button.
