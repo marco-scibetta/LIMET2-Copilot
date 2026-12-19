@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- Guides (change 0007, T108): HTML guide generator (tools/build_docs.py, with navigation, search and --check). Development tool only.
 - VCS (change 0006, T105): Analysis document aligned with the real VCS commands.
 - VCS (change 0006, T104): End-to-end check of the VCS integration against the local fake server.
 - VCS (change 0006, T103): Skills: optional VCS steps in limet-new, limet-bug, limet-archive, limet-pr and limet-task.

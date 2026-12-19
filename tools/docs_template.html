@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · LIMET2 {{home}}</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="{{lang}}" data-page="{{slug}}" data-other="{{other}}">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>{{home}}</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="{{search}}" aria-label="{{search}}" autocomplete="off" data-empty="{{no_results}}">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../{{other}}/{{slug}}.html" title="{{lang_label}}">{{other_label}}</a>
+  <a class="pill" id="to-dashboard" href="/">{{dashboard}}</a>
+  <button type="button" class="pill" id="print">{{print}}</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="{{contents}}"><p class="side-title">{{contents}}</p><ul>{{nav}}</ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">{{home}}</a> › <span>{{title}}</span></nav>
+    <article>
+{{body}}
+    </article>
+    <div class="pager">{{prev}}{{next}}</div>
+  </main>
+  <aside class="page-toc"><p class="side-title">{{toc_label}}</p><ul>{{toc}}</ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>
