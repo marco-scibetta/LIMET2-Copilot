@@ -9,7 +9,7 @@
   <sub>30 slides, right in your browser. Built for developers and managers alike.</sub>
 </p>
 
-> **Pre-release 0.2.0.** Available: setup, hooks and guardrails, the CEREBRO, Graphify and DB MCP servers, and the LIMET workflow (skills, agents, rules, `status` and `run-tests`). The dashboard is still in development. See the [changelog](CHANGELOG.md) for the exact contents and known limitations.
+> **Pre-release 0.3.0.** Available: setup, hooks and guardrails, the CEREBRO, Graphify and DB MCP servers, the LIMET workflow (skills, agents, rules, `status` and `run-tests`), the local dashboard, optional GitHub/GitLab integration and the HTML guides in Italian and English (open them from the dashboard, or from `plugins/limet2-copilot/docs/html/it/panoramica.html`). See the [changelog](CHANGELOG.md) for the exact contents and known limitations.
 
 ## Your AI assistant is brilliant. Is it reliable?
 

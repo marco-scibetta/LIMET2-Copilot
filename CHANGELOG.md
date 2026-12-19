@@ -4,6 +4,8 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19 (pre-release: dashboard, VCS and guides)
+
 ### Added
 
 - Guides (change 0007, T116): Analysis documents describe the guides as built and formalize the per-project analyze flag.

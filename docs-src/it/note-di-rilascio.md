@@ -1,6 +1,6 @@
 # Note di rilascio
 
-## In arrivo (0.3.0) {#in-arrivo}
+## 0.3.0 {#v0-3-0}
 
 - Dashboard locale con Home, Nuovo, Cerca, Artefatti, Integrazioni, Operazioni e Impostazioni (vedi [Dashboard](dashboard.md#navigazione)).
 - Job in background per Init, Re-index, Graphify e download del modello, con log e annullamento.

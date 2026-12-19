@@ -1,6 +1,6 @@
 # Release notes
 
-## Coming (0.3.0) {#in-arrivo}
+## 0.3.0 {#v0-3-0}
 
 - Local dashboard with Home, New, Search, Artifacts, Integrations, Operations and Settings (see [Dashboard](dashboard.md#navigazione)).
 - Background jobs for Init, Re-index, Graphify and model download, with log and cancellation.
