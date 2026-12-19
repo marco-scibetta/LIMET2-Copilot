@@ -4,6 +4,7 @@ import json
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -155,11 +156,12 @@ def test_powershell_senza_uv_esce_0_senza_output(spec, tmp_path):
     empty = tmp_path / "vuota"
     empty.mkdir()
     env = {"COPILOT_PLUGIN_ROOT": str(PLUGIN), "SystemRoot": os.environ.get("SystemRoot", ""), "PATH": str(empty)}
-    # On Windows a scanner can disturb a single launch, so one failed attempt is retried.
-    for _ in range(2):
+    # On Windows a scanner can disturb a single launch, so failed attempts are retried after a pause.
+    for attempt in range(3):
         done = run_powershell(command, {}, env)
         if done.returncode == 0 and done.stdout == b"":
             break
+        time.sleep(1 + attempt)
     assert done.returncode == 0, done.stderr
     assert done.stdout == b"", done.stderr
 
