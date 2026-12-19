@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError, createClient, type KeyValueStore } from "./api";
-import { changeCount, changeSet, envOverrides, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, parseDraft, type SaveAnswer, secretOwner, showValue, tabOf, toDraft } from "./settings";
+import { fieldProblems, changeCount, changeSet, envOverrides, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, parseDraft, type SaveAnswer, secretOwner, showValue, tabOf, toDraft } from "./settings";
 
 const f = (chiave: string, tipo: Field["tipo"], valore: unknown, extra: Partial<Field> = {}): Field => ({ chiave, tipo, riavvio: false, segreto: false, valore, ...extra });
 const answer = (extra: Partial<SaveAnswer> = {}): SaveAnswer => ({ differenze: [], scritto: false, backup: null, riavvio: [], avvisi: [], ...extra });
@@ -124,5 +124,18 @@ describe("grouping and change count", () => {
   it("u732 the change count adds changed and unparsable drafts", () => {
     expect(changeCount({ values: {}, invalid: [] })).toBe(0);
     expect(changeCount({ values: { a: 1, b: 2 }, invalid: ["c"] })).toBe(3);
+  });
+});
+
+describe("fieldProblems", () => {
+  it("maps each server reason to its key and ignores unknown parts", () => {
+    const cause = "general.dashboard.port: deve essere tra 1 e 65535; general.shell: valore non ammesso; altro: x";
+    expect(fieldProblems(cause, ["general.dashboard.port", "general.shell"])).toEqual({
+      "general.dashboard.port": "deve essere tra 1 e 65535",
+      "general.shell": "valore non ammesso",
+    });
+  });
+  it("returns nothing when no key matches", () => {
+    expect(fieldProblems("boh", ["a"])).toEqual({});
   });
 });

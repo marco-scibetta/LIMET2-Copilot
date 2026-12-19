@@ -169,7 +169,8 @@ function Suggester() {
         {ACTIONS.map((a) => <button key={a} type="button" aria-pressed={action === a} className={action === a ? "primary" : ""} onClick={() => setAction(a)}>{t(`action.${a}` as const)}</button>)}
       </div>
       <form className="suggest-row" onSubmit={(e) => { e.preventDefault(); void prepare(); }}>
-        <input type="text" value={text} placeholder={t("home.cmd.placeholder")} aria-label={t("home.text")} onChange={(e) => setText(e.target.value)} />
+        <textarea rows={4} value={text} placeholder={t("home.cmd.placeholder")} aria-label={t("home.text")} onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void prepare(); } }} />
         {action !== "search" && (
           <select value={destination} aria-label={t("home.dest")} onChange={(e) => setDestination(e.target.value as Destination)}>
             <option value="cli">{t("home.dest.cli")}</option><option value="vscode">{t("home.dest.vscode")}</option>

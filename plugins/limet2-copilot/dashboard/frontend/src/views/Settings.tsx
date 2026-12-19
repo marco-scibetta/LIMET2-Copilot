@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../context";
-import { changeCount, changeSet, envOverrides, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, type SaveAnswer, secretOwner, showValue, TABS, type Tab, tabOf, toDraft } from "../settings";
+import { changeCount, changeSet, envOverrides, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, fieldProblems, type SaveAnswer, secretOwner, showValue, TABS, type Tab, tabOf, toDraft } from "../settings";
 
 type Drafts = Record<string, string | boolean>;
 interface Section { campi: Field[]; cartella_dati?: { valore: string; origine: string } }
@@ -52,12 +52,13 @@ function SectionForm({ tab }: { tab: Tab }) {
   const [drafts, setDrafts] = useState<Drafts>({});
   const [answer, setAnswer] = useState<SaveAnswer | null>(null);
   const [test, setTest] = useState<TestAnswer | null>(null);
+  const [problems, setProblems] = useState<Record<string, string>>({});
   const slug = project?.slug;
   const scoped = isProjectSection(tab);
   const query = scoped && slug ? `?project=${encodeURIComponent(slug)}` : "";
 
   const load = useCallback(() => {
-    setAnswer(null); setTest(null);
+    setAnswer(null); setTest(null); setProblems({});
     if (scoped && !slug) { setData(null); return; }
     client.get<Section>(`/api/settings/${tab}${query}`).then((d) => {
       setData(d);
@@ -72,11 +73,18 @@ function SectionForm({ tab }: { tab: Tab }) {
   const fields = data.campi;
   const { values, invalid } = changeSet(fields, drafts);
   const send = (dry: boolean) => client.put<SaveAnswer>(`/api/settings/${tab}${query}${query ? "&" : "?"}dry_run=${dry ? 1 : 0}`, { valori: values })
-    .then((a) => { setAnswer(a); if (!dry) { load2(a); if (tab === "generale") void reloadGeneral(); } }, fail);
+    .then((a) => { setAnswer(a); setProblems({}); if (!dry) { load2(a); if (tab === "generale") void reloadGeneral(); } }, (e) => {
+      const failure = (e as { failure?: { errore?: string; causa?: string } }).failure;
+      const found = failure?.errore === "Valori non validi" ? fieldProblems(failure.causa ?? "", Object.keys(values)) : {};
+      if (Object.keys(found).length > 0) setProblems(found); else fail(e);
+    });
   const load2 = (a: SaveAnswer) => { client.get<Section>(`/api/settings/${tab}${query}`).then((d) => { setData(d); setAnswer(a); }, fail); };
   const count = changeCount({ values, invalid });
   const overrides = envOverrides(fields);
-  const set = (key: string, value: string | boolean) => { setDrafts({ ...drafts, [key]: value }); setAnswer(null); };
+  const set = (key: string, value: string | boolean) => {
+    setDrafts({ ...drafts, [key]: value }); setAnswer(null);
+    if (problems[key]) setProblems(Object.fromEntries(Object.entries(problems).filter(([k]) => k !== key)));
+  };
 
   return (
     <div>
@@ -98,6 +106,7 @@ function SectionForm({ tab }: { tab: Tab }) {
                       : <input id={f.chiave} type={f.tipo === "int" ? "number" : "text"} value={String(drafts[f.chiave] ?? "")} disabled={f.sola_lettura} onChange={(e) => set(f.chiave, e.target.value)} />}
                   <span className="muted hint">{t("cfg.origin")}: {f.origine}{f.riavvio ? ` · ${t("cfg.needsRestart")}` : ""}{f.sola_lettura ? ` · ${t("cfg.readonly")}` : ""} · {t("cfg.default")}: {showValue(f.predefinito)}</span>
                   {invalid.includes(f.chiave) && <span className="warn" role="alert"> {t("cfg.invalid")}</span>}
+                  {problems[f.chiave] && <span className="warn" role="alert"> {problems[f.chiave]}</span>}
                 </div>
               ))}
           </div>

@@ -141,7 +141,7 @@ textarea { font-family: var(--mono, monospace); width: 100%; max-width: 640px; }
 .plain { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .home-main .quick { margin: 0 0 var(--space-3); }
 .suggest-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-.suggest-row input[type=text] { flex: 1 1 260px; min-width: 0; }
+.suggest-row textarea { flex: 1 1 100%; min-width: 0; min-height: 96px; resize: vertical; font: inherit; }
 .preview { margin-top: var(--space-3); }
 .guide { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
 .guide ol { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }

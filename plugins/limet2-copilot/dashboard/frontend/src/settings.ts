@@ -66,6 +66,16 @@ export function secretOwner(key: string, slug: string): string {
   return `${area}.${slug}.${name}`;
 }
 
+/** Splits the server's "key: reason; key: reason" cause into a map, so each reason can sit next to its field. */
+export function fieldProblems(cause: string, keys: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of cause.split("; ")) {
+    const key = keys.find((k) => part.startsWith(`${k}: `));
+    if (key) out[key] = part.slice(key.length + 2);
+  }
+  return out;
+}
+
 export interface Difference { chiave: string; prima: unknown; dopo: unknown }
 export interface SaveAnswer { differenze: Difference[]; scritto: boolean; backup: string | null; riavvio: string[]; avvisi: string[] }
 
