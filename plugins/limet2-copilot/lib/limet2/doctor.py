@@ -401,13 +401,25 @@ def check_db(ctx: Context, slug: str, entry: Mapping[str, Any]) -> Check:
     return Check("db", "Database", OK, f"read-only connection works ({where})")
 
 
-def check_vcs(entry: Mapping[str, Any]) -> Check | None:
+def check_vcs(ctx: Context, slug: str, entry: Mapping[str, Any], backend_factory: Callable[[Any], Any] | None = None) -> Check | None:
+    """Silent and offline unless the project turned VCS on; then one read-only call to the remote."""
     vcs = entry.get("vcs")
     enabled = vcs.get("enabled") if isinstance(vcs, dict) else entry.get("vcs.enabled")
-    if enabled is True:
-        return Check("vcs", "Remote repository", INFO, "enabled: its check arrives with the VCS integration (change 0006)")
-    return None
+    if enabled is not True:
+        return None
+    from limet2.vcs import ops
+    from limet2.vcs import settings as vcs_settings
 
+    title = "Remote repository"
+    try:
+        s = vcs_settings.from_entry(ctx.home, slug, entry)
+        info = ops.test_connection(s, (backend_factory or ops._backend)(s))
+    except vcs_settings.VcsError as e:
+        return Check("vcs", title, ERROR, e.errore + (f" ({e.causa})" if e.causa else ""), e.rimedio)
+    if s.can_write and not info["can_push"]:
+        return Check("vcs", title, WARN, f"connected to {info['repo']}, but the token cannot push",
+                     "use a token with write access, or set vcs.mode to read")
+    return Check("vcs", title, OK, f"connected to {info['repo']} as {info['user']} (mode {s.mode})")
 
 def check_search(ctx: Context, config: Mapping[str, Any] | None, slug: str) -> Check:
     from limet2 import embed, qdrant
@@ -538,7 +550,7 @@ def run_checks(ctx: Context) -> list[Check]:
         add(note)
     if slug and entry is not None:
         add(_guard("db", "Database", lambda: check_db(ctx, slug, entry), TIMEOUT_FAST * 2))
-        add(_guard("vcs", "Remote repository", lambda: check_vcs(entry), TIMEOUT_FAST))
+        add(_guard("vcs", "Remote repository", lambda: check_vcs(ctx, slug, entry), TIMEOUT_SLOW))
         project_root = Path(entry["root"]) if isinstance(entry.get("root"), str) and entry["root"] else None
         add(_guard("instructions", "Agent instructions", lambda: check_instructions(project_root, slug), TIMEOUT_FAST))
         if qdrant_check.status == OK and ollama_check.status == OK:

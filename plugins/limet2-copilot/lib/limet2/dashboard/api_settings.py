@@ -165,12 +165,28 @@ def _apply(request: Request, section: str, project: str | None, values: Any, dry
     return {"differenze": differences, "scritto": written, "backup": backup, "riavvio": restart, "avvisi": notes}
 
 
+@router.get("/api/vcs/detect")
+def vcs_detect(request: Request, project: str | None = None):
+    """Suggest provider, address and repository from the git origin. Local only: nothing is saved or contacted."""
+    from limet2.vcs import ops
+
+    _, entry = _project(request, project)
+    url = ops._git_origin(Path(entry["root"]))
+    return {"origine": ops._redact_url(url), "suggerimento": ops.detect_origin(url), "salvato": False}
+
+
 @router.post("/api/settings/{section}/test")
 def test_section(section: str, request: Request, project: str | None = None):
     scope, _ = section_keys(section)
     home = _home(request)
     if section == "repository":
-        return {"ok": False, "disponibile": False, "messaggio": "Il test della connessione ai repository remoti è disponibile dalla 0006", "risultati": []}
+        slug, entry = _project(request, project)
+        ctx = doctor.Context(home, home_mod.PLUGIN_DIR, home, os.environ, project)
+        check = doctor.check_vcs(ctx, slug, entry)
+        if check is None:
+            return {"ok": False, "disponibile": True, "messaggio": "L'integrazione con il repository remoto è disattivata per questo progetto", "risultati": []}
+        result = {"id": check.id, "stato": check.status, "causa": check.cause, "rimedio": check.remedy}
+        return {"ok": check.status in (doctor.OK, doctor.INFO), "disponibile": True, "risultati": [result]}
     if section not in ("infrastruttura", "database"):
         raise ApiError(400, "Questa sezione non ha un test", section, "Il test esiste per infrastruttura, database e repository")
     overrides = getattr(request.app.state, "context_overrides", {})

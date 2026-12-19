@@ -165,7 +165,7 @@ def test_u539_test_infrastructure_ok_and_ko(api):
 
 def test_u540_test_database_and_repository(api):
     r = api.post("/api/settings/repository/test?project=p").json()
-    assert r["disponibile"] is False and "0006" in r["messaggio"]
+    assert r["disponibile"] is True and r["ok"] is False and r["risultati"] == []
     assert api.post("/api/settings/generale/test").status_code == 400
     assert api.post("/api/settings/database/test").status_code == 400
 

@@ -269,14 +269,19 @@ def _apply(op: str, a: dict[str, Any], s: VcsSettings, root: Path, backend: Any)
     raise VcsError(f"unknown operation {op}")
 
 
+def test_connection(s: VcsSettings, backend: Any) -> dict[str, Any]:
+    """Read-only check used by `vcs test`, the doctor and the dashboard: who am I and what can I do here."""
+    who = backend.whoami()
+    info = backend.repo_info()
+    return {"ok": True, "user": who.get("user", ""), "repo": info["full_name"],
+            "default_branch": info["default_branch"], "private": info["private"], "can_push": info["can_push"],
+            "mode": s.mode, "server_version": backend.server_version(),
+            "rate_remaining": backend.c.rate_remaining}
+
+
 def _read_op(op: str, args: argparse.Namespace, s: VcsSettings, root: Path, backend: Any) -> dict[str, Any]:
     if op == "test":
-        who = backend.whoami()
-        info = backend.repo_info()
-        return {"ok": True, "user": who.get("user", ""), "repo": info["full_name"],
-                "default_branch": info["default_branch"], "private": info["private"], "can_push": info["can_push"],
-                "mode": s.mode, "server_version": backend.server_version(),
-                "rate_remaining": backend.c.rate_remaining}
+        return test_connection(s, backend)
     if op == "issue-get":
         return _issue_view(backend.issue_get(_number(args.target)))
     if op == "pr-review":
