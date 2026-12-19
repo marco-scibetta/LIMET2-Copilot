@@ -2846,6 +2846,8 @@ Il pacchetto è il contenuto di `plugins/limet2-copilot/` al tag della release. 
 | Aggiornamento | `copilot plugin marketplace update limet2-marketplace` + `copilot plugin update limet2-copilot@limet2-marketplace`, poi `setup.py --sync` (il marcatore lo chiede, passo L4) e `/restart` | [CLI-DOC] `cli:copilot plugin marketplace update`, `cli:copilot plugin update`; RF-34 |
 | Disinstallazione | `setup.py --uninstall` (stato conservato), poi `copilot plugin uninstall limet2-copilot@limet2-marketplace` | [CLI-DOC] `cli:copilot plugin uninstall`; RF-02 |
 
+**Verificato in E2E-30 (0008, 2026-12-19)**: con `COPILOT_HOME` temporaneo, `marketplace add <clone locale>` carica il plugin **dal vivo** dalla cartella del clone (RIS-02 confermata: le modifiche valgono alla sessione successiva, nulla viene copiato); `marketplace add <url>#<tag>` installa la versione del tag e `plugin update` non la cambia; per cambiare tag servono `plugin uninstall`, `marketplace remove` e un nuovo `marketplace add ...#<altro tag>` (un secondo `add` dello stesso marketplace fallisce con "already registered"). Percorso A con `#v0.3.0` provato dal vero su GitHub. I passi `/env`, `/skills list`, `/agent`, `/mcp` richiedono una Copilot CLI autenticata e restano al SUPERVISORE (T127).
+
 Non si usa l'installazione diretta da `owner/repo`, da URL o da cartella: [CLI-DOC] `cli:copilot plugin install` la dichiara deprecata, perché in futuro sarà supportato solo `plugin@marketplace` (RF-01). Il repository è privato (A3), quindi Copilot usa le credenziali git dell'utente; sugli host diversi da GitHub vale GAP-14.
 
 Se il marketplace è aggiunto nelle impostazioni utente con `"autoUpdate": true`, Copilot aggiorna il plugin all'avvio della sessione ([CLI-DOC] `setting:autoUpdate`). Il venv però resta quello vecchio. Il passo L4 del launcher e l'hook HKC-01 rilevano il disallineamento e chiedono `--sync` (RSK-14).
@@ -2856,6 +2858,8 @@ VS Code rileva i plugin installati da Copilot CLI e li abilita con `chat.plugins
 - nome dei tool MCP (GAP-07);
 - hook di plugin e `COPILOT_PLUGIN_ROOT` (GAP-08);
 - nome del comando della skill (GAP-15).
+
+**Stato (0008)**: la preparazione del comando dalla dashboard è verificata; GAP-07, GAP-08 e GAP-15 restano «non verificato» finché il SUPERVISORE non esegue la checklist TST-23 (T127); la guida `vscode` riporta la stessa tabella di esiti.
 
 La casella di comando (UI-09) prepara `/limet2-copilot:<skill> <testo>` quando `general.command_target` è VS Code.
 
@@ -2883,10 +2887,10 @@ Copilot CLI legge anche le configurazioni pensate per Claude presenti nel reposi
 | Misura | Effetto |
 | --- | --- |
 | Accorpamento idempotente del change log (HKC-04a: stesso percorso e stesso task = una riga) | Una sola riga per edit anche se un secondo hook scrive (RF-29) |
-| Il doctor legge `.claude/settings.json` e `.claude/settings.local.json` del progetto target e cerca `enabledPlugins` con `limet@limet-marketplace` | Avviso con rimedio: disattivare LIMET2 in quel progetto se si lavora con Copilot. È l'**eccezione E-01** a RF-33 (§8 di questo documento) ed è ammessa solo nel codice del doctor (`lib/limet2/doctor.py`). L'avviso e la guida `risoluzione-problemi` parlano di "LIMET2 (versione precedente)" (E-02) |
+| **Implementato in T120 (0008)**: il controllo `coexistence` del doctor, di sola lettura, legge `.claude/settings.json` e `.claude/settings.local.json` del progetto target e cerca `enabledPlugins` con `limet@limet-marketplace` impostato a `true`; ignora file mancanti, non UTF-8 o malformati. Guida: `risoluzione-problemi#check-coexistence` | Avviso con rimedio: disattivare LIMET2 in quel progetto se si lavora con Copilot. È l'**eccezione E-01** a RF-33 (§8 di questo documento) ed è ammessa solo nel codice del doctor (`lib/limet2/doctor.py`). L'avviso e la guida `risoluzione-problemi` parlano di "LIMET2 (versione precedente)" (E-02) |
 | Nomi distinti: comandi `/limet2-copilot:*` | Nessuna collisione di skill |
 | Server MCP con gli stessi nomi di LIMET2 (`cerebro`, `db`, `graphify`). Con lo stesso nome vince la sorgente caricata dopo: utente, workspace (`.mcp.json`), plugin, `--additional-mcp-config` ([CLI-DOC] `topic:mcp#configuration-files`) | Un `.mcp.json` di LIMET2 nel progetto è sovrascritto dal server del plugin; il doctor lo segnala comunque (RSK-10) |
-| Copilot legge anche `CLAUDE.md` e `.claude/rules/` del progetto ([CLI-DOC] `topic:config#claude-code-plugins-skills-hooks-and-settings`) | Il doctor segnala i blocchi istruzioni di LIMET2 (BUG-30, BUG-31) presenti nel target e propone di rigenerarli con `--target copilot\|agents` (TB-28) [DEDOTTO] |
+| Copilot legge anche `CLAUDE.md` e `.claude/rules/` del progetto ([CLI-DOC] `topic:config#claude-code-plugins-skills-hooks-and-settings`) | Il doctor segnala (T120) il blocco `<!-- LIMET:START -->` in `CLAUDE.md` e in `.claude/rules/**/*.md` e i server `cerebro`, `db`, `graphify` in `.mcp.json`; **non** propone la rigenerazione (scelta di 0008: l'avviso suggerisce solo di disattivare LIMET2 in quel progetto) |
 | Porte diverse: Qdrant 6433 contro 6333 di LIMET2 | Nessun conflitto (Q-24) |
 
 ### 9.28 Manuale d'uso e playground (TB-34)

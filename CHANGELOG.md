@@ -8,6 +8,15 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 - The doctor warns (read-only) when LIMET2 (previous version) is also active in the project: enabled plugin, MCP servers with the same names, or its instruction block.
 
+### Changed
+
+- Guides: install check procedure, pinned version (#vX.Y.Z, verified with a real install), coexistence with LIMET2 (previous version) and the verified/not verified status of VS Code (IT and EN).
+- The Diagnostics help link of the new check opens its troubleshooting section.
+
+### Tests
+
+- The change log keeps a single row when two hooks report the same edit.
+
 ## [0.3.0] - 2026-12-19 (pre-release: dashboard, VCS and guides)
 
 ### Added
