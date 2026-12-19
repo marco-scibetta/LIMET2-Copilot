@@ -58,6 +58,7 @@ describe("T80 tiles", () => {
     expect(by(t, "reindex").ago).toEqual({ unit: "min", n: 30 });
     expect(by(t, "qdrant").level).toBe("ok");
     expect(by(t, "cycle").value).toBe("0005 3/8");
+    expect(by(t, "cycle").level).toBe("ok");
   });
   it("u713 each tile degrades alone when its source is missing", () => {
     const t = tiles({ ...base, report: null, jobs: null, cycles: null, chunks: null });
@@ -66,6 +67,7 @@ describe("T80 tiles", () => {
     expect(by(t, "qdrant").level).toBe("info");
     expect(by(t, "jobs")).toMatchObject({ value: "—", level: "info" });
     expect(by(t, "cycle").value).toBe("—");
+    expect(by(t, "cycle").level).toBe("info");
     expect(by(tiles({ ...base, report: null }), "chunks").level).toBe("ok");
   });
   it("u714 zero chunks warn and a running job is counted", () => {

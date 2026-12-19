@@ -70,7 +70,8 @@ def _spawn(argv: Sequence[str], env: Mapping[str, str], log: Path) -> int:
     """Detached process: it outlives this command. The arguments are a list, never a shell string."""
     kwargs: dict[str, Any] = {}
     if os.name == "nt":
-        kwargs["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+        # Not DETACHED_PROCESS: the venv python.exe relaunches the base interpreter, which would open a console of its own.
+        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
     else:
         kwargs["start_new_session"] = True
     log.parent.mkdir(parents=True, exist_ok=True)

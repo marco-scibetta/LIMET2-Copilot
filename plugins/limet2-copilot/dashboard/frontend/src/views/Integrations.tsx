@@ -17,7 +17,7 @@ function Card({ title, level, children }: { title: string; level?: string; child
 
 /** UI-13: one card per integration, with the actions the dashboard is allowed to run. */
 export default function Integrations() {
-  const { t, client, project, navigate, alert } = useApp();
+  const { t, client, project, navigate, alert, lang } = useApp();
   const [qdrant, setQdrant] = useState<QdrantView | null | undefined>(undefined);
   const [copilot, setCopilot] = useState<CopilotView | null | undefined>(undefined);
   const [report, setReport] = useState<DoctorReport | null | undefined>(undefined);
@@ -26,8 +26,8 @@ export default function Integrations() {
 
   const load = useCallback(() => {
     client.get<QdrantView>("/api/qdrant").then(setQdrant, () => setQdrant(null));
-    client.get<DoctorReport>(`/api/doctor${slug ? `?project=${encodeURIComponent(slug)}` : ""}`).then(setReport, () => setReport(null));
-  }, [client, slug]);
+    client.get<DoctorReport>(`/api/doctor?lang=${lang}${slug ? `&project=${encodeURIComponent(slug)}` : ""}`).then(setReport, () => setReport(null));
+  }, [client, slug, lang]);
 
   useEffect(() => {
     load();

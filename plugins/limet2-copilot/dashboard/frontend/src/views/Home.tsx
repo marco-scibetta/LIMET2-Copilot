@@ -57,7 +57,7 @@ export default function Home() {
           <a key={c.key} className={`tile ${c.level}`} href={`${c.href}${q}`}>
             <span className="tile-label">{t(`home.tile.${c.key}` as "home.tile.chunks")}</span>
             <span className="tile-value">{c.ago ? agoText(c.ago) : c.value || level(c.level)}</span>
-            <span className="tile-state"><span className={`dot ${c.level}`} aria-hidden="true" />{level(c.level)}</span>
+            <span className="tile-state"><span className={`dot ${c.level}`} aria-hidden="true" />{c.key === "cycle" ? t(c.level === "ok" ? "home.level.active" : "home.level.none") : level(c.level)}</span>
           </a>
         ))}
       </div>

@@ -64,6 +64,6 @@ export function tiles(i: TileInput): Tile[] {
     { key: "qdrant", value: "", level: level("qdrant"), href: "#/integrazioni" },
     { key: "ollama", value: "", level: level("ollama"), href: "#/integrazioni" },
     { key: "jobs", value: i.jobs === null ? "—" : String(running), level: i.jobs === null ? "info" : running > 0 ? "warn" : "ok", href: "#/altro/job" },
-    { key: "cycle", value: cycle ? `${cycle.id} ${progressLabel(cycle.avanzamento)}` : "—", level: "info", href: "#/artefatti" },
+    { key: "cycle", value: cycle ? `${cycle.id} ${progressLabel(cycle.avanzamento)}` : "—", level: cycle ? "ok" : "info", href: "#/artefatti" },
   ];
 }

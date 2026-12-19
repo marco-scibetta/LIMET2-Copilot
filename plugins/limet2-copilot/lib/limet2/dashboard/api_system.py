@@ -15,6 +15,7 @@ from limet2 import __version__
 from limet2 import config as config_mod
 from limet2 import doctor, qdrant, qdrant_ctl, registry
 from limet2 import home as home_mod
+from limet2.dashboard.doctor_it import localize
 from limet2.dashboard.errors import ApiError
 
 router = APIRouter()
@@ -42,7 +43,7 @@ def _context(request: Request, project: str | None = None) -> doctor.Context:
 
 
 @router.get("/api/doctor")
-def run_doctor(request: Request, project: str | None = None):
+def run_doctor(request: Request, project: str | None = None, lang: str | None = None):
     if project is not None:
         try:
             known = project in registry.load(_home(request))
@@ -50,7 +51,8 @@ def run_doctor(request: Request, project: str | None = None):
             known = False
         if not known:
             raise ApiError(404, "Progetto sconosciuto", project, "Scegli un progetto registrato")
-    return doctor.collect(_context(request, project))
+    report = doctor.collect(_context(request, project))
+    return localize(report) if lang == "it" else report
 
 
 @router.get("/api/copilot")
@@ -145,6 +147,23 @@ def setup_status(request: Request):
             steps[found.group(1)] = {"id": found.group(1), "stato": found.group(2), "titolo": found.group(3)}
     modified = datetime.fromtimestamp(latest.stat().st_mtime).astimezone().isoformat(timespec="seconds")
     return {"disponibile": True, "log": latest.name, "aggiornato_il": modified, "passi": list(steps.values())}
+
+
+@router.post("/api/shutdown")
+def shutdown(request: Request):
+    """Stop the dashboard itself, after the answer has been sent."""
+    import threading
+
+    from limet2 import launch
+
+    home = _home(request)
+
+    def _stop() -> None:
+        if launch.stop(home) != "fermata":
+            os._exit(0)
+
+    threading.Timer(0.5, _stop).start()
+    return {"fermata": True}
 
 
 @router.get("/api/info")

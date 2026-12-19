@@ -80,6 +80,14 @@ def test_u582_doctor_uses_effective_config(api):
     assert broken["qdrant"]["status"] != "ok"
 
 
+def test_t87_doctor_language(api):
+    english = checks(api.get("/api/doctor").json())
+    assert english["data-dir"]["title"] == "Data folder"
+    assert checks(api.get("/api/doctor", params={"lang": "en"}).json())["data-dir"]["title"] == "Data folder"
+    italian = checks(api.get("/api/doctor", params={"lang": "it"}).json())
+    assert italian["data-dir"]["title"] == "Cartella dati" and italian["qdrant"]["status"] == english["qdrant"]["status"]
+
+
 def test_u583_doctor_project_param(api):
     assert api.get("/api/doctor", params={"project": "zzz"}).status_code == 404
     report = api.get("/api/doctor", params={"project": "alfa"}).json()

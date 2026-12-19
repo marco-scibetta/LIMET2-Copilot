@@ -74,10 +74,10 @@ function Analyze() {
 }
 
 function Diagnostics() {
-  const { t, client, project, alert } = useApp();
+  const { t, client, project, alert, lang } = useApp();
   const [report, setReport] = useState<DoctorReport | null>(null);
   const slug = project?.slug;
-  const load = useCallback(() => client.get<DoctorReport>(`/api/doctor${slug ? `?project=${encodeURIComponent(slug)}` : ""}`).then(setReport, fail(alert)), [client, slug, alert]);
+  const load = useCallback(() => client.get<DoctorReport>(`/api/doctor?lang=${lang}${slug ? `&project=${encodeURIComponent(slug)}` : ""}`).then(setReport, fail(alert)), [client, slug, alert, lang]);
   useEffect(() => { void load(); }, [load]);
   return (
     <div className="card">
