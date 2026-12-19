@@ -125,7 +125,7 @@ class FakeVcs:
                 self._serve("DELETE")
 
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+        self._thread = threading.Thread(target=lambda: self._server.serve_forever(poll_interval=0.02), daemon=True)
         self._thread.start()
         return self
 
@@ -218,7 +218,10 @@ class FakeVcs:
         if rest.startswith("/branches/") and m == "GET":
             return (200, {"name": unquote(rest[10:])}) if unquote(rest[10:]) in self.branches else (404, {"message": "Branch not found"})
         if rest == "/pulls" and m == "GET":
-            head = req.query.get("head", "").split(":")[-1]
+            head_q = req.query.get("head", "")
+            if head_q and not head_q.startswith(self.repo.split("/")[0] + ":"):
+                return 200, []
+            head = head_q.split(":")[-1]
             found = [self._gh_pull(p) for p in self.pulls.values()
                      if p["state"] == "open" and (not head or p["head"] == head)]
             return 200, self._paged(req, found)
