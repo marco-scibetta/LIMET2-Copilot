@@ -15,8 +15,10 @@ Il plugin per VS Code è lo stesso di Copilot CLI: si installa da terminale (ved
 | Punto | Esito |
 | --- | --- |
 | Preparazione del comando dalla dashboard | verificato |
-| Nome dei tool MCP nella chat di VS Code | non verificato |
-| Hook e variabile con la cartella del plugin in VS Code | non verificato |
-| Nome del comando delle skill nella chat di VS Code | non verificato |
+| Plugin, agenti e skill installati dalla CLI | verificato: VS Code li rileva nella modalità agente |
+| Nomi dei server MCP nella chat di VS Code | verificato: `cerebro`, `db`, `graphify`, senza prefisso; l'ambiente non installato impedisce di elencare i singoli tool |
+| Hook e `COPILOT_PLUGIN_ROOT` in VS Code | verificato: una nuova chat aggiunge `sessionStart` e `userPromptSubmitted` a `hooks.log`; una scrittura aggiunge `postToolUse` |
+| Nome del comando delle skill nella chat di VS Code | verificato: `/limet2-copilot:<skill>`, per esempio `/limet2-copilot:limet-new` |
+| Creazione di un ciclo con `limet-new` | verificato: la skill crea la cartella, `PLAN.md` e `TASK_LIST.md`; la prova è stata rimossa dopo il controllo |
 
-Finché un punto è «non verificato», il lavoro principale resta in Copilot CLI: vedi [Workflow](workflow.md#ciclo).
+I singoli tool MCP restano da controllare dopo il [setup](installazione.md#percorso-a): senza venv e Qdrant i tre server si fermano deliberatamente con il rimedio da eseguire. Per il resto, i flussi verificati sono disponibili sia in Copilot CLI sia in VS Code; vedi [Workflow](workflow.md#ciclo).

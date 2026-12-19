@@ -44,20 +44,28 @@
 <td>verificato</td>
 </tr>
 <tr>
-<td>Nome dei tool MCP nella chat di VS Code</td>
-<td>non verificato</td>
+<td>Plugin, agenti e skill installati dalla CLI</td>
+<td>verificato: VS Code li rileva nella modalità agente</td>
 </tr>
 <tr>
-<td>Hook e variabile con la cartella del plugin in VS Code</td>
-<td>non verificato</td>
+<td>Nomi dei server MCP nella chat di VS Code</td>
+<td>verificato: <code>cerebro</code>, <code>db</code>, <code>graphify</code>, senza prefisso; l'ambiente non installato impedisce di elencare i singoli tool</td>
+</tr>
+<tr>
+<td>Hook e <code>COPILOT_PLUGIN_ROOT</code> in VS Code</td>
+<td>verificato: una nuova chat aggiunge <code>sessionStart</code> e <code>userPromptSubmitted</code> a <code>hooks.log</code>; una scrittura aggiunge <code>postToolUse</code></td>
 </tr>
 <tr>
 <td>Nome del comando delle skill nella chat di VS Code</td>
-<td>non verificato</td>
+<td>verificato: <code>/limet2-copilot:&lt;skill&gt;</code>, per esempio <code>/limet2-copilot:limet-new</code></td>
+</tr>
+<tr>
+<td>Creazione di un ciclo con <code>limet-new</code></td>
+<td>verificato: la skill crea la cartella, <code>PLAN.md</code> e <code>TASK_LIST.md</code>; la prova è stata rimossa dopo il controllo</td>
 </tr>
 </tbody>
 </table>
-<p>Finché un punto è «non verificato», il lavoro principale resta in Copilot CLI: vedi <a href="workflow.html#ciclo">Workflow</a>.</p>
+<p>I singoli tool MCP restano da controllare dopo il <a href="installazione.html#percorso-a">setup</a>: senza venv e Qdrant i tre server si fermano deliberatamente con il rimedio da eseguire. Per il resto, i flussi verificati sono disponibili sia in Copilot CLI sia in VS Code; vedi <a href="workflow.html#ciclo">Workflow</a>.</p>
 
     </article>
     <div class="pager"><a class="prev" rel="prev" href="repository-remoti.html"><small>Precedente</small>Repository remoti</a><a class="next" rel="next" href="risoluzione-problemi.html"><small>Successivo</small>Risoluzione problemi</a></div>

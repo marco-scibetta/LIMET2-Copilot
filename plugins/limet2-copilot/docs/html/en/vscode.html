@@ -44,20 +44,28 @@
 <td>verified</td>
 </tr>
 <tr>
-<td>Name of the MCP tools in the VS Code chat</td>
-<td>not verified</td>
+<td>Plugins, agents and skills installed from the CLI</td>
+<td>verified: VS Code discovers them in agent mode</td>
 </tr>
 <tr>
-<td>Hooks and the plugin folder variable in VS Code</td>
-<td>not verified</td>
+<td>MCP server names in the VS Code chat</td>
+<td>verified: <code>cerebro</code>, <code>db</code>, <code>graphify</code>, without a prefix; the uninstalled environment prevents listing individual tools</td>
 </tr>
 <tr>
-<td>Name of the skill command in the VS Code chat</td>
-<td>not verified</td>
+<td>Hooks and <code>COPILOT_PLUGIN_ROOT</code> in VS Code</td>
+<td>verified: a new chat adds <code>sessionStart</code> and <code>userPromptSubmitted</code> to <code>hooks.log</code>; a write adds <code>postToolUse</code></td>
+</tr>
+<tr>
+<td>Skill command name in the VS Code chat</td>
+<td>verified: <code>/limet2-copilot:&lt;skill&gt;</code>, for example <code>/limet2-copilot:limet-new</code></td>
+</tr>
+<tr>
+<td>Cycle creation with <code>limet-new</code></td>
+<td>verified: the skill creates the folder, <code>PLAN.md</code> and <code>TASK_LIST.md</code>; the test was removed after verification</td>
 </tr>
 </tbody>
 </table>
-<p>While a point is &quot;not verified&quot;, the main work stays in Copilot CLI: see <a href="workflow.html#ciclo">Workflow</a>.</p>
+<p>Individual MCP tools remain to be checked after <a href="installazione.html#percorso-a">setup</a>: without the venv and Qdrant, all three servers deliberately stop with the prescribed remedy. All other verified flows are available in both Copilot CLI and VS Code; see <a href="workflow.html#ciclo">Workflow</a>.</p>
 
     </article>
     <div class="pager"><a class="prev" rel="prev" href="repository-remoti.html"><small>Previous</small>Remote repositories</a><a class="next" rel="next" href="risoluzione-problemi.html"><small>Next</small>Troubleshooting</a></div>
