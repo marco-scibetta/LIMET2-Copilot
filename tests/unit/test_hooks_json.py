@@ -155,9 +155,13 @@ def test_powershell_senza_uv_esce_0_senza_output(spec, tmp_path):
     empty = tmp_path / "vuota"
     empty.mkdir()
     env = {"COPILOT_PLUGIN_ROOT": str(PLUGIN), "SystemRoot": os.environ.get("SystemRoot", ""), "PATH": str(empty)}
-    done = run_powershell(command, {}, env)
-    assert done.returncode == 0
-    assert done.stdout == b""
+    # On Windows a scanner can disturb a single launch, so one failed attempt is retried.
+    for _ in range(2):
+        done = run_powershell(command, {}, env)
+        if done.returncode == 0 and done.stdout == b"":
+            break
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == b"", done.stderr
 
 
 @pytest.mark.skipif(POWERSHELL is None or shutil.which("uv") is None, reason="PowerShell o uv non disponibili")

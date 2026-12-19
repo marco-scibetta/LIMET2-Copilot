@@ -8,6 +8,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 - Dashboard (T89): the command prepared for Copilot CLI names the skill in words (`copilot -C <root> -i "Use the limet-new skill with this input: …"`), because `copilot -i` rejects slash commands at startup ("Unknown command"). The VS Code chat command is unchanged.
 - Dashboard (T87): the Home "active cycle" tile no longer says "unknown" (it shows "in progress"/"none"), and the Diagnostica texts follow the interface language (`/api/doctor?lang=it`); on Windows the dashboard starts without a console window. The Home Qdrant/Ollama tiles show "checking" until the diagnostics answer, and resizing the command text area no longer stretches the selector and button.
+- Tests (T92): the PowerShell no-uv hook test retries once and prints stderr on failure, to stop false alarms on Windows.
 - Dashboard (T91): the Altro / More page is renamed Operazioni / Operations; re-index reminders in skills and generated rules now say Dashboard → Operazioni → Re-index.
 - Dashboard (T90): the read-only Markdown viewer renders real documents properly: nested bold/code, nested lists with continuation lines, task checkboxes, tables without a header row, HTML comments, bare links and indented code fences.
 - Dashboard (T86): the Home command box is now a resizable text area (Enter prepares, Shift+Enter adds a line) and settings rejected by the server show the reason next to the field.
