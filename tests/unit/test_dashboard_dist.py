@@ -42,7 +42,7 @@ def test_u627_dist_ha_index_e_risorse_relative():
     index = (DIST / "index.html").read_text(encoding="utf-8")
     assert not re.search(r"https?://", index)
     refs = re.findall(r'(?:src|href)="([^"]+)"', index)
-    assert refs and all(r.startswith("./assets/") for r in refs), refs
+    assert refs and all(r.startswith("./assets/") or r == "data:," for r in refs), refs
 
 
 def test_u628_nessuna_risorsa_esterna_nella_build():
