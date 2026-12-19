@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- VCS (change 0006, T99): Add the `limet.py vcs` command. Reads (test, detect, issue-get, pr-review) run at once; writes (issue, comment and pull request create/update, task-list sync) only make a preview and run with `vcs apply --yes <id>`. Mode read refuses writes, remote text is returned as untrusted data, GitLab quick-action lines are refused.
 - VCS (change 0006, T98): Write previews of the VCS integration. Each remote write is saved first with a SHA-256 fingerprint and applied only by id: fresh (10 minutes), single use, same project, fingerprint recomputed.
 - VCS (change 0006, T97): GitLab backend (gitlab.com and self-managed, REST v4). Same interface as the GitHub one, merge request drafts through the `Draft: ` title prefix and diffs through `/diffs`.
 - VCS (change 0006, T96): GitHub backend (github.com and GitHub Enterprise Server). Identity, repository, issues, comments, branch check, draft pull requests, update and diff, with normalized answers and a clear stop when drafts are unavailable on a private free-plan repository.
