@@ -41,7 +41,9 @@ export function buildCommand(input: CommandInput): string | null {
   if (input.action === "search") return null;
   const text = flatten(input.text).trim();
   if (input.action === "task" && !/^\d+$/.test(text)) return null;
-  const typed = `/limet2-copilot:${SKILLS[input.action]}${text ? " " + text : ""}`;
-  if (input.destination === "vscode") return typed;
-  return `copilot -C ${quote(input.root, input.shell)} -i ${quote(typed, input.shell)}`;
+  const skill = SKILLS[input.action];
+  if (input.destination === "vscode") return `/limet2-copilot:${skill}${text ? " " + text : ""}`;
+  // copilot -i does not resolve slash commands at startup, so the CLI gets the skill by name
+  const prompt = `Use the ${skill} skill${text ? " with this input: " + text : ""}`;
+  return `copilot -C ${quote(input.root, input.shell)} -i ${quote(prompt, input.shell)}`;
 }

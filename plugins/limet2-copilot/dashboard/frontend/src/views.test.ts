@@ -48,11 +48,12 @@ describe("quote", () => {
 
 describe("buildCommand", () => {
   const base = { text: "ciao", root: "C:\\Progetti\\mia app", destination: "cli" as const, shell: "powershell" as const };
-  it("u645 CLI command starts with copilot -C <root> -i and the slash command", () => {
-    expect(buildCommand({ ...base, action: "new" })).toBe('copilot -C "C:\\Progetti\\mia app" -i "/limet2-copilot:limet-new ciao"');
+  it("u645 CLI command starts with copilot -C <root> -i and names the skill in words", () => {
+    expect(buildCommand({ ...base, action: "new" })).toBe('copilot -C "C:\\Progetti\\mia app" -i "Use the limet-new skill with this input: ciao"');
+    expect(buildCommand({ ...base, action: "archive", text: "" })).toBe('copilot -C "C:\\Progetti\\mia app" -i "Use the limet-archive skill"');
   });
   it("u646 bash uses single quotes", () => {
-    expect(buildCommand({ ...base, action: "bug", shell: "bash", root: "/home/u/mia app" })).toBe("copilot -C '/home/u/mia app' -i '/limet2-copilot:limet-bug ciao'");
+    expect(buildCommand({ ...base, action: "bug", shell: "bash", root: "/home/u/mia app" })).toBe("copilot -C '/home/u/mia app' -i 'Use the limet-bug skill with this input: ciao'");
   });
   it("u647 VS Code gets the bare slash command, without root or quotes", () => {
     expect(buildCommand({ ...base, action: "archive", destination: "vscode", text: "" })).toBe("/limet2-copilot:limet-archive");
@@ -79,7 +80,7 @@ describe("buildCommand", () => {
     for (const shell of ["powershell", "bash"] as const) {
       const out = buildCommand({ ...base, shell, action: "new", text: 'x" ; calc ; "$(y)' })!;
       const typed = out.slice(out.indexOf(" -i ") + 4);
-      expect(unquote(typed, shell)).toBe('/limet2-copilot:limet-new x" ; calc ; "$(y)');
+      expect(unquote(typed, shell)).toBe('Use the limet-new skill with this input: x" ; calc ; "$(y)');
     }
   });
   it("u651 shell auto follows the platform", () => {
