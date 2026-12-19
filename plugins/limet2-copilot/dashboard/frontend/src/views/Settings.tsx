@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../context";
 import { changeCount, changeSet, detectDrafts, envOverrides, isLoginEnv, type DetectAnswer, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, fieldProblems, type SaveAnswer, secretOwner, showValue, TABS, type Tab, tabOf, toDraft } from "../settings";
+import { settingAnchor } from "../docs";
+import { HelpLink } from "./Docs";
 
 type Drafts = Record<string, string | boolean>;
 interface Section { campi: Field[]; cartella_dati?: { valore: string; origine: string } }
@@ -36,7 +38,7 @@ function SecretRow({ field, slug, onChange }: { field: Field; slug: string; onCh
   const remove = () => client.del(`/api/secrets/${encodeURIComponent(owner)}`).then(() => { alert("info", t("cfg.secret.removed")); onChange(); }, fail);
   return (
     <div className="field">
-      <label htmlFor={field.chiave}><code>{field.chiave}</code></label>
+      <label htmlFor={field.chiave}><code>{field.chiave}</code></label> <HelpLink page="impostazioni" anchor={settingAnchor(field.chiave)} />
       <p className="muted">{field.impostato ? t("cfg.secret.set", { when: field.aggiornato_il ?? "—" }) : t("cfg.secret.unset")}</p>
       <input id={field.chiave} type="password" autoComplete="new-password" value={text} placeholder={t("cfg.secret.placeholder")} onChange={(e) => setText(e.target.value)} />
       <button disabled={!text} onClick={save}>{t("cfg.secret.save")}</button>
@@ -103,7 +105,7 @@ function SectionForm({ tab }: { tab: Tab }) {
               ? <SecretRow key={f.chiave} field={f} slug={slug ?? ""} onChange={load} />
               : (
                 <div className={`field${f.tipo === "list[str]" ? " wide" : ""}`} key={f.chiave}>
-                  <label htmlFor={f.chiave}><code>{f.chiave}</code></label>
+                  <label htmlFor={f.chiave}><code>{f.chiave}</code></label> <HelpLink page="impostazioni" anchor={settingAnchor(f.chiave)} />
                   {f.tipo === "bool"
                     ? <input id={f.chiave} type="checkbox" checked={drafts[f.chiave] === true} disabled={f.sola_lettura} onChange={(e) => set(f.chiave, e.target.checked)} />
                     : f.tipo === "list[str]"

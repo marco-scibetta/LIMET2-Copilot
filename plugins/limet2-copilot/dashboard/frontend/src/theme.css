@@ -187,3 +187,6 @@ textarea { font-family: var(--mono, monospace); width: 100%; max-width: 640px; }
 .savebar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-top: var(--space-3); }
 .savebar .spacer { flex: 1; }
 @media (max-width: 900px) { .settings { grid-template-columns: 1fr; } .sidenav { flex-direction: row; flex-wrap: wrap; position: static; } .field-grid { grid-template-columns: 1fr; } }
+.help { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 50%; font-size: 12px; text-decoration: none; color: var(--text); }
+.help:hover { border-color: var(--accent); }
+.doc-list { line-height: 2; }

@@ -11,6 +11,7 @@ import Toasts from "./views/Toasts";
 import { normalizeLang, translate, type Lang } from "./i18n";
 import { buildHash, pageOf, parseHash, shortcutTarget, PAGES, type Route } from "./router";
 import { viewFor } from "./views";
+import { viewHelp } from "./docs";
 
 const PROJECT_KEY = "limet-project";
 const NAV = PAGES.filter((p) => p !== "impostazioni");
@@ -160,7 +161,7 @@ export default function App({ client }: { client: ReturnType<typeof createClient
           <button className="icon" aria-label={t("top.copy")} title={command ? t("top.copy") : t("top.copy.off")} disabled={!command} onClick={() => copy(command)}><Icon name="terminal" /></button>
           <button className="icon" aria-label={t("top.lang")} title={t("top.lang")} onClick={() => setLang(lang === "it" ? "en" : "it")}>{lang === "it" ? "IT" : "EN"}</button>
           <button className="icon" aria-label={t("top.folder")} title={project ? t("top.folder") : t("top.folder.off")} disabled={!project} onClick={openFolder}><Icon name="folder" /></button>
-          <a className="icon" role="button" aria-label={t("top.help")} title={t("top.help")} href={buildHash(["documentazione"])}><Icon name="help" /></a>
+          <a className="icon" role="button" aria-label={t("top.help")} title={t("top.help")} href={viewHelp(lang, page, route.path[1] ?? "")} target="_blank" rel="noopener"><Icon name="help" /></a>
           <button className="icon danger" aria-label={t("top.shutdown")} title={t("top.shutdown")} onClick={shutdown}><Icon name="power" /></button>
         </header>
         <main className="main" id="contenuto">

@@ -2,6 +2,8 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { type DoctorReport } from "../artifacts";
 import { buildCommand } from "../commands";
 import { useApp } from "../context";
+import { checkAnchor } from "../docs";
+import { HelpLink } from "./Docs";
 import { activeJob, estimateMinutes, history, isActive, jobLevel, jobPercent, MODES, nextPoll, reindexBody, sectionOf, SECTIONS, visibleLog, type Job, type ReindexAnswer, type ReindexMode } from "../ops";
 
 type Ctx = ReturnType<typeof useApp>;
@@ -83,7 +85,7 @@ function Diagnostics() {
     <div className="card">
       <h2>{t("ops.doctor")} <button onClick={() => void load()}>{t("ops.doctor.rerun")}</button></h2>
       <ul>{(report?.checks ?? []).map((c) => (
-        <li key={c.id}><span className={`dot ${c.status}`} aria-hidden="true" /> <strong>{c.title}</strong> [{c.status}] — {c.cause}
+        <li key={c.id}><span className={`dot ${c.status}`} aria-hidden="true" /> <strong>{c.title}</strong> <HelpLink page="risoluzione-problemi" anchor={checkAnchor(c.id)} /> [{c.status}] — {c.cause}
           {c.status !== "ok" && c.remedy && <div className="muted">{c.remedy}{c.command && <> <code>{c.command}</code></>}</div>}</li>
       ))}</ul>
     </div>
