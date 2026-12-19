@@ -68,7 +68,7 @@ def main(argv: list, stdin=None, stdout=None) -> int:
         out = handle(event, raw)
         if out is not None:
             (stdout or sys.stdout.buffer).write(json.dumps(out, ensure_ascii=False).encode("utf-8"))
-            outcome = "deny" if out.get("permissionDecision") == "deny" else "context"
+            outcome = out.get("permissionDecision") if out.get("permissionDecision") in ("deny", "ask") else "context"
     except BaseException:  # noqa: BLE001 - a hook must never fail the session
         outcome = "error"
     try:

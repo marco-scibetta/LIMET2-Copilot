@@ -18,11 +18,13 @@ SHELL_TOOLS = ("bash", "powershell")
 RULE_BUILD = "build/test"
 RULE_PERSIST = "effetti persistenti"
 RULE_DESTRUCTIVE = "comando distruttivo"
+RULE_VCS_APPLY = "scrittura sul repository remoto"
 
 ADVICE = {
     RULE_BUILD: "non eseguire build o test: dai all'utente il comando da lanciare con `!` e attendi l'esito (vedi limet-test)",
     RULE_PERSIST: "non eseguire comandi con effetti persistenti: mostra il comando all'utente, che lo lancia con `!`",
     RULE_DESTRUCTIVE: "non eseguire comandi distruttivi: chiedi all'utente di eseguirlo con `!` se è davvero voluto",
+    RULE_VCS_APPLY: "scrive sul repository remoto: mostra l'anteprima all'utente e applicala solo dopo il suo OK esplicito",
 }
 
 # --- rule data (DH-06) ---------------------------------------------------------
@@ -43,7 +45,10 @@ PYTHON_MODULES = {"pytest", "unittest"}
 RUN_TESTS_SCRIPT = "run-tests"
 
 GIT_PERSISTENT = {"commit", "push", "rebase", "merge"}
-PAIR_PERSISTENT = {("gh", "pr", "merge"), ("glab", "mr", "merge")}
+PAIR_PERSISTENT = {
+    ("gh", "pr", "merge"), ("glab", "mr", "merge"),
+    ("gh", "pr", "close"), ("gh", "issue", "close"), ("glab", "mr", "close"), ("glab", "issue", "close"),
+}
 SUB_PERSISTENT = {("kubectl", "apply"), ("terraform", "apply")}
 DEPLOY_WORDS = {"migrate", "deploy"}
 DEPLOY_TOOLS = {
@@ -257,6 +262,16 @@ def _is_destructive(exe: str, args: list[str]) -> bool:
     return False
 
 
+def _is_vcs_apply(exe: str, args: list[str]) -> bool:
+    """``limet.py vcs apply``: the only command that writes to a remote repository (VCS-C1)."""
+    tokens = [exe, *args]
+    for n, tok in enumerate(tokens):
+        if exe_name(tok) in ("limet.py", "limet"):
+            pos = _positionals(tokens[n + 1 :])
+            return len(pos) >= 2 and pos[0] == "vcs" and pos[1] == "apply"
+    return False
+
+
 def _analyze(command: str, depth: int) -> str | None:
     if depth > MAX_DEPTH:
         return None
@@ -276,6 +291,8 @@ def _analyze(command: str, depth: int) -> str | None:
             return RULE_PERSIST
         if _is_destructive(exe, args):
             return RULE_DESTRUCTIVE
+        if _is_vcs_apply(exe, args):
+            return RULE_VCS_APPLY
     return None
 
 
@@ -312,4 +329,5 @@ def decide(tool_name: object, tool_args: object) -> dict | None:
     rule = evaluate(command_of(tool_args))
     if rule is None:
         return None
-    return {"permissionDecision": "deny", "permissionDecisionReason": f"LIMET: {rule} — {ADVICE[rule]}"}
+    decision = "ask" if rule == RULE_VCS_APPLY else "deny"
+    return {"permissionDecision": decision, "permissionDecisionReason": f"LIMET: {rule} — {ADVICE[rule]}"}

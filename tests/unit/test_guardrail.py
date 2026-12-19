@@ -140,3 +140,32 @@ def test_messaggio_indica_regola_e_alternativa():
         assert reason.startswith(f"LIMET: {rule} — ")
         assert "`!`" in reason
     assert "allow" not in json.dumps(_deny("git push")).replace("permissionDecision", "")
+
+CLOSE = ["gh pr close 5", "gh issue close 5", "glab mr close 3", "glab issue close 3", "gh pr close 5 --delete-branch"]
+VCS_APPLY = [
+    "python scripts/limet.py vcs apply --yes p-0123456789ab", "py limet.py vcs apply --yes p-1", "./limet vcs apply --yes x",
+    "python C:\\plugin\\scripts\\limet.py --x vcs apply --yes p-1", 'bash -c "python limet.py vcs apply --yes p-1"',
+    "FOO=1 python limet.py vcs apply --yes p-1",
+]
+VCS_READS = [
+    "python limet.py vcs test", "python limet.py vcs issue-create --title x", "python limet.py vcs detect",
+    "python limet.py status", "echo vcs apply", "python other.py vcs apply --yes x", "python limet.py vcs",
+]
+
+
+@pytest.mark.parametrize("command", CLOSE)
+def test_u878_close_di_issue_e_pr_sono_persistenti(command):
+    assert g.evaluate(command) == g.RULE_PERSIST
+    assert _deny(command)["permissionDecision"] == "deny"
+
+
+@pytest.mark.parametrize("command", VCS_APPLY)
+def test_u879_vcs_apply_chiede_conferma_e_non_blocca(command):
+    assert g.evaluate(command) == g.RULE_VCS_APPLY
+    out = _deny(command)
+    assert out["permissionDecision"] == "ask" and "anteprima" in out["permissionDecisionReason"]
+
+
+@pytest.mark.parametrize("command", VCS_READS)
+def test_u880_altre_operazioni_vcs_restano_silenziose(command):
+    assert g.evaluate(command) is None and _deny(command) is None
