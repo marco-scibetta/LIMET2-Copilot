@@ -37,6 +37,9 @@ The database connection fails. Check [host, port and user](impostazioni.md#datab
 ### Foreign installations {#check-foreign-installations}
 Other installations of the same plugin exist and may confuse the tools. Remove the one you do not use.
 
+### Coexistence {#check-coexistence}
+LIMET2 (previous version) is also active in the project: the plugin enabled in the project settings of the previous version, MCP servers with the same names (`cerebro`, `db`, `graphify`) in `.mcp.json`, or its instruction block in the instruction files of the previous version. Copilot reads those files and might apply the rules of both plugins. Disable LIMET2 (previous version) in this project; the check changes nothing.
+
 ### File .env {#check-file-env}
 A `.env` file contains values that take precedence over the configuration. Check it and remove what is not needed.
 

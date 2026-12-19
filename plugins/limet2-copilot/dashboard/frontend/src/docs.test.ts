@@ -46,10 +46,11 @@ describe("guide links", () => {
   });
 
   it("u944 every doctor check lands on an existing troubleshooting anchor", () => {
-    const ids = ["data-dir", "home", "venv", "config", "project", "vcs", "search", "instructions", "foreign-graphify", "foreign-qdrant", "db", "foreign", "foreign-dotenv", "ollama", "uv"];
+    const ids = ["data-dir", "home", "venv", "config", "project", "vcs", "search", "instructions", "foreign-graphify", "foreign-qdrant", "db", "foreign", "foreign-dotenv", "coexistence", "ollama", "uv"];
     for (const lang of ["it", "en"]) for (const id of ids) expect(anchors(lang, "risoluzione-problemi").has(checkAnchor(id)), id).toBe(true);
     expect(checkAnchor("ollama")).toBe("diagnostica");
     expect(checkAnchor("data-dir")).toBe("check-data-folder");
+    expect(checkAnchor("coexistence")).toBe("check-coexistence");
   });
 
   it("u945 the dictionaries have a title for every guide page and no leftover placeholder", () => {

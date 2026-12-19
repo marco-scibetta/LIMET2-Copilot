@@ -18,7 +18,7 @@ const CHECK_ANCHORS: Record<string, string> = {
   "data-dir": "check-data-folder", home: "check-data-folder", venv: "check-python-environment", config: "check-configuration",
   project: "check-project", vcs: "check-remote-repository", search: "check-cerebro-search", instructions: "check-agent-instructions",
   "foreign-graphify": "check-foreign-graphify", "foreign-qdrant": "check-foreign-qdrant", db: "check-database",
-  foreign: "check-foreign-installations", "foreign-dotenv": "check-file-env",
+  foreign: "check-foreign-installations", coexistence: "check-coexistence", "foreign-dotenv": "check-file-env",
 };
 
 /** The troubleshooting entry of a doctor check; checks without their own entry lead to the diagnostics section. */
