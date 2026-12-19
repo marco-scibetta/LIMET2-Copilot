@@ -14,3 +14,5 @@ Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugi
 3. Write `ARCHIVE_ENTRY.md` from `ARCHIVE_ENTRY_TEMPLATE.md`: summary, linked documents, key decisions, final verification outcome, known residual problems.
 4. Propose to the user the exact command that moves `limet/changes/<cycle>/` to `limet/archive/<cycle>/` (same folder name) and run it only after the user approves it. Never commit, push or delete anything else.
 5. Remind the user that the re-index is theirs, never the agent's: Dashboard → Operazioni → Re-index. The archived cycle becomes searchable after it.
+
+Optional remote step, only when `vcs.enabled` is on for the project (otherwise run no `vcs` command at all): after archiving, you may offer `vcs issue-comment <n>` to post the closing summary on the linked issue. It only saves a preview; run `vcs apply --yes <id>` only after the user approves. Never close the issue (R8).
