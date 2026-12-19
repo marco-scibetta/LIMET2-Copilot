@@ -3,7 +3,7 @@ export interface Route {
   params: Record<string, string>;
 }
 
-export const PAGES = ["home", "nuovo", "cerca", "artefatti", "integrazioni", "documentazione", "altro", "impostazioni"] as const;
+export const PAGES = ["home", "nuovo", "cerca", "artefatti", "integrazioni", "altro", "documentazione", "impostazioni"] as const;
 export type Page = (typeof PAGES)[number];
 
 /** Parses `#/impostazioni/repository?progetto=my-app` into path segments and query parameters. */

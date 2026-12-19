@@ -21,6 +21,11 @@ export function history(jobs: Job[]): Job[] {
   return [...jobs].sort((a, b) => (b.inizio ?? "").localeCompare(a.inizio ?? "") || b.id.localeCompare(a.id)).slice(0, HISTORY_LIMIT);
 }
 
+/** Hides the machine-readable progress markers, which already drive the progress bar. */
+export function visibleLog(raw: string): string {
+  return raw.split("\n").filter((line) => !line.startsWith("@@progress")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 export function activeJob(jobs: Job[]): Job | null {
   return history(jobs).find(isActive) ?? null;
 }

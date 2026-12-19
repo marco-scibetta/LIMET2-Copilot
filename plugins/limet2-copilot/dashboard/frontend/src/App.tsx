@@ -62,18 +62,21 @@ export default function App({ client }: { client: ReturnType<typeof createClient
     } catch (error) { fail(error); }
   }, [client, fail]);
 
+  const reloadGeneral = useCallback(async () => {
+    try {
+      const body = await client.get<{ campi: { chiave: string; valore: unknown }[] }>("/api/settings/generale");
+      const value = (key: string) => body.campi.find((f) => f.chiave === key)?.valore;
+      setLangState(normalizeLang(value("general.language")));
+      setShell(resolveShell(String(value("general.shell") ?? "auto"), navigator.platform));
+      setGeneral({ displayName: String(value("general.display_name") ?? ""), playground: value("general.playground") === true });
+    } catch (error) { fail(error); }
+  }, [client, fail]);
+
   useEffect(() => {
     void reloadProjects();
-    client.get<{ campi: { chiave: string; valore: unknown }[] }>("/api/settings/generale")
-      .then((body) => {
-        const value = (key: string) => body.campi.find((f) => f.chiave === key)?.valore;
-        setLangState(normalizeLang(value("general.language")));
-        setShell(resolveShell(String(value("general.shell") ?? "auto"), navigator.platform));
-        setGeneral({ displayName: String(value("general.display_name") ?? ""), playground: value("general.playground") === true });
-      })
-      .catch(fail);
+    void reloadGeneral();
     client.get<{ versione: string }>("/api/info").then((b) => setVersion(b.versione)).catch(() => undefined);
-  }, [client, fail, reloadProjects]);
+  }, [client, reloadProjects, reloadGeneral]);
 
   useEffect(() => {
     let live = true;
@@ -104,8 +107,8 @@ export default function App({ client }: { client: ReturnType<typeof createClient
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
 
   const value: AppContext = useMemo(() => ({
-    client, lang, setLang, t, route, navigate, projects, reloadProjects, project, setProject, alert, command, setCommand, general, version, shell,
-  }), [client, lang, setLang, t, route, navigate, projects, reloadProjects, project, setProject, alert, command, general, version, shell]);
+    client, lang, setLang, t, route, navigate, projects, reloadProjects, reloadGeneral, project, setProject, alert, command, setCommand, general, version, shell,
+  }), [client, lang, setLang, t, route, navigate, projects, reloadProjects, reloadGeneral, project, setProject, alert, command, general, version, shell]);
 
   const page = pageOf(route);
   const copy = (text: string) => navigator.clipboard?.writeText(text).then(() => alert("info", t("copied")), () => alert("warning", text));
@@ -113,6 +116,10 @@ export default function App({ client }: { client: ReturnType<typeof createClient
     if (!project) return;
     client.post<{ aperta: boolean; percorso: string }>("/api/open-folder", { percorso: project.root })
       .then((r) => { if (!r.aperta) copy(r.percorso); }, fail);
+  };
+  const shutdown = () => {
+    if (!window.confirm(t("top.shutdown.confirm"))) return;
+    client.post("/api/shutdown", {}).then(() => { window.close(); document.body.innerHTML = ""; document.body.textContent = t("top.shutdown.done"); }, fail);
   };
   const initial = (general.displayName || t("user.name")).slice(0, 1).toUpperCase();
 
@@ -150,10 +157,11 @@ export default function App({ client }: { client: ReturnType<typeof createClient
           <span className="spacer" />
           {general.playground && <span className="badge">{t("top.playground")}</span>}
           <button className="icon" aria-label={t("top.palette")} title={t("top.palette")} onClick={() => setPaletteOpen(true)}><Icon name="cerca" /></button>
-          <button className="icon" aria-label={t("top.copy")} disabled={!command} onClick={() => copy(command)}><Icon name="terminal" /></button>
-          <button className="icon" aria-label={t("top.lang")} onClick={() => setLang(lang === "it" ? "en" : "it")}>{lang === "it" ? "IT" : "EN"}</button>
-          <button className="icon" aria-label={t("top.folder")} disabled={!project} onClick={openFolder}><Icon name="folder" /></button>
-          <a className="icon" role="button" aria-label={t("top.help")} href={buildHash(["documentazione"])}><Icon name="help" /></a>
+          <button className="icon" aria-label={t("top.copy")} title={command ? t("top.copy") : t("top.copy.off")} disabled={!command} onClick={() => copy(command)}><Icon name="terminal" /></button>
+          <button className="icon" aria-label={t("top.lang")} title={t("top.lang")} onClick={() => setLang(lang === "it" ? "en" : "it")}>{lang === "it" ? "IT" : "EN"}</button>
+          <button className="icon" aria-label={t("top.folder")} title={project ? t("top.folder") : t("top.folder.off")} disabled={!project} onClick={openFolder}><Icon name="folder" /></button>
+          <a className="icon" role="button" aria-label={t("top.help")} title={t("top.help")} href={buildHash(["documentazione"])}><Icon name="help" /></a>
+          <button className="icon danger" aria-label={t("top.shutdown")} title={t("top.shutdown")} onClick={shutdown}><Icon name="power" /></button>
         </header>
         <main className="main" id="contenuto">
           {viewFor(page)}

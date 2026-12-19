@@ -18,9 +18,9 @@ function Card({ title, level, children }: { title: string; level?: string; child
 /** UI-13: one card per integration, with the actions the dashboard is allowed to run. */
 export default function Integrations() {
   const { t, client, project, navigate, alert } = useApp();
-  const [qdrant, setQdrant] = useState<QdrantView | null>(null);
-  const [copilot, setCopilot] = useState<CopilotView | null>(null);
-  const [report, setReport] = useState<DoctorReport | null>(null);
+  const [qdrant, setQdrant] = useState<QdrantView | null | undefined>(undefined);
+  const [copilot, setCopilot] = useState<CopilotView | null | undefined>(undefined);
+  const [report, setReport] = useState<DoctorReport | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const slug = project?.slug;
 
@@ -44,9 +44,11 @@ export default function Integrations() {
   const startJob = (path: string, body: Record<string, unknown>) =>
     client.post<Job>(path, body).then((job) => { alert("info", t("int.job.started")); navigate(["altro", "job"], { progetto: slug ?? "", job: job.id }); }, fail);
 
-  const controls = qdrantControls(qdrant);
-  const line = (c?: DoctorCheck) => (c ? `${c.cause}${c.remedy && c.status !== "ok" ? ` — ${c.remedy}` : ""}` : t("int.unknown"));
-  const shown = new Set(["qdrant", "ollama", "graphify", "db", "uv", "venv", "plugin", "vcs"]);
+  const controls = qdrantControls(qdrant ?? null);
+  const waiting = (v: unknown) => (v === undefined ? t("int.loading") : t("int.unknown"));
+  const line = (c?: DoctorCheck) => (c ? `${c.cause}${c.remedy && c.status !== "ok" ? ` — ${c.remedy}` : ""}` : report ? t("int.notchecked") : waiting(report));
+  const shown = new Set(["qdrant", "ollama", "graphify", "db", "uv", "venv", "plugin", "vcs", "project"]);
+  const known = new Set(["data-dir", "config", "foreign-graphify", "foreign-qdrant"]);
   const others = (report?.checks ?? []).filter((c) => !shown.has(c.id));
 
   const entries: { key: string; level?: string; node: React.ReactNode }[] = [
@@ -54,7 +56,7 @@ export default function Integrations() {
       key: "qdrant", level: qdrant ? (qdrant.raggiungibile ? "ok" : "error") : undefined,
       node: (
         <Card title="Qdrant" level={qdrant ? (qdrant.raggiungibile ? "ok" : "error") : undefined}>
-          {qdrant ? <p>{qdrant.stato} · {qdrant.url}{qdrant.versione ? ` · ${qdrant.versione}` : ""}</p> : <p className="muted">{t("int.unknown")}</p>}
+          {qdrant ? <p>{qdrant.stato} · {qdrant.url}{qdrant.versione ? ` · ${qdrant.versione}` : ""}</p> : <p className="muted">{waiting(qdrant)}</p>}
           {controls.blocked === "external" && <p className="muted">{t("int.qdrant.external")}</p>}
           {controls.blocked === "foreign" && <p className="muted">{t("int.qdrant.foreign")}</p>}
           <div className="quick">
@@ -120,16 +122,16 @@ export default function Integrations() {
         <Card title="GitHub Copilot CLI" level={copilot ? (copilot.disponibile ? "ok" : "warn") : undefined}>
           {copilot?.disponibile
             ? <p>{copilot.versione} · {copilot.plugin?.installato ? `${t("int.plugin")} ${copilot.plugin.versione ?? ""}${copilot.plugin.abilitato === false ? ` (${t("int.disabled")})` : ""}` : t("int.plugin.missing")}</p>
-            : <p className="muted">{t("int.copilot.missing")}</p>}
+            : <p className="muted">{copilot === undefined ? t("int.loading") : t("int.copilot.missing")}</p>}
         </Card>
       ),
     },
-    ...others.map((c) => ({ key: `check-${c.id}`, level: c.status as string, node: <Card title={c.title} level={c.status}><p>{line(c)}</p></Card> })),
+    ...others.map((c) => ({ key: `check-${c.id}`, level: c.status as string, node: <Card title={known.has(c.id) ? t(`int.check.${c.id}` as "int.check.config") : c.title} level={c.status}><p>{line(c)}</p></Card> })),
   ];
 
   return (
     <section className="cards">
-      {bySeverity(entries).map((e) => <Fragment key={e.key}>{e.node}</Fragment>)}
+      {(report === undefined || qdrant === undefined || copilot === undefined ? entries : bySeverity(entries)).map((e) => <Fragment key={e.key}>{e.node}</Fragment>)}
     </section>
   );
 }

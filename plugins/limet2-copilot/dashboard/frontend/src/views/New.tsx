@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiError } from "../api";
 import { useApp } from "../context";
+import { isActive, type Job } from "../ops";
 import { emptyWizard, initPayload, slugPreview, STEPS, stepProblem } from "../wizard";
 
 interface Listing { percorso: string; superiore: string | null; cartelle: { nome: string; percorso: string }[] }
@@ -36,14 +37,30 @@ function Wizard() {
     try {
       const job = await client.post<{ id: string }>("/api/init", initPayload(w));
       setJobId(job.id);
-      void reloadProjects();
     } catch (error) {
       if (error instanceof ApiError) alert("error", `${error.failure.errore}: ${error.failure.causa}`, error.failure.rimedio);
     }
   };
 
+  useEffect(() => {
+    if (!jobId) return;
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = async () => {
+      try {
+        const list = await client.get<{ job: Job[] }>("/api/jobs");
+        if (stop) return;
+        const mine = list.job.find((j) => j.id === jobId);
+        void reloadProjects();
+        if (!mine || isActive(mine)) timer = setTimeout(() => void tick(), 1500);
+      } catch { timer = setTimeout(() => void tick(), 3000); }
+    };
+    void tick();
+    return () => { stop = true; if (timer) clearTimeout(timer); };
+  }, [jobId, client, reloadProjects]);
+
   if (jobId) {
-    return <div className="card"><p>{t("new.started")}</p><a href={`#/altro/job?id=${encodeURIComponent(jobId)}`}>{t("new.seeJob")}</a></div>;
+    return <div className="card"><p>{t("new.started")}</p><a href={`#/altro/job?job=${encodeURIComponent(jobId)}`}>{t("new.seeJob")}</a></div>;
   }
   return (
     <form className="card form" onSubmit={(e) => e.preventDefault()}>

@@ -15,6 +15,7 @@ export const ICONS = {
   terminal: { paths: ["M5 8l4 4-4 4", "M12 17h7"] },
   folder: { paths: ["M3 6h6l2 2h10v11H3z"] },
   help: { paths: ["M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7", "M12 17h.01"], circles: [[12, 12, 9]] },
+  power: { paths: ["M12 3v8", "M6.3 6.8a8 8 0 1 0 11.4 0"] },
   close: { paths: ["M6 6l12 12", "M18 6L6 18"] },
   check: { paths: ["M5 12l4 4 10-10"] },
 } satisfies Record<string, IconDef>;

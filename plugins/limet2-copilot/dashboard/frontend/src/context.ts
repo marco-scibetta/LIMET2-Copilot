@@ -37,6 +37,7 @@ export interface AppContext {
   navigate(path: string[], params?: Record<string, string>): void;
   projects: Project[];
   reloadProjects(): Promise<void>;
+  reloadGeneral(): Promise<void>;
   project: Project | null;
   setProject(slug: string): void;
   alert(kind: Alert["kind"], text: string, hint?: string): void;

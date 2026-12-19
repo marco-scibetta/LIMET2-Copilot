@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../context";
 import { filterEntries, stepIndex, type Entry } from "../shellui";
 
-const PAGES_IN_PALETTE = ["home", "nuovo", "cerca", "artefatti", "integrazioni", "documentazione", "altro", "impostazioni"] as const;
+const PAGES_IN_PALETTE = ["home", "nuovo", "cerca", "artefatti", "integrazioni", "altro", "documentazione", "impostazioni"] as const;
 
 /** Ctrl+K: one search box over pages, projects and common actions. */
 export default function Palette({ onClose }: { onClose: () => void }) {

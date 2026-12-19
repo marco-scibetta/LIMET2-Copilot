@@ -40,7 +40,6 @@ export default function Home() {
   }, [client, slug]);
 
   const agoText = useCallback((a: Ago) => t(`home.ago.${a.unit}` as "home.ago.min", { n: a.n }), [t]);
-  const name = general.displayName || t("user.name");
 
   if (!project) return <Guide />;
 
@@ -52,7 +51,7 @@ export default function Home() {
 
   return (
     <section className="home">
-      <h2 className="home-title">{t("home.greeting", { name })} <span className="muted">· {project.nome}</span></h2>
+      <h2 className="home-title">{project.nome}</h2>
       <div className="tiles">
         {cards.map((c) => (
           <a key={c.key} className={`tile ${c.level}`} href={`${c.href}${q}`}>

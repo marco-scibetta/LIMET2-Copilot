@@ -46,7 +46,7 @@ function SecretRow({ field, slug, onChange }: { field: Field; slug: string; onCh
 }
 
 function SectionForm({ tab }: { tab: Tab }) {
-  const { t, client, project } = useApp();
+  const { t, client, project, reloadGeneral } = useApp();
   const fail = useFail();
   const [data, setData] = useState<Section | null>(null);
   const [drafts, setDrafts] = useState<Drafts>({});
@@ -72,7 +72,7 @@ function SectionForm({ tab }: { tab: Tab }) {
   const fields = data.campi;
   const { values, invalid } = changeSet(fields, drafts);
   const send = (dry: boolean) => client.put<SaveAnswer>(`/api/settings/${tab}${query}${query ? "&" : "?"}dry_run=${dry ? 1 : 0}`, { valori: values })
-    .then((a) => { setAnswer(a); if (!dry) load2(a); }, fail);
+    .then((a) => { setAnswer(a); if (!dry) { load2(a); if (tab === "generale") void reloadGeneral(); } }, fail);
   const load2 = (a: SaveAnswer) => { client.get<Section>(`/api/settings/${tab}${query}`).then((d) => { setData(d); setAnswer(a); }, fail); };
   const count = changeCount({ values, invalid });
   const overrides = envOverrides(fields);

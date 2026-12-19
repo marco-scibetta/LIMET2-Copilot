@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { type DoctorReport } from "../artifacts";
 import { buildCommand } from "../commands";
 import { useApp } from "../context";
-import { activeJob, estimateMinutes, history, isActive, jobLevel, jobPercent, MODES, nextPoll, reindexBody, sectionOf, SECTIONS, type Job, type ReindexAnswer, type ReindexMode } from "../ops";
+import { activeJob, estimateMinutes, history, isActive, jobLevel, jobPercent, MODES, nextPoll, reindexBody, sectionOf, SECTIONS, visibleLog, type Job, type ReindexAnswer, type ReindexMode } from "../ops";
 
 type Ctx = ReturnType<typeof useApp>;
 const fail = (alert: Ctx["alert"]) => (e: unknown) => alert("error", (e as Error).message, (e as { failure?: { rimedio?: string } })?.failure?.rimedio);
@@ -107,7 +107,7 @@ function Setup() {
 }
 
 function Jobs() {
-  const { t, client, route, navigate, project, alert } = useApp();
+  const { t, client, route, navigate, project, alert, reloadProjects } = useApp();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [log, setLog] = useState("");
   const offset = useRef(0);
@@ -148,6 +148,8 @@ function Jobs() {
 
   const cancel = () => selected && client.post(`/api/jobs/${encodeURIComponent(selected.id)}/cancel`, {}).then(() => { alert("info", t("ops.job.cancelled")); void reload(); }, fail(alert));
   const pct = selected ? jobPercent(selected) : null;
+  const finished = selected && !isActive(selected) ? selected.id : "";
+  useEffect(() => { if (finished) void reloadProjects(); }, [finished, reloadProjects]);
 
   return (
     <div className="split-pane">
@@ -169,7 +171,7 @@ function Jobs() {
             <h2>{selected.tipo} {selected.progetto ?? ""} — {selected.stato}</h2>
             {pct !== null && <progress value={pct} max={100} aria-label={t("art.progress")} />}
             {isActive(selected) && <button onClick={cancel}>{t("ops.job.cancel")}</button>}
-            <pre className="mono joblog" aria-live="polite">{log || t("ops.job.nolog")}</pre>
+            <pre className="mono joblog" aria-live="polite">{visibleLog(log) || t("ops.job.nolog")}</pre>
           </>
         ) : <p className="muted">{t("ops.jobs.pick")}</p>}
       </div>

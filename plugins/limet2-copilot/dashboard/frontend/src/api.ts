@@ -37,7 +37,7 @@ export function describeFailure(status: number, body: unknown): ApiFailure {
     status,
     errore: text(obj.errore, `HTTP ${status}`),
     causa: text(obj.causa, ""),
-    rimedio: text(obj.rimedio, status === 401 ? "Riapri la dashboard con il comando limet-dashboard" : ""),
+    rimedio: text(obj.rimedio, status === 401 ? "Esegui di nuovo /limet2-copilot:limet-dashboard: il browser si apre da solo con la sessione valida" : ""),
   };
 }
 

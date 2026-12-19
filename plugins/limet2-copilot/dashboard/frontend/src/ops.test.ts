@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeJob, estimateMinutes, history, isActive, jobLevel, jobPercent, nextPoll, qdrantControls, reindexBody, sectionOf, type Job } from "./ops";
+import { activeJob, estimateMinutes, history, isActive, jobLevel, jobPercent, nextPoll, qdrantControls, reindexBody, sectionOf, visibleLog, type Job } from "./ops";
 
 const job = (id: string, stato: string, inizio = "2026-01-01T00:00:00"): Job => ({ id, stato, inizio });
 
@@ -78,5 +78,15 @@ describe("ops", () => {
     expect(nextPoll(job("a", "ok"), true)).toBe(0);
     expect(nextPoll(job("a", "annullato"), false)).toBeNull();
     expect(nextPoll(null, false)).toBeNull();
+  });
+});
+
+describe("visibleLog", () => {
+  it("hides progress markers and keeps the human lines", () => {
+    const raw = "@@progress phase=a n=1 total=4\nProgetto registrato\n@@progress phase=b\n@@progress phase=c\nfatto\n";
+    expect(visibleLog(raw)).toBe("Progetto registrato\nfatto");
+  });
+  it("returns an empty string for markers only", () => {
+    expect(visibleLog("@@progress phase=a\n")).toBe("");
   });
 });
