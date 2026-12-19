@@ -170,11 +170,17 @@ copilot plugin install limet2-copilot@limet2-marketplace
 <li>Lancia il setup con <code>--sync</code>.</li>
 </ol>
 <h2 id="versione-fissata">Versione fissata</h2>
-<p>Per restare su una versione precisa, aggiungi il marketplace con il tag (<code>#vX.Y.Z</code>) e reinstalla il plugin:</p>
+<p>Per restare su una versione precisa, aggiungi il marketplace con il tag (<code>#vX.Y.Z</code>):</p>
 <div class="code"><button type="button" class="copy" data-copied="Copiato">Copia</button><pre><code class="language-text">copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.<span class="t-n">3</span>.<span class="t-n">0</span>
 copilot plugin install limet2-copilot@limet2-marketplace
 </code></pre></div>
-<p>Per passare a un'altra versione ripeti il comando con il nuovo tag, poi <code>/restart</code> e il setup con <code>--sync</code>. La configurazione, i segreti e il registro dei progetti nella cartella dati non vengono toccati.</p>
+<p>Con la versione fissata <code>copilot plugin update</code> non la cambia. Per passare a un'altra versione togli e riaggiungi il marketplace con il nuovo tag:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copiato">Copia</button><pre><code class="language-text">copilot plugin uninstall limet2-copilot@limet2-marketplace
+copilot plugin marketplace remove limet2-marketplace
+copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.<span class="t-n">3</span>.<span class="t-n">1</span>
+copilot plugin install limet2-copilot@limet2-marketplace
+</code></pre></div>
+<p>Poi <code>/restart</code> e il setup con <code>--sync</code>. La configurazione, i segreti e il registro dei progetti nella cartella dati non vengono toccati.</p>
 <h2 id="coesistenza">Coesistenza con LIMET2 (versione precedente)</h2>
 <p>Copilot legge anche i file di progetto della versione precedente di LIMET2 (impostazioni, <code>.mcp.json</code>, file di istruzioni). Se nello stesso progetto sono attivi entrambi i plugin:</p>
 <ul>

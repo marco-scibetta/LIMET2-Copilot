@@ -107,15 +107,23 @@ Per ogni database collegato usa un ruolo che può solo leggere. I controlli del 
 
 ## Versione fissata {#versione-fissata}
 
-Per restare su una versione precisa, aggiungi il marketplace con il tag (`#vX.Y.Z`) e reinstalla il plugin:
+Per restare su una versione precisa, aggiungi il marketplace con il tag (`#vX.Y.Z`):
 
 ```text
 copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.3.0
 copilot plugin install limet2-copilot@limet2-marketplace
 ```
 
-Per passare a un'altra versione ripeti il comando con il nuovo tag, poi `/restart` e il setup con `--sync`. La configurazione, i segreti e il registro dei progetti nella cartella dati non vengono toccati.
+Con la versione fissata `copilot plugin update` non la cambia. Per passare a un'altra versione togli e riaggiungi il marketplace con il nuovo tag:
 
+```text
+copilot plugin uninstall limet2-copilot@limet2-marketplace
+copilot plugin marketplace remove limet2-marketplace
+copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.3.1
+copilot plugin install limet2-copilot@limet2-marketplace
+```
+
+Poi `/restart` e il setup con `--sync`. La configurazione, i segreti e il registro dei progetti nella cartella dati non vengono toccati.
 ## Coesistenza con LIMET2 (versione precedente) {#coesistenza}
 
 Copilot legge anche i file di progetto della versione precedente di LIMET2 (impostazioni, `.mcp.json`, file di istruzioni). Se nello stesso progetto sono attivi entrambi i plugin:

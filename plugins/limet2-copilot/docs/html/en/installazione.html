@@ -170,11 +170,17 @@ copilot plugin install limet2-copilot@limet2-marketplace
 <li>Run the setup with <code>--sync</code>.</li>
 </ol>
 <h2 id="versione-fissata">Pinned version</h2>
-<p>To stay on a specific version, add the marketplace with the tag (<code>#vX.Y.Z</code>) and reinstall the plugin:</p>
+<p>To stay on a specific version, add the marketplace with the tag (<code>#vX.Y.Z</code>):</p>
 <div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.<span class="t-n">3</span>.<span class="t-n">0</span>
 copilot plugin install limet2-copilot@limet2-marketplace
 </code></pre></div>
-<p>To move to another version repeat the command with the new tag, then <code>/restart</code> and run the setup with <code>--sync</code>. The configuration, the secrets and the project registry in the data folder are not touched.</p>
+<p>With a pinned version <code>copilot plugin update</code> does not change it. To move to another version remove the marketplace and add it again with the new tag:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">copilot plugin uninstall limet2-copilot@limet2-marketplace
+copilot plugin marketplace remove limet2-marketplace
+copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.<span class="t-n">3</span>.<span class="t-n">1</span>
+copilot plugin install limet2-copilot@limet2-marketplace
+</code></pre></div>
+<p>Then <code>/restart</code> and run the setup with <code>--sync</code>. The configuration, the secrets and the project registry in the data folder are not touched.</p>
 <h2 id="coesistenza">Coexistence with LIMET2 (previous version)</h2>
 <p>Copilot also reads the project files of the previous version of LIMET2 (settings, <code>.mcp.json</code>, instruction files). If both plugins are active in the same project:</p>
 <ul>

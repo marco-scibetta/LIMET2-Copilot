@@ -107,15 +107,23 @@ For every connected database use a role that can only read. The plugin checks st
 
 ## Pinned version {#versione-fissata}
 
-To stay on a specific version, add the marketplace with the tag (`#vX.Y.Z`) and reinstall the plugin:
+To stay on a specific version, add the marketplace with the tag (`#vX.Y.Z`):
 
 ```text
 copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.3.0
 copilot plugin install limet2-copilot@limet2-marketplace
 ```
 
-To move to another version repeat the command with the new tag, then `/restart` and run the setup with `--sync`. The configuration, the secrets and the project registry in the data folder are not touched.
+With a pinned version `copilot plugin update` does not change it. To move to another version remove the marketplace and add it again with the new tag:
 
+```text
+copilot plugin uninstall limet2-copilot@limet2-marketplace
+copilot plugin marketplace remove limet2-marketplace
+copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.3.1
+copilot plugin install limet2-copilot@limet2-marketplace
+```
+
+Then `/restart` and run the setup with `--sync`. The configuration, the secrets and the project registry in the data folder are not touched.
 ## Coexistence with LIMET2 (previous version) {#coesistenza}
 
 Copilot also reads the project files of the previous version of LIMET2 (settings, `.mcp.json`, instruction files). If both plugins are active in the same project:
