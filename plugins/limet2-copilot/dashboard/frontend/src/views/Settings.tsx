@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../context";
-import { changeCount, changeSet, envOverrides, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, fieldProblems, type SaveAnswer, secretOwner, showValue, TABS, type Tab, tabOf, toDraft } from "../settings";
+import { changeCount, changeSet, detectDrafts, envOverrides, isLoginEnv, type DetectAnswer, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, fieldProblems, type SaveAnswer, secretOwner, showValue, TABS, type Tab, tabOf, toDraft } from "../settings";
 
 type Drafts = Record<string, string | boolean>;
 interface Section { campi: Field[]; cartella_dati?: { valore: string; origine: string } }
@@ -46,7 +46,7 @@ function SecretRow({ field, slug, onChange }: { field: Field; slug: string; onCh
 }
 
 function SectionForm({ tab }: { tab: Tab }) {
-  const { t, client, project, reloadGeneral } = useApp();
+  const { t, client, project, reloadGeneral, alert } = useApp();
   const fail = useFail();
   const [data, setData] = useState<Section | null>(null);
   const [drafts, setDrafts] = useState<Drafts>({});
@@ -79,6 +79,11 @@ function SectionForm({ tab }: { tab: Tab }) {
       if (Object.keys(found).length > 0) setProblems(found); else fail(e);
     });
   const load2 = (a: SaveAnswer) => { client.get<Section>(`/api/settings/${tab}${query}`).then((d) => { setData(d); setAnswer(a); }, fail); };
+  const detect = () => client.get<DetectAnswer>(`/api/vcs/detect${query}`).then((a) => {
+    const found = detectDrafts(a, fields);
+    if (Object.keys(found).length === 0) { alert("info", t("cfg.detect.none")); return; }
+    setDrafts({ ...drafts, ...found }); setAnswer(null); alert("info", t("cfg.detect.done"));
+  }, fail);
   const count = changeCount({ values, invalid });
   const overrides = envOverrides(fields);
   const set = (key: string, value: string | boolean) => {
@@ -107,6 +112,7 @@ function SectionForm({ tab }: { tab: Tab }) {
                   <span className="muted hint">{t("cfg.origin")}: {f.origine}{f.riavvio ? ` · ${t("cfg.needsRestart")}` : ""}{f.sola_lettura ? ` · ${t("cfg.readonly")}` : ""} · {t("cfg.default")}: {showValue(f.predefinito)}</span>
                   {invalid.includes(f.chiave) && <span className="warn" role="alert"> {t("cfg.invalid")}</span>}
                   {problems[f.chiave] && <span className="warn" role="alert"> {problems[f.chiave]}</span>}
+                  {f.chiave === "vcs.token_env" && isLoginEnv(String(drafts[f.chiave] ?? "")) && <span className="warn" role="alert"> {t("cfg.tokenenv.login", { name: String(drafts[f.chiave]).trim() })}</span>}
                 </div>
               ))}
           </div>
@@ -115,13 +121,14 @@ function SectionForm({ tab }: { tab: Tab }) {
       {answer && <Preview answer={answer} />}
       {test && (
         <div className="card" role="status">
-          {test.disponibile === false && <p className="muted">{test.messaggio}</p>}
+          {test.messaggio && <p className="muted">{test.messaggio}</p>}
           <ul>{test.risultati.map((r) => <li key={r.id}><span className={`dot ${r.stato}`} aria-hidden="true" /> {r.id}: {r.causa}{r.rimedio && r.stato !== "ok" ? ` — ${r.rimedio}` : ""}</li>)}</ul>
         </div>
       )}
       <div className="savebar" role="group" aria-label={t("cfg.save")}>
         <span className={count > 0 ? "warn" : "muted"} aria-live="polite">{count > 0 ? t("cfg.changes", { n: count }) : t("cfg.changes.none")}</span>
         <span className="spacer" />
+        {tab === "repository" && <button onClick={() => void detect()}>{t("cfg.detect")}</button>}
         {hasTest(tab) && <button onClick={() => client.post<TestAnswer>(`/api/settings/${tab}/test${query}`).then(setTest, fail)}>{t("cfg.test")}</button>}
         <button disabled={count === 0} onClick={() => { setDrafts(Object.fromEntries(fields.filter((f) => !f.segreto).map((f) => [f.chiave, toDraft(f.tipo, f.valore)]))); setAnswer(null); }}>{t("cfg.discard")}</button>
         <button disabled={invalid.length > 0 || Object.keys(values).length === 0} onClick={() => void send(true)}>{t("cfg.preview.btn")}</button>

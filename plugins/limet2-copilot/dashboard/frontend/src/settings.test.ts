@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError, createClient, type KeyValueStore } from "./api";
-import { fieldProblems, changeCount, changeSet, envOverrides, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, parseDraft, type SaveAnswer, secretOwner, showValue, tabOf, toDraft } from "./settings";
+import { detectDrafts, isLoginEnv, fieldProblems, changeCount, changeSet, envOverrides, groupByArea, type Field, hasTest, isProjectSection, needsReindex, needsRestart, parseDraft, type SaveAnswer, secretOwner, showValue, tabOf, toDraft } from "./settings";
 
 const f = (chiave: string, tipo: Field["tipo"], valore: unknown, extra: Partial<Field> = {}): Field => ({ chiave, tipo, riavvio: false, segreto: false, valore, ...extra });
 const answer = (extra: Partial<SaveAnswer> = {}): SaveAnswer => ({ differenze: [], scritto: false, backup: null, riavvio: [], avvisi: [], ...extra });
@@ -137,5 +137,20 @@ describe("fieldProblems", () => {
   });
   it("returns nothing when no key matches", () => {
     expect(fieldProblems("boh", ["a"])).toEqual({});
+  });
+});
+describe("vcs helpers", () => {
+  const fields = [{ chiave: "vcs.provider" }, { chiave: "vcs.api_url" }, { chiave: "vcs.repo" }, { chiave: "vcs.mode" }] as Field[];
+  it("u897 login variables of Copilot CLI and gh are recognised, any case, trimmed", () => {
+    for (const n of ["GITHUB_TOKEN", "gh_token", " COPILOT_GITHUB_TOKEN "]) expect(isLoginEnv(n)).toBe(true);
+    for (const n of ["LIMET2_GITHUB_TOKEN", "LIMET2_GITLAB_TOKEN", "", "GITHUB_TOKEN_X"]) expect(isLoginEnv(n)).toBe(false);
+  });
+  it("u898 detection fills provider, address and repository only, never other fields", () => {
+    const answer = { origine: "", salvato: false, suggerimento: { provider: "github", api_url: "https://api.github.com", repo: "acme/w" } };
+    expect(detectDrafts(answer, fields)).toEqual({ "vcs.provider": "github", "vcs.api_url": "https://api.github.com", "vcs.repo": "acme/w" });
+  });
+  it("u899 an empty suggestion gives no drafts and unknown form keys are skipped", () => {
+    expect(detectDrafts({ origine: "", salvato: false, suggerimento: {} }, fields)).toEqual({});
+    expect(detectDrafts({ origine: "", salvato: false, suggerimento: { provider: "gitlab", repo: "a/b" } }, [{ chiave: "vcs.repo" }] as Field[])).toEqual({ "vcs.repo": "a/b" });
   });
 });

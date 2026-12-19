@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- VCS (change 0006, T102): Dashboard: detect button and login-token warning in repository settings.
 - VCS (change 0006, T101): Add the remote repository check to the doctor and the dashboard: Settings > Remote repositories can test the connection (read-only call, only when VCS is on) and suggest provider and repository from the local git origin without saving anything.
 - VCS (change 0006, T100): Guardrail: closing issues and pull requests with gh or glab is now blocked like merging, and `limet.py vcs apply` asks the user before running (a reinforcement; the real barrier is the preview id).
 - VCS (change 0006, T99): Add the `limet.py vcs` command. Reads (test, detect, issue-get, pr-review) run at once; writes (issue, comment and pull request create/update, task-list sync) only make a preview and run with `vcs apply --yes <id>`. Mode read refuses writes, remote text is returned as untrusted data, GitLab quick-action lines are refused.

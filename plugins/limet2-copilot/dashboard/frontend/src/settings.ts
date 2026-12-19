@@ -110,3 +110,20 @@ export function groupByArea(fields: Field[]): Group[] {
 
 /** Drafts that differ from the stored values, plus the ones that cannot be parsed yet. */
 export const changeCount = (set: ChangeSet): number => Object.keys(set.values).length + set.invalid.length;
+
+const LOGIN_ENV = ["GH_TOKEN", "GITHUB_TOKEN", "COPILOT_GITHUB_TOKEN"];
+
+/** True for the variables Copilot CLI and gh use to sign in: the VCS token must not live there. */
+export const isLoginEnv = (name: string): boolean => LOGIN_ENV.includes(name.trim().toUpperCase());
+
+export interface DetectAnswer { origine: string; suggerimento: { provider?: string; api_url?: string; repo?: string }; salvato: boolean }
+
+/** Drafts suggested by the git origin; only keys the form really has are returned. */
+export function detectDrafts(answer: DetectAnswer, fields: Field[]): Record<string, string> {
+  const known = new Set(fields.map((f) => f.chiave));
+  const out: Record<string, string> = {};
+  for (const [key, value] of [["vcs.provider", answer.suggerimento.provider], ["vcs.api_url", answer.suggerimento.api_url], ["vcs.repo", answer.suggerimento.repo]] as const) {
+    if (value && known.has(key)) out[key] = value;
+  }
+  return out;
+}
