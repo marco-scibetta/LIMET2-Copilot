@@ -11,4 +11,4 @@ Templates are bundled in `<plugin>/skills/limet-analyze/templates/<language>/` (
 2. Ground yourself with `cerebro_search` and `project=<slug>` (R4) so existing documents are updated, never duplicated.
 3. Start the agent `limet2-copilot:limet-analyzer` with the project root and the language. It follows `CODEBASE_ANALYSIS_TEMPLATE.md` and writes these seven documents in `docs-limet/`: `module-map.md`, `architecture.md`, `decisions.md`, `dependencies.md`, `conventions.md`, `glossary.md` and `NON_TECHNICAL_SUMMARY.md`. Each claim carries a `file:line` citation; architecture carries a Mermaid diagram.
 4. Write only inside `docs-limet/`. Update an existing document instead of replacing it.
-5. Report the documents written or updated, and remind the user that the re-index is theirs, never the agent's: Dashboard → Altro → Re-index.
+5. Report the documents written or updated, and remind the user that the re-index is theirs, never the agent's: Dashboard → Operazioni → Re-index.

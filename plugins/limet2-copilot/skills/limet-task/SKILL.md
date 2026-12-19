@@ -15,4 +15,4 @@ Run commands only in the form `uv run --no-project --quiet --python 3.12 "<plugi
 5. Never run builds, tests or persistent commands yourself (R2): give the user the command and wait for the outcome. For tests, use `/limet2-copilot:limet-test`.
 6. When the work and its verification are complete, call the agent `limet2-copilot:limet-gate` through the `task` tool with the task id. This replaces `/goal`: a task never becomes `done` without the gate.
 7. Only if the gate replies `VERDICT: pass`, set the task to `done` and note the real date and time as `YYYY-MM-DD HH:MM` in the notes. On `VERDICT: fail`, fix the reasons and call the gate again.
-8. Report to the user the list of changes: file, what changed, why. Remind them that the re-index is theirs: Dashboard → Altro → Re-index.
+8. Report to the user the list of changes: file, what changed, why. Remind them that the re-index is theirs: Dashboard → Operazioni → Re-index.

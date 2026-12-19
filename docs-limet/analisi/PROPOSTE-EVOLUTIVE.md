@@ -35,7 +35,7 @@ Le dimensioni sono stime [DEDOTTO] in righe di Python, esclusi i test.
 | Comportamento | Esegue in sola lettura i controlli di UC-14, passo 2: uv, ambiente del plugin, cartella dati, configurazione, Qdrant del plugin, Ollama e modello, Graphify, DB se configurato, plugin installato, repository remoto se `vcs.enabled: true` (Test connessione di §4.5, solo letture). Segnala come Informazione le installazioni estranee e non le usa (RF-47). Mostra CPU o GPU e chunk/s dell'ultimo ingest (RF-51). Con un progetto selezionato esegue una query di controllo. Non installa e non avvia nulla |
 | Input | Progetto (facoltativo); uscita in JSON per la dashboard [DEDOTTO: nome dell'opzione in ANALISI-TECNICA] |
 | Output | Un elenco di controlli. Per ognuno: esito (OK / Avviso / Errore / Informazione), causa, rimedio, comando da copiare. Nessun file scritto |
-| Comando | `/limet2-copilot:limet-doctor`. Nella dashboard: Altro → Diagnostica (UI-14) e riquadro stato (UI-05) |
+| Comando | `/limet2-copilot:limet-doctor`. Nella dashboard: Operazioni → Diagnostica (UI-14) e riquadro stato (UI-05) |
 | Dimensione stimata | ~200 righe più la skill [DEDOTTO] |
 | Dipendenze | Nessuna nuova: libreria standard e funzioni comuni del plugin (risoluzione di `LIMET2_HOME` e lettura della configurazione, RF-36). Endpoint già previsti: Qdrant `GET /readyz` [QDR-MON], Ollama `GET /api/tags` [OLL] e `/api/ps` [OLL-PS] |
 | RF / UC | UC-14; RF-37, RF-47, RF-51; UI-05, UI-14 |

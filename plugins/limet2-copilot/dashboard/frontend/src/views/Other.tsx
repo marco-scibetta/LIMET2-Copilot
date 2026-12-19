@@ -235,7 +235,7 @@ export default function Other() {
   const Panel = PANELS[section];
   return (
     <section className="page-stack">
-      <nav className="segmented" aria-label="Altro">
+      <nav className="segmented" aria-label={t("nav.altro")}>
         {SECTIONS.map((s) => (
           <a key={s} href={`#/altro/${s}${project ? `?progetto=${encodeURIComponent(project.slug)}` : ""}`} aria-current={s === section ? "page" : undefined}>{t(`ops.tab.${s}` as "ops.tab.job")}</a>
         ))}

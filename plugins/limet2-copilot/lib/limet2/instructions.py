@@ -69,7 +69,7 @@ def render_block(slug: str) -> str:
         "first, then confirm exact lines with a targeted text search.\n"
         "- Database: use the tools of the `db` MCP server when the project has a database configured.\n"
         "- If a server is unreachable, say so and continue with the local documents.\n"
-        "- Re-index: the user runs it from the plugin dashboard (Altro, then Re-index). "
+        "- Re-index: the user runs it from the plugin dashboard (Operazioni, then Re-index). "
         "After changing code or documents, remind the user to do it.\n"
         "\n"
         "### Rules\n"

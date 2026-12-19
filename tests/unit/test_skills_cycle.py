@@ -108,7 +108,7 @@ def test_u438_limet_archive_si_ferma_se_manca_qualcosa_e_ricorda_il_reindex_del_
     text = read("limet-archive")
     assert "stop" in text.lower() and "do not move anything" in text
     assert "ARCHIVE_ENTRY" in text and "limet/archive/" in text
-    assert "Dashboard → Altro → Re-index" in text
+    assert "Dashboard → Operazioni → Re-index" in text
     assert "Launcher" not in text
     assert text.index("do not move anything") < text.index("limet/archive/")
 
