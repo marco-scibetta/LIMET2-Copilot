@@ -15,6 +15,7 @@ from starlette.responses import HTMLResponse
 from starlette.staticfiles import StaticFiles
 
 from limet2 import __version__, home as home_mod
+from limet2.dashboard import api_guide
 from limet2.dashboard.errors import ApiError, error_response
 from limet2.dashboard.security import SecurityMiddleware
 
@@ -32,7 +33,7 @@ def new_token() -> str:
     return secrets.token_urlsafe(32)
 
 
-def create_app(home: Path, token: str, port: int, static_dir: Path | None = None, routers: Sequence[APIRouter] = ()) -> FastAPI:
+def create_app(home: Path, token: str, port: int, static_dir: Path | None = None, routers: Sequence[APIRouter] = (), guide_dir: Path | None = None) -> FastAPI:
     """Everything the app needs comes in as arguments, so tests need no process and no network."""
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.home, app.state.token, app.state.port = Path(home), token, port
@@ -59,6 +60,8 @@ def create_app(home: Path, token: str, port: int, static_dir: Path | None = None
 
     for router in routers:
         app.include_router(router)
+
+    api_guide.register(app, Path(guide_dir) if guide_dir is not None else api_guide.GUIDE_DIR)
 
     folder = Path(static_dir) if static_dir is not None else DIST
     if folder.is_dir():
