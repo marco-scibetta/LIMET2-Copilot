@@ -275,16 +275,18 @@ def test_plugin_json_schema():
 
 PLUGIN = RADICE / "plugins" / "limet2-copilot"
 CONTRIBUTING = RADICE / "CONTRIBUTING.md"
+# Exception E-01: only the doctor names the other product, to warn about coexistence (RF-29).
+ECCEZIONI_CLAUDE = frozenset({"lib/limet2/doctor.py"})
 
 
-def _tracce_claude(radice: Path) -> list[str]:
+def _tracce_claude(radice: Path, consentiti: frozenset[str] = frozenset()) -> list[str]:
     """Every file or folder name and every line containing "claude", in any letter case (RM-04)."""
     trovate = []
     for percorso in sorted(radice.rglob("*")):
         relativo = percorso.relative_to(radice).as_posix()
         if "claude" in relativo.lower():
             trovate.append(f"{relativo}: nel nome")
-        if percorso.is_file():
+        if percorso.is_file() and relativo not in consentiti:
             for n, riga in enumerate(percorso.read_bytes().lower().split(b"\n"), start=1):
                 if b"claude" in riga:
                     trovate.append(f"{relativo}:{n}")
@@ -292,12 +294,20 @@ def _tracce_claude(radice: Path) -> list[str]:
 
 
 def test_nessuna_traccia_claude(tmp_path):
-    trovate = _tracce_claude(PLUGIN)
+    trovate = _tracce_claude(PLUGIN, ECCEZIONI_CLAUDE)
     assert not trovate, "tracce di Claude nel plugin (RM-04): " + "; ".join(trovate)
+
+    # E-01 is needed and confined: without it the doctor is found, and no other file is exempt.
+    assert ECCEZIONI_CLAUDE == {"lib/limet2/doctor.py"}
+    senza = _tracce_claude(PLUGIN)
+    assert senza and all(t.startswith("lib/limet2/doctor.py:") for t in senza)
 
     # The guardrail must really catch the cases of RM-04.
     (tmp_path / "setup.py").write_text("x = 1\n# come CLAUDE_PLUGIN_ROOT\n", encoding="utf-8")
     assert _tracce_claude(tmp_path) == ["setup.py:2"]
+    assert _tracce_claude(tmp_path, frozenset({"setup.py"})) == []
+    (tmp_path / "altro.py").write_text("# claude\n", encoding="utf-8")
+    assert _tracce_claude(tmp_path, frozenset({"setup.py"})) == ["altro.py:1"]
     (tmp_path / ".claude-plugin").mkdir()
     (tmp_path / ".claude-plugin" / "plugin.json").write_text("{}", encoding="utf-8")
     (tmp_path / "CLAUDE.md").write_text("", encoding="utf-8")

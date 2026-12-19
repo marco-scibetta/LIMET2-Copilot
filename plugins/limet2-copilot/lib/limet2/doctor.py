@@ -479,6 +479,65 @@ def check_instructions(root: Path | None, slug: str) -> Check:
     )  # fmt: skip
 
 
+def _read_text(path: Path) -> str | None:
+    try:
+        return path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _read_object(path: Path) -> dict:
+    text = _read_text(path)
+    if text is None:
+        return {}
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+# The only place that names the other product (exception E-01): Copilot also reads its project files.
+PREVIOUS_SETTINGS = (Path(".claude") / "settings.json", Path(".claude") / "settings.local.json")
+PREVIOUS_PLUGIN = "limet@limet-marketplace"
+PREVIOUS_BLOCK = "<!-- LIMET:START -->"
+PREVIOUS_RULES = Path(".claude") / "rules"
+PREVIOUS_INSTRUCTIONS = "CLAUDE.md"
+OWN_MCP_SERVERS = ("cerebro", "db", "graphify")
+
+
+def check_coexistence(root: Path | None) -> Check | None:
+    """Warns when LIMET2 (previous version) is also active in the project; reads files, changes nothing (RF-29)."""
+    if root is None:
+        return None
+    signals: list[str] = []
+    for relative in PREVIOUS_SETTINGS:
+        enabled = _read_object(root / relative).get("enabledPlugins")
+        if isinstance(enabled, dict) and enabled.get(PREVIOUS_PLUGIN) is True:
+            signals.append(f"{PREVIOUS_PLUGIN} is enabled in {relative.as_posix()}")
+    mcp = _read_object(root / ".mcp.json")
+    servers = mcp.get("mcpServers", mcp.get("servers"))
+    clashing = [name for name in OWN_MCP_SERVERS if isinstance(servers, dict) and name in servers]
+    if clashing:
+        signals.append(f".mcp.json defines MCP servers with the plugin's names ({', '.join(clashing)})")
+    candidates = [root / PREVIOUS_INSTRUCTIONS]
+    try:
+        candidates += sorted((root / PREVIOUS_RULES).rglob("*.md"))
+    except OSError:
+        pass
+    for path in candidates:
+        text = _read_text(path)
+        if text is not None and PREVIOUS_BLOCK in text:
+            signals.append(f"{path.relative_to(root).as_posix()} carries the instruction block of LIMET2 (previous version)")
+    if not signals:
+        return Check("coexistence", "Coexistence", OK, "no sign of LIMET2 (previous version) in this project")
+    return Check(
+        "coexistence", "Coexistence", WARN, "; ".join(signals),
+        "if you work with Copilot here, disable LIMET2 (previous version) in this project: "
+        "its hooks and instructions are read by Copilot too and may duplicate or contradict this plugin's",
+    )  # fmt: skip
+
+
 def foreign_checks(ctx: Context, config: Mapping[str, Any] | None, root: Path | None) -> list[Check]:
     """Things that exist outside the plugin: reported, never used (CL-04.4, RF-47)."""
     found: list[Check] = []
@@ -558,6 +617,7 @@ def run_checks(ctx: Context) -> list[Check]:
         else:
             add(Check("search", "CEREBRO search", INFO, "not run: Qdrant or Ollama is not healthy"))
     root = Path(entry["root"]) if entry and isinstance(entry.get("root"), str) else None
+    add(_guard("coexistence", "Coexistence", lambda: check_coexistence(root), TIMEOUT_FAST))
     add(_guard("foreign", "Foreign installations", lambda: foreign_checks(ctx, config, root), TIMEOUT_FAST))
     return checks
 

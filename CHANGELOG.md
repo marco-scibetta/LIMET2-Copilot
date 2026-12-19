@@ -4,6 +4,10 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ## [Unreleased]
 
+### Added
+
+- The doctor warns (read-only) when LIMET2 (previous version) is also active in the project: enabled plugin, MCP servers with the same names, or its instruction block.
+
 ## [0.3.0] - 2026-12-19 (pre-release: dashboard, VCS and guides)
 
 ### Added

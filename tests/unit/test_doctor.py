@@ -480,3 +480,94 @@ def test_u380h_costanti_allineate_a_setup_e_pyproject():
     assert doctor.OLLAMA_MIN == ollama_min
     assert f"graphifyy[mcp]=={doctor.GRAPHIFY_VERSION}" in pyproject
     assert f'GRAPHIFY_VERSIONE = "{doctor.GRAPHIFY_VERSION}"' in setup
+
+
+# --- coexistence with LIMET2 (previous version): U940-U952 ---------------------------------
+
+PREVIOUS = "limet@limet-marketplace"
+
+
+def _write(root, relative, text):
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _settings(plugins):
+    return json.dumps({"enabledPlugins": plugins})
+
+
+def test_u940_nessun_segnale_ok_e_senza_radice_nessun_controllo(tmp_path):
+    check = doctor.check_coexistence(tmp_path)
+    assert check.id == "coexistence" and check.status == "ok" and check.remedy == ""
+    assert doctor.check_coexistence(None) is None
+
+
+@pytest.mark.parametrize("name", ["settings.json", "settings.local.json"])
+def test_u941_plugin_precedente_abilitato_avvisa_in_entrambi_i_file(tmp_path, name):
+    _write(tmp_path, f".claude/{name}", _settings({PREVIOUS: True}))
+    check = doctor.check_coexistence(tmp_path)
+    assert check.status == "warn"
+    assert PREVIOUS in check.cause and name in check.cause
+    assert "disable LIMET2 (previous version)" in check.remedy
+
+
+@pytest.mark.parametrize(
+    "plugins", [{PREVIOUS: False}, {"other@market": True}, {}, [PREVIOUS], {PREVIOUS: "true"}],
+)
+def test_u942_non_e_un_segnale_se_non_e_abilitato(tmp_path, plugins):
+    _write(tmp_path, ".claude/settings.json", _settings(plugins))
+    assert doctor.check_coexistence(tmp_path).status == "ok"
+
+
+def test_u943_server_mcp_con_i_nomi_del_plugin(tmp_path):
+    _write(tmp_path, ".mcp.json", json.dumps({"mcpServers": {"cerebro": {}, "mine": {}, "db": {}}}))
+    check = doctor.check_coexistence(tmp_path)
+    assert check.status == "warn" and "cerebro, db" in check.cause and "mine" not in check.cause
+    _write(tmp_path, ".mcp.json", json.dumps({"mcpServers": {"mine": {}}}))
+    assert doctor.check_coexistence(tmp_path).status == "ok"
+    _write(tmp_path, ".mcp.json", json.dumps({"servers": {"graphify": {}}}))
+    assert "graphify" in doctor.check_coexistence(tmp_path).cause
+
+
+@pytest.mark.parametrize("relative", ["CLAUDE.md", ".claude/rules/limet.md", ".claude/rules/sub/deep.md"])
+def test_u944_blocco_istruzioni_del_plugin_precedente(tmp_path, relative):
+    _write(tmp_path, relative, "intro\n<!-- LIMET:START -->\nrules\n<!-- LIMET:END -->\n")
+    check = doctor.check_coexistence(tmp_path)
+    assert check.status == "warn" and relative in check.cause
+
+
+def test_u945_il_blocco_di_questo_plugin_o_altri_file_non_sono_segnali(tmp_path):
+    _write(tmp_path, "CLAUDE.md", "<!-- LIMET2-COPILOT:START -->\nx\n<!-- LIMET2-COPILOT:END -->\n")
+    _write(tmp_path, "AGENTS.md", "<!-- LIMET:START -->\nx\n")
+    _write(tmp_path, ".claude/rules/notes.txt", "<!-- LIMET:START -->\n")
+    assert doctor.check_coexistence(tmp_path).status == "ok"
+
+
+def test_u946_file_illeggibili_o_malformati_non_fanno_fallire(tmp_path):
+    _write(tmp_path, ".claude/settings.json", "{not json")
+    _write(tmp_path, ".claude/settings.local.json", "[1, 2]")
+    _write(tmp_path, ".mcp.json", '"just a string"')
+    (tmp_path / "CLAUDE.md").write_bytes(b"\xff\xfe\x00<!-- LIMET:START -->")
+    (tmp_path / ".claude" / "rules").mkdir(parents=True)
+    (tmp_path / ".claude" / "rules" / "dir.md").mkdir()
+    assert doctor.check_coexistence(tmp_path).status == "ok"
+
+
+def test_u947_piu_segnali_un_solo_avviso_con_tutte_le_cause(tmp_path):
+    _write(tmp_path, ".claude/settings.json", _settings({PREVIOUS: True}))
+    _write(tmp_path, ".mcp.json", json.dumps({"mcpServers": {"db": {}}}))
+    _write(tmp_path, "CLAUDE.md", "<!-- LIMET:START -->")
+    check = doctor.check_coexistence(tmp_path)
+    assert check.status == "warn" and check.cause.count("; ") == 2
+    assert PREVIOUS in check.cause and "db" in check.cause and "CLAUDE.md" in check.cause
+
+
+def test_u948_run_checks_include_il_controllo_con_la_radice_del_progetto(env):
+    add_project(env)
+    root = Path(json.loads((env["home"] / "projects.json").read_text(encoding="utf-8"))["demo"]["root"])
+    _write(root, ".claude/settings.json", _settings({PREVIOUS: True}))
+    found = by_id(doctor.run_checks(make_ctx(env, project="demo")), "coexistence")
+    assert found.status == "warn"
+    quiet = doctor.run_checks(make_ctx(env))
+    assert not [c for c in quiet if c.id == "coexistence" and c.status != "ok"]
