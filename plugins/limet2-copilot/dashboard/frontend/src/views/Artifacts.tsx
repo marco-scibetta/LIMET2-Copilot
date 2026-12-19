@@ -9,8 +9,8 @@ function InlineView({ items }: { items: Inline[] }) {
     <>
       {items.map((n, i) => {
         if (n.kind === "code") return <code key={i}>{n.text}</code>;
-        if (n.kind === "strong") return <strong key={i}>{n.text}</strong>;
-        if (n.kind === "em") return <em key={i}>{n.text}</em>;
+        if (n.kind === "strong") return <strong key={i}><InlineView items={n.inline} /></strong>;
+        if (n.kind === "em") return <em key={i}><InlineView items={n.inline} /></em>;
         if (n.kind === "link") return <a key={i} href={n.href} target="_blank" rel="noreferrer noopener">{n.text}</a>;
         return <span key={i}>{n.text}</span>;
       })}
@@ -27,12 +27,12 @@ function BlockView({ block }: { block: Block }) {
     case "rule": return <hr />;
     case "list": {
       const L = block.ordered ? "ol" : "ul";
-      return <L>{block.items.map((it, i) => <li key={i}><InlineView items={it} /></li>)}</L>;
+      return <L>{block.items.map((it, i) => <li key={i} style={block.depth[i] ? { marginLeft: `${block.depth[i] * 20}px` } : undefined}><InlineView items={it} /></li>)}</L>;
     }
     case "table":
       return (
         <table>
-          <thead><tr>{block.header.map((h, i) => <th key={i}><InlineView items={h} /></th>)}</tr></thead>
+          {block.header.length > 0 && <thead><tr>{block.header.map((h, i) => <th key={i}><InlineView items={h} /></th>)}</tr></thead>}
           <tbody>{block.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><InlineView items={c} /></td>)}</tr>)}</tbody>
         </table>
       );

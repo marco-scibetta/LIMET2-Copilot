@@ -80,6 +80,22 @@ describe("markdown", () => {
     expect(parseMarkdown("a\rb")).toEqual([{ kind: "paragraph", inline: [{ kind: "text", text: "a b" }] }]);
     expect(parseMarkdown("a\r\nb")).toEqual([{ kind: "paragraph", inline: [{ kind: "text", text: "a b" }] }]);
   });
+
+  it("u662b real-world documents: nested bold, nested lists, checkboxes, headerless tables, comments, bare urls", () => {
+    const strong = parseInline("**Stato**: `ok` e **`T1` fatto**")[4] as { kind: string; inline: { kind: string }[] };
+    expect(strong.kind).toBe("strong");
+    expect(strong.inline.map((n) => n.kind)).toEqual(["code", "text"]);
+    const [list] = parseMarkdown("- a\n  - b\n    cont\n- [ ] c\n- [x] d\n");
+    expect(list).toMatchObject({ kind: "list", depth: [0, 1, 0, 0] });
+    expect((list as { items: { text: string }[][] }).items.map((it) => it[0].text)).toEqual(["a", "b cont", "☐ c", "☑ d"]);
+    const [table] = parseMarkdown("| T1 | **x** |\n| T2 | y |");
+    expect(table).toMatchObject({ kind: "table", header: [] });
+    expect((table as { rows: unknown[] }).rows).toHaveLength(2);
+    expect(parseMarkdown("a\n<!-- nascosto\nriga -->\nb").map((b) => b.kind)).toEqual(["paragraph", "paragraph"]);
+    expect(parseMarkdown("a <!-- x --> b")).toEqual([{ kind: "paragraph", inline: [{ kind: "text", text: "a  b" }] }]);
+    expect(parseInline("vedi https://a.b/c.")[1]).toMatchObject({ kind: "link", href: "https://a.b/c." });
+    expect(parseMarkdown("  ```\nx\n  ```")).toEqual([{ kind: "code", text: "x" }]);
+  });
 });
 
 describe("T81 filterCycles", () => {
