@@ -358,3 +358,33 @@ def test_dispatch_registrato(project, home):
     payload = {"cwd": str(project), "toolName": "edit", "toolArgs": {"path": "d.py"}, "toolResult": {"resultType": "success"}}
     assert venv_hooks.dispatch("postToolUse", json.dumps(payload).encode(), home) is None
     assert paths_in_log(project)[-1] == "d.py"
+
+
+# --- TST-20: two hooks (this plugin and LIMET2 previous version) report the same edit -------
+
+def test_tst20_due_hook_stesso_edit_una_sola_riga(project, home):
+    absolute = str(project / "src" / "a.py")
+    post(project, "edit", {"path": absolute}, home, camel=True)
+    post(project, "edit", {"path": absolute}, home, camel=False)
+    assert paths_in_log(project).count("src/a.py") == 1
+    assert len(rows_of(project)) == 2
+
+
+def test_tst20_percorso_relativo_e_assoluto_sono_lo_stesso_file(project, home):
+    post(project, "edit", {"path": "src/a.py"}, home)
+    post(project, "edit", {"path": str(project / "src" / "a.py")}, home)
+    assert paths_in_log(project).count("src/a.py") == 1
+
+
+def test_tst20_ordine_invertito_stesso_risultato(project, home, tmp_path):
+    absolute = str(project / "src" / "a.py")
+    post(project, "edit", {"path": absolute}, home, camel=False)
+    post(project, "edit", {"path": absolute}, home, camel=True)
+    assert paths_in_log(project).count("src/a.py") == 1
+
+
+def test_tst20_file_diversi_restano_due_righe(project, home):
+    post(project, "edit", {"path": "src/a.py"}, home)
+    post(project, "edit", {"path": "src/b.py"}, home)
+    post(project, "edit", {"path": "src/a.py"}, home)
+    assert sorted(paths_in_log(project)) == ["src/a.py", "src/b.py", "src/old.py"]
