@@ -13,7 +13,7 @@ export default function Home() {
   const slug = project?.slug;
   const [cycles, setCycles] = useState<Cycle[] | null>(null);
   const [sessions, setSessions] = useState<SessionsAnswer | null>(null);
-  const [report, setReport] = useState<DoctorReport | null>(null);
+  const [report, setReport] = useState<DoctorReport | null | undefined>(undefined);
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -44,7 +44,8 @@ export default function Home() {
   if (!project) return <Guide />;
 
   const q = `?progetto=${encodeURIComponent(project.slug)}`;
-  const cards = tiles({ slug: project.slug, chunks: project.chunk, report, jobs, cycles, now });
+  const cards = tiles({ slug: project.slug, chunks: project.chunk, report: report ?? null, jobs, cycles, now });
+  const checking = (key: string) => report === undefined && (key === "qdrant" || key === "ollama");
   const active = orderCycles(cycles ?? []).filter((c) => c.stato === "attivo");
   const recent = jobs ? projectJobs(jobs, project.slug) : null;
   const level = (l: string) => t(`home.level.${l}` as "home.level.ok");
@@ -56,8 +57,8 @@ export default function Home() {
         {cards.map((c) => (
           <a key={c.key} className={`tile ${c.level}`} href={`${c.href}${q}`}>
             <span className="tile-label">{t(`home.tile.${c.key}` as "home.tile.chunks")}</span>
-            <span className="tile-value">{c.ago ? agoText(c.ago) : c.value || level(c.level)}</span>
-            <span className="tile-state"><span className={`dot ${c.level}`} aria-hidden="true" />{c.key === "cycle" ? t(c.level === "ok" ? "home.level.active" : "home.level.none") : level(c.level)}</span>
+            <span className="tile-value">{checking(c.key) ? "—" : c.ago ? agoText(c.ago) : c.value || level(c.level)}</span>
+            <span className="tile-state"><span className={`dot ${c.level}`} aria-hidden="true" />{checking(c.key) ? t("int.loading") : c.key === "cycle" ? t(c.level === "ok" ? "home.level.active" : "home.level.none") : level(c.level)}</span>
           </a>
         ))}
       </div>

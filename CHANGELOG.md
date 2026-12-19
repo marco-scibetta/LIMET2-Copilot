@@ -6,7 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
-- Dashboard (T87): the Home "active cycle" tile no longer says "unknown" (it shows "in progress"/"none"), and the Diagnostica texts follow the interface language (`/api/doctor?lang=it`); on Windows the dashboard starts without a console window.
+- Dashboard (T87): the Home "active cycle" tile no longer says "unknown" (it shows "in progress"/"none"), and the Diagnostica texts follow the interface language (`/api/doctor?lang=it`); on Windows the dashboard starts without a console window. The Home Qdrant/Ollama tiles show "checking" until the diagnostics answer, and resizing the command text area no longer stretches the selector and button.
 - Dashboard (T86): the Home command box is now a resizable text area (Enter prepares, Shift+Enter adds a line) and settings rejected by the server show the reason next to the field.
 - Dashboard (T85): fixes from a browser review: the Integrations page shows a loading state instead of "unavailable", job logs hide progress markers, the new-project wizard links to the right job and refreshes the project list when init ends, settings changes to name/language apply at once, and the "what shall we do now" greeting was removed.
 - Dashboard (T84): tests now guard AA text contrast, IT/EN dictionary parity and the absence of fixed page widths; the danger colour was lightened to meet AA on the sidebar.

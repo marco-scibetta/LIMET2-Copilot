@@ -9,6 +9,8 @@ def test_translate_known_text_keeps_captured_values():
     assert doctor_it.translate("C:\\x is not writable") == "C:\\x non è scrivibile"
     assert doctor_it.translate("running, /readyz answers (1.20.4)") == "in esecuzione, /readyz risponde (1.20.4)"
     assert doctor_it.translate("project alfa") == "progetto alfa"
+    assert doctor_it.translate("limet2-copilot is not in the installed plugins") == "limet2-copilot non è tra i plugin installati"
+    assert doctor_it.translate("install it from the marketplace") == "installalo dal marketplace"
 
 
 def test_translate_unknown_or_partial_text_stays_english():
