@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primo avvio · LIMET2 Guide</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="it" data-page="primo-avvio" data-other="en">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guide</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nelle guide" aria-label="Cerca nelle guide" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../en/primo-avvio.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guide"><p class="side-title">Guide</p><ul><li><a href="panoramica.html">Panoramica</a></li><li><a href="installazione.html">Installazione</a></li><li><a href="primo-avvio.html" aria-current="page">Primo avvio</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Impostazioni</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Riferimento comandi</a></li><li><a href="repository-remoti.html">Repository remoti</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Risoluzione problemi</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Note di rilascio</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guide</a> › <span>Primo avvio</span></nav>
+    <article>
+<h1 id="top">Primo avvio</h1>
+<h2 id="verifica">Verifica dell'installazione</h2>
+<div class="code"><button type="button" class="copy" data-copied="Copiato">Copia</button><pre><code class="language-text">copilot plugin list
+</code></pre></div>
+<p>Il plugin <code>limet2-copilot</code> deve risultare abilitato. Poi, in una sessione di Copilot CLI, esegui <code>/limet2-copilot:limet-doctor</code>: controlla l'ambiente e per ogni problema indica causa, rimedio e comando. Le cause più frequenti sono in <a href="risoluzione-problemi.html#diagnostica">Risoluzione problemi</a>.</p>
+<h2 id="dashboard">Aprire la dashboard</h2>
+<p>In una sessione di Copilot CLI lancia <code>/limet2-copilot:limet-dashboard</code>. Si apre il browser sulla pagina locale (porta 8787 di default, <code>general.dashboard.port</code>). La dashboard risponde solo su <code>127.0.0.1</code> e <code>localhost</code>. Per spegnerla usa l'icona di spegnimento nella barra in alto; per riaprirla rilancia lo stesso comando.</p>
+<h2 id="registrare-progetto">Registrare un progetto</h2>
+<p>Dalla dashboard: <strong>Nuovo</strong> › <strong>Nuovo progetto</strong>. Cinque passi: nome, cartella radice, cartelle dei documenti, opzioni, riepilogo. Il dettaglio è in <a href="project-init.html#da-dashboard">Project init</a>.</p>
+<h2 id="primo-reindex">Primo Re-index</h2>
+<p>La knowledge base si riempie con il Re-index: <strong>Operazioni</strong> › <strong>Re-index</strong> › <strong>Incrementale</strong>. È un job: puoi seguirne il log e annullarlo. Se l'operazione è lunga la dashboard chiede conferma e mostra una stima.</p>
+<aside class="box box-tip"><p class="box-title">Suggerimento</p>
+<p>Su una CPU senza GPU l'indicizzazione fa circa 0,8 frammenti al secondo. Un file da 2.000 frammenti richiede circa 44 minuti. La modalità Incrementale rilegge solo i documenti nuovi o cambiati.</p>
+</aside>
+<h2 id="primi-comandi">Primi comandi</h2>
+<p>Dalla Home scrivi cosa vuoi fare, scegli azione e destinazione e premi <strong>Prepara</strong>: appare il comando da incollare in Copilot CLI. Esempio per una nuova modifica:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copiato">Copia</button><pre><code class="language-text">/limet2-copilot:limet-new aggiungere l&#x27;export CSV
+</code></pre></div>
+<p>Da qui continua con il <a href="workflow.html#ciclo">Workflow</a>.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="installazione.html"><small>Precedente</small>Installazione</a><a class="next" rel="next" href="dashboard.html"><small>Successivo</small>Dashboard</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#verifica">Verifica dell&#x27;installazione</a></li><li class="l2"><a href="#dashboard">Aprire la dashboard</a></li><li class="l2"><a href="#registrare-progetto">Registrare un progetto</a></li><li class="l2"><a href="#primo-reindex">Primo Re-index</a></li><li class="l2"><a href="#primi-comandi">Primi comandi</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

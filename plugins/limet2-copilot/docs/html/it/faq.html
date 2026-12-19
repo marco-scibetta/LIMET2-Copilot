@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · LIMET2 Guide</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="it" data-page="faq" data-other="en">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guide</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nelle guide" aria-label="Cerca nelle guide" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../en/faq.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guide"><p class="side-title">Guide</p><ul><li><a href="panoramica.html">Panoramica</a></li><li><a href="installazione.html">Installazione</a></li><li><a href="primo-avvio.html">Primo avvio</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Impostazioni</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Riferimento comandi</a></li><li><a href="repository-remoti.html">Repository remoti</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Risoluzione problemi</a></li><li><a href="faq.html" aria-current="page">FAQ</a></li><li><a href="note-di-rilascio.html">Note di rilascio</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guide</a> › <span>FAQ</span></nav>
+    <article>
+<h1 id="top">FAQ</h1>
+<h2 id="internet">Devo avere internet?</h2>
+<p>Per installare sì (plugin, Python, Qdrant, modello). Dopo, la ricerca, la dashboard e le guide lavorano in locale. Solo Copilot CLI e l'integrazione col repository remoto usano la rete.</p>
+<h2 id="privacy">I miei documenti escono dal computer?</h2>
+<p>Indicizzazione e ricerca avvengono sul tuo computer, con Qdrant e Ollama locali, senza telemetria. Cosa arriva a Copilot è deciso da Copilot CLI.</p>
+<h2 id="test">Perché l'agente non lancia i test?</h2>
+<p>È una regola (R2): l'output dei test riempie il contesto. L'agente ti dà il comando e aspetta l'esito.</p>
+<h2 id="reindex">Perché il Re-index lo faccio io?</h2>
+<p>Regola R3: è un'operazione lunga e modifica la knowledge base, quindi la decidi tu, dalla dashboard.</p>
+<h2 id="progetti">Posso usare più progetti?</h2>
+<p>Sì. Ognuno ha la sua collection; il selettore in alto sceglie quello attivo e i <a href="impostazioni.html#projects-linked">progetti collegati</a> si includono nella ricerca.</p>
+<h2 id="qdrant">Posso usare un mio Qdrant?</h2>
+<p>Sì: imposta <a href="impostazioni.html#infra-qdrant-managed"><code>infra.qdrant.managed</code></a> a <code>false</code> e indica <a href="impostazioni.html#infra-qdrant-url"><code>infra.qdrant.url</code></a>.</p>
+<h2 id="macos">Funziona su macOS?</h2>
+<p>No: sono supportati Windows (x86_64) e Linux.</p>
+<h2 id="dati">Dove sono i miei dati?</h2>
+<p>In <code>~/.limet2-copilot</code> (configurazione, log, dati di Qdrant). Con <code>--uninstall --purge</code> vengono cancellati.</p>
+<h2 id="lingua">Come cambio lingua?</h2>
+<p>Con il cambio IT/EN in alto: vale per l'interfaccia e per le guide (<a href="impostazioni.html#general-language"><code>general.language</code></a>).</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="risoluzione-problemi.html"><small>Precedente</small>Risoluzione problemi</a><a class="next" rel="next" href="note-di-rilascio.html"><small>Successivo</small>Note di rilascio</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#internet">Devo avere internet?</a></li><li class="l2"><a href="#privacy">I miei documenti escono dal computer?</a></li><li class="l2"><a href="#test">Perché l&#x27;agente non lancia i test?</a></li><li class="l2"><a href="#reindex">Perché il Re-index lo faccio io?</a></li><li class="l2"><a href="#progetti">Posso usare più progetti?</a></li><li class="l2"><a href="#qdrant">Posso usare un mio Qdrant?</a></li><li class="l2"><a href="#macos">Funziona su macOS?</a></li><li class="l2"><a href="#dati">Dove sono i miei dati?</a></li><li class="l2"><a href="#lingua">Come cambio lingua?</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

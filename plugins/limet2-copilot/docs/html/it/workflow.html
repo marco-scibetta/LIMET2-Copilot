@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow · LIMET2 Guide</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="it" data-page="workflow" data-other="en">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guide</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nelle guide" aria-label="Cerca nelle guide" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../en/workflow.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guide"><p class="side-title">Guide</p><ul><li><a href="panoramica.html">Panoramica</a></li><li><a href="installazione.html">Installazione</a></li><li><a href="primo-avvio.html">Primo avvio</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Impostazioni</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html" aria-current="page">Workflow</a></li><li><a href="riferimento-comandi.html">Riferimento comandi</a></li><li><a href="repository-remoti.html">Repository remoti</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Risoluzione problemi</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Note di rilascio</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guide</a> › <span>Workflow</span></nav>
+    <article>
+<h1 id="top">Workflow</h1>
+<h2 id="ciclo">Il ciclo</h2>
+<p>Ogni modifica vive in una cartella <code>limet/changes/NNNN-nome/</code> con questi documenti: proposta, specifica, progetto, piano di test e lista dei task. A modifica conclusa la cartella passa in <code>limet/archive/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Passo</th>
+<th>Comando</th>
+<th>Cosa succede</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proporre</td>
+<td><code>limet-new</code></td>
+<td>Nascono i documenti; l'agente ti chiede l'approvazione prima di toccare altro.</td>
+</tr>
+<tr>
+<td>Costruire</td>
+<td><code>limet-task &lt;n&gt;</code></td>
+<td>Un task alla volta, con le modifiche registrate.</td>
+</tr>
+<tr>
+<td>Verificare</td>
+<td><code>limet-gate</code></td>
+<td>Un agente in sola lettura controlla il lavoro; senza il suo esito il task non è <code>done</code>.</td>
+</tr>
+<tr>
+<td>Testare</td>
+<td><code>limet-test</code></td>
+<td>Prepara i test; li lanci tu.</td>
+</tr>
+<tr>
+<td>Archiviare</td>
+<td><code>limet-archive</code></td>
+<td>Chiude il ciclo e lo sposta in archivio.</td>
+</tr>
+</tbody>
+</table>
+<aside class="box box-note"><p class="box-title">Nota</p>
+<p>Un task è <code>done</code> solo dopo la verifica di <code>limet-gate</code> (R6) e con una strategia di test. Le ambiguità diventano domande scritte nel documento, con risposta e data.</p>
+</aside>
+<h2 id="bug">Correggere un difetto</h2>
+<p><code>limet-bug</code> apre un ciclo dedicato: causa, correzione, test che falliva prima e passa dopo. Per un difetto piccolo il ciclo è più corto, ma i passi di approvazione e verifica restano.</p>
+<h2 id="stato">Dopo una pausa</h2>
+<p><code>limet-status</code> ricostruisce a che punto sei, anche dopo una compattazione della conversazione (R7): ciclo attivo, task fatti e prossimo passo.</p>
+<h2 id="pr">Pull request</h2>
+<p><code>limet-pr</code> prepara la descrizione dal ciclo e dai task. Vedi <a href="repository-remoti.html#anteprima">Repository remoti</a>.</p>
+<h2 id="regole-sintesi">Le regole R1…R9</h2>
+<p>L'elenco completo è in <a href="riferimento-comandi.html#regole">Riferimento comandi</a>. In sintesi: l'agente propone e tu approvi, non lancia test né build, non fa il Re-index, non scrive sul remoto senza anteprima.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="project-init.html"><small>Precedente</small>Project init</a><a class="next" rel="next" href="riferimento-comandi.html"><small>Successivo</small>Riferimento comandi</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#ciclo">Il ciclo</a></li><li class="l2"><a href="#bug">Correggere un difetto</a></li><li class="l2"><a href="#stato">Dopo una pausa</a></li><li class="l2"><a href="#pr">Pull request</a></li><li class="l2"><a href="#regole-sintesi">Le regole R1…R9</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

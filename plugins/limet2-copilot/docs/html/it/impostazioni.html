@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impostazioni · LIMET2 Guide</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="it" data-page="impostazioni" data-other="en">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guide</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nelle guide" aria-label="Cerca nelle guide" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../en/impostazioni.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guide"><p class="side-title">Guide</p><ul><li><a href="panoramica.html">Panoramica</a></li><li><a href="installazione.html">Installazione</a></li><li><a href="primo-avvio.html">Primo avvio</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html" aria-current="page">Impostazioni</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Riferimento comandi</a></li><li><a href="repository-remoti.html">Repository remoti</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Risoluzione problemi</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Note di rilascio</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guide</a> › <span>Impostazioni</span></nav>
+    <article>
+<h1 id="top">Impostazioni</h1>
+<p>Tutta la configurazione si modifica dalla vista <strong>Impostazioni</strong> della dashboard (con anteprima delle differenze, backup automatico e ripristino) oppure a mano in <code>config.yaml</code> nella cartella dati. Le variabili d'ambiente prevalgono sul file e la dashboard le segnala. Accanto a ogni campo c'è un «?» che porta alla voce qui sotto.</p>
+<aside class="box box-note"><p class="box-title">Nota</p>
+<p>I segreti (<code>db.password</code>, <code>vcs.token</code>) si scrivono ma non si rileggono: non compaiono mai in risposte, log o esportazioni.</p>
+</aside>
+<h2 id="generale">Generale</h2>
+<h3 id="general-display-name"><code>general.display_name</code></h3>
+<p>Nome mostrato nella dashboard. Predefinito: l'utente del sistema operativo.</p>
+<h3 id="general-language"><code>general.language</code></h3>
+<p>Lingua dell'interfaccia e delle guide: <code>it</code> o <code>en</code>.</p>
+<h3 id="general-command-target"><code>general.command_target</code></h3>
+<p>Destinazione predefinita dei comandi preparati: <code>copilot-cli</code> o <code>vscode</code>.</p>
+<h3 id="general-shell"><code>general.shell</code></h3>
+<p>Shell per i comandi copiati: <code>auto</code>, <code>powershell</code> o <code>bash</code>.</p>
+<h3 id="general-dashboard-port"><code>general.dashboard.port</code></h3>
+<p>Porta della dashboard locale. Predefinita 8787, valori da 1024 a 65535.</p>
+<h3 id="general-dashboard-open-browser"><code>general.dashboard.open_browser</code></h3>
+<p>Se <code>true</code> (predefinito) il browser si apre all'avvio della dashboard.</p>
+<h3 id="general-playground"><code>general.playground</code></h3>
+<p>Modalità prova. Predefinita <code>false</code>.</p>
+<h2 id="infrastruttura">Infrastruttura</h2>
+<h3 id="infra-qdrant-managed"><code>infra.qdrant.managed</code></h3>
+<p>Se <code>true</code> il plugin gestisce un proprio Qdrant; se <code>false</code> usi uno tuo e la dashboard non lo controlla.</p>
+<h3 id="infra-qdrant-port"><code>infra.qdrant.port</code></h3>
+<p>Porta del Qdrant gestito. Predefinita 6433.</p>
+<h3 id="infra-qdrant-autostart"><code>infra.qdrant.autostart</code></h3>
+<p>Avvia il Qdrant gestito quando serve.</p>
+<h3 id="infra-qdrant-url"><code>infra.qdrant.url</code></h3>
+<p>Indirizzo di un Qdrant esterno, usato quando <code>managed</code> è <code>false</code>.</p>
+<h3 id="infra-ollama-url"><code>infra.ollama.url</code></h3>
+<p>Indirizzo di Ollama.</p>
+<h3 id="infra-ollama-model"><code>infra.ollama.model</code></h3>
+<p>Modello di embedding. Predefinito <code>embeddinggemma</code>.</p>
+<aside class="box box-warning"><p class="box-title">Attenzione</p>
+<p>Cambiare modello o prefissi cambia i vettori: serve un Re-index <strong>Forzato</strong>.</p>
+</aside>
+<h3 id="infra-ollama-dim"><code>infra.ollama.dim</code></h3>
+<p>Dimensione dei vettori. Predefinita 768, deve corrispondere al modello.</p>
+<h3 id="cerebro-embedding-document-prefix"><code>cerebro.embedding.document_prefix</code></h3>
+<p>Prefisso aggiunto ai documenti prima dell'embedding. Se lo cambi serve un Re-index forzato.</p>
+<h3 id="cerebro-embedding-query-prefix"><code>cerebro.embedding.query_prefix</code></h3>
+<p>Prefisso aggiunto alle domande di ricerca. Se lo cambi serve un Re-index forzato.</p>
+<h3 id="cerebro-ollama-keep-alive"><code>cerebro.ollama.keep_alive</code></h3>
+<p>Per quanto Ollama tiene il modello in memoria. Predefinito <code>30m</code>.</p>
+<h3 id="cerebro-reindex-confirm-minutes"><code>cerebro.reindex.confirm_minutes</code></h3>
+<p>Soglia in minuti oltre la quale il Re-index chiede conferma. Predefinita 10.</p>
+<h2 id="hook">Hook</h2>
+<h3 id="hooks-reminder"><code>hooks.reminder</code></h3>
+<p>Interruttore del promemoria delle regole a inizio sessione e dopo la compattazione.</p>
+<h3 id="hooks-intent"><code>hooks.intent</code></h3>
+<p>Interruttore dell'instradamento dell'intento a ogni messaggio.</p>
+<h3 id="hooks-changelog"><code>hooks.changelog</code></h3>
+<p>Interruttore dell'annotazione delle modifiche ai file.</p>
+<p>Gli hook scrivono in <code>logs/hooks.log</code> nella cartella dati.</p>
+<h2 id="progetto">Progetto</h2>
+<h3 id="projects-name"><code>projects.&lt;slug&gt;.name</code></h3>
+<p>Nome del progetto.</p>
+<h3 id="projects-root"><code>projects.&lt;slug&gt;.root</code></h3>
+<p>Cartella radice del progetto.</p>
+<h3 id="projects-docs"><code>projects.&lt;slug&gt;.docs</code></h3>
+<p>Cartelle dei documenti da indicizzare.</p>
+<h3 id="projects-include-changes"><code>projects.&lt;slug&gt;.include_changes</code></h3>
+<p>Indicizza anche <code>limet/changes</code>.</p>
+<h3 id="projects-include-archive"><code>projects.&lt;slug&gt;.include_archive</code></h3>
+<p>Indicizza anche <code>limet/archive</code>.</p>
+<h3 id="projects-modules"><code>projects.&lt;slug&gt;.modules</code></h3>
+<p>Sottoprogetti o moduli del progetto.</p>
+<h3 id="projects-linked"><code>projects.&lt;slug&gt;.linked</code></h3>
+<p>Progetti collegati, inclusi nella ricerca su richiesta.</p>
+<h3 id="projects-graphify"><code>projects.&lt;slug&gt;.graphify</code></h3>
+<p>Abilita il grafo del codice per il progetto.</p>
+<h3 id="projects-analyze"><code>projects.&lt;slug&gt;.analyze</code></h3>
+<p>Se <code>true</code>, <code>limet-analyze</code> può lavorare senza chiedere conferma a ogni documento. Predefinito <code>false</code>, valore booleano.</p>
+<h3 id="projects-infra-qdrant-managed"><code>projects.&lt;slug&gt;.infra.qdrant.managed</code></h3>
+<p>Sostituisce <code>infra.qdrant.managed</code> solo per questo progetto.</p>
+<h3 id="projects-infra-qdrant-port"><code>projects.&lt;slug&gt;.infra.qdrant.port</code></h3>
+<p>Sostituisce <code>infra.qdrant.port</code> solo per questo progetto.</p>
+<h3 id="projects-infra-qdrant-autostart"><code>projects.&lt;slug&gt;.infra.qdrant.autostart</code></h3>
+<p>Sostituisce <code>infra.qdrant.autostart</code> solo per questo progetto.</p>
+<h3 id="projects-infra-qdrant-url"><code>projects.&lt;slug&gt;.infra.qdrant.url</code></h3>
+<p>Sostituisce <code>infra.qdrant.url</code> solo per questo progetto.</p>
+<h3 id="projects-infra-ollama-url"><code>projects.&lt;slug&gt;.infra.ollama.url</code></h3>
+<p>Sostituisce <code>infra.ollama.url</code> solo per questo progetto.</p>
+<h3 id="projects-infra-ollama-model"><code>projects.&lt;slug&gt;.infra.ollama.model</code></h3>
+<p>Sostituisce <code>infra.ollama.model</code> solo per questo progetto.</p>
+<h3 id="projects-infra-ollama-dim"><code>projects.&lt;slug&gt;.infra.ollama.dim</code></h3>
+<p>Sostituisce <code>infra.ollama.dim</code> solo per questo progetto.</p>
+<h2 id="database">Database</h2>
+<p>Collegamento in sola lettura a un PostgreSQL. Usa un ruolo che può solo leggere (vedi <a href="installazione.html#server-mcp">Installazione</a>).</p>
+<h3 id="db-enabled"><code>db.enabled</code></h3>
+<p>Abilita il server <code>db</code> per il progetto.</p>
+<h3 id="db-engine"><code>db.engine</code></h3>
+<p>Motore. Oggi solo <code>postgres</code>.</p>
+<h3 id="db-host"><code>db.host</code></h3>
+<p>Host del database.</p>
+<h3 id="db-port"><code>db.port</code></h3>
+<p>Porta del database.</p>
+<h3 id="db-database"><code>db.database</code></h3>
+<p>Nome del database.</p>
+<h3 id="db-user"><code>db.user</code></h3>
+<p>Utente, preferibilmente con soli permessi di lettura.</p>
+<h3 id="db-password"><code>db.password</code></h3>
+<p>Password. Segreto: solo scrittura.</p>
+<h3 id="db-sslmode"><code>db.sslmode</code></h3>
+<p>Modalità SSL della connessione.</p>
+<h3 id="db-row-limit"><code>db.row_limit</code></h3>
+<p>Numero massimo di righe restituite. Predefinito 100.</p>
+<h3 id="db-timeout-seconds"><code>db.timeout_seconds</code></h3>
+<p>Tempo massimo per una query. Predefinito 30.</p>
+<h2 id="repository">Repository</h2>
+<p>Opzionale, spento di default. Vedi <a href="repository-remoti.html#configurazione">Repository remoti</a>.</p>
+<h3 id="vcs-enabled"><code>vcs.enabled</code></h3>
+<p>Abilita l'integrazione con il repository remoto.</p>
+<h3 id="vcs-provider"><code>vcs.provider</code></h3>
+<p><code>github</code>, <code>github-enterprise</code>, <code>gitlab</code> o <code>gitlab-self-managed</code>.</p>
+<h3 id="vcs-api-url"><code>vcs.api_url</code></h3>
+<p>Indirizzo dell'API, necessario per le installazioni aziendali o self-managed.</p>
+<h3 id="vcs-repo"><code>vcs.repo</code></h3>
+<p>Il repository, nella forma <code>owner/nome</code> o il percorso del progetto GitLab.</p>
+<h3 id="vcs-default-branch"><code>vcs.default_branch</code></h3>
+<p>Ramo predefinito per le pull request.</p>
+<h3 id="vcs-token"><code>vcs.token</code></h3>
+<p>Token di accesso. Segreto: solo scrittura.</p>
+<h3 id="vcs-token-env"><code>vcs.token_env</code></h3>
+<p>Nome della variabile d'ambiente che contiene il token. Predefinita <code>LIMET2_GITHUB_TOKEN</code>. Non usare la variabile con cui fai il login a Copilot CLI o a <code>gh</code>.</p>
+<h3 id="vcs-mode"><code>vcs.mode</code></h3>
+<p><code>read</code> (solo letture) o <code>write</code> (anche scritture, sempre con anteprima).</p>
+<h3 id="vcs-labels"><code>vcs.labels</code></h3>
+<p>Etichette applicate agli elementi creati.</p>
+<h3 id="vcs-sync-tasks"><code>vcs.sync_tasks</code></h3>
+<p>Allinea i task del ciclo con le issue del repository.</p>
+<h3 id="vcs-ca-file"><code>vcs.ca_file</code></h3>
+<p>File di certificati per server con una CA aziendale.</p>
+<h3 id="vcs-timeout-seconds"><code>vcs.timeout_seconds</code></h3>
+<p>Tempo massimo di una chiamata al repository.</p>
+<h2 id="configurazione">Esporta, importa, backup</h2>
+<p>La scheda <strong>Esporta, importa, backup</strong> mostra la configurazione senza segreti, importa un file dopo conferma e ripristina uno dei backup creati a ogni salvataggio.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="dashboard.html"><small>Precedente</small>Dashboard</a><a class="next" rel="next" href="project-init.html"><small>Successivo</small>Project init</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#generale">Generale</a></li><li class="l3"><a href="#general-display-name">general.display_name</a></li><li class="l3"><a href="#general-language">general.language</a></li><li class="l3"><a href="#general-command-target">general.command_target</a></li><li class="l3"><a href="#general-shell">general.shell</a></li><li class="l3"><a href="#general-dashboard-port">general.dashboard.port</a></li><li class="l3"><a href="#general-dashboard-open-browser">general.dashboard.open_browser</a></li><li class="l3"><a href="#general-playground">general.playground</a></li><li class="l2"><a href="#infrastruttura">Infrastruttura</a></li><li class="l3"><a href="#infra-qdrant-managed">infra.qdrant.managed</a></li><li class="l3"><a href="#infra-qdrant-port">infra.qdrant.port</a></li><li class="l3"><a href="#infra-qdrant-autostart">infra.qdrant.autostart</a></li><li class="l3"><a href="#infra-qdrant-url">infra.qdrant.url</a></li><li class="l3"><a href="#infra-ollama-url">infra.ollama.url</a></li><li class="l3"><a href="#infra-ollama-model">infra.ollama.model</a></li><li class="l3"><a href="#infra-ollama-dim">infra.ollama.dim</a></li><li class="l3"><a href="#cerebro-embedding-document-prefix">cerebro.embedding.document_prefix</a></li><li class="l3"><a href="#cerebro-embedding-query-prefix">cerebro.embedding.query_prefix</a></li><li class="l3"><a href="#cerebro-ollama-keep-alive">cerebro.ollama.keep_alive</a></li><li class="l3"><a href="#cerebro-reindex-confirm-minutes">cerebro.reindex.confirm_minutes</a></li><li class="l2"><a href="#hook">Hook</a></li><li class="l3"><a href="#hooks-reminder">hooks.reminder</a></li><li class="l3"><a href="#hooks-intent">hooks.intent</a></li><li class="l3"><a href="#hooks-changelog">hooks.changelog</a></li><li class="l2"><a href="#progetto">Progetto</a></li><li class="l3"><a href="#projects-name">projects.&lt;slug&gt;.name</a></li><li class="l3"><a href="#projects-root">projects.&lt;slug&gt;.root</a></li><li class="l3"><a href="#projects-docs">projects.&lt;slug&gt;.docs</a></li><li class="l3"><a href="#projects-include-changes">projects.&lt;slug&gt;.include_changes</a></li><li class="l3"><a href="#projects-include-archive">projects.&lt;slug&gt;.include_archive</a></li><li class="l3"><a href="#projects-modules">projects.&lt;slug&gt;.modules</a></li><li class="l3"><a href="#projects-linked">projects.&lt;slug&gt;.linked</a></li><li class="l3"><a href="#projects-graphify">projects.&lt;slug&gt;.graphify</a></li><li class="l3"><a href="#projects-analyze">projects.&lt;slug&gt;.analyze</a></li><li class="l3"><a href="#projects-infra-qdrant-managed">projects.&lt;slug&gt;.infra.qdrant.managed</a></li><li class="l3"><a href="#projects-infra-qdrant-port">projects.&lt;slug&gt;.infra.qdrant.port</a></li><li class="l3"><a href="#projects-infra-qdrant-autostart">projects.&lt;slug&gt;.infra.qdrant.autostart</a></li><li class="l3"><a href="#projects-infra-qdrant-url">projects.&lt;slug&gt;.infra.qdrant.url</a></li><li class="l3"><a href="#projects-infra-ollama-url">projects.&lt;slug&gt;.infra.ollama.url</a></li><li class="l3"><a href="#projects-infra-ollama-model">projects.&lt;slug&gt;.infra.ollama.model</a></li><li class="l3"><a href="#projects-infra-ollama-dim">projects.&lt;slug&gt;.infra.ollama.dim</a></li><li class="l2"><a href="#database">Database</a></li><li class="l3"><a href="#db-enabled">db.enabled</a></li><li class="l3"><a href="#db-engine">db.engine</a></li><li class="l3"><a href="#db-host">db.host</a></li><li class="l3"><a href="#db-port">db.port</a></li><li class="l3"><a href="#db-database">db.database</a></li><li class="l3"><a href="#db-user">db.user</a></li><li class="l3"><a href="#db-password">db.password</a></li><li class="l3"><a href="#db-sslmode">db.sslmode</a></li><li class="l3"><a href="#db-row-limit">db.row_limit</a></li><li class="l3"><a href="#db-timeout-seconds">db.timeout_seconds</a></li><li class="l2"><a href="#repository">Repository</a></li><li class="l3"><a href="#vcs-enabled">vcs.enabled</a></li><li class="l3"><a href="#vcs-provider">vcs.provider</a></li><li class="l3"><a href="#vcs-api-url">vcs.api_url</a></li><li class="l3"><a href="#vcs-repo">vcs.repo</a></li><li class="l3"><a href="#vcs-default-branch">vcs.default_branch</a></li><li class="l3"><a href="#vcs-token">vcs.token</a></li><li class="l3"><a href="#vcs-token-env">vcs.token_env</a></li><li class="l3"><a href="#vcs-mode">vcs.mode</a></li><li class="l3"><a href="#vcs-labels">vcs.labels</a></li><li class="l3"><a href="#vcs-sync-tasks">vcs.sync_tasks</a></li><li class="l3"><a href="#vcs-ca-file">vcs.ca_file</a></li><li class="l3"><a href="#vcs-timeout-seconds">vcs.timeout_seconds</a></li><li class="l2"><a href="#configurazione">Esporta, importa, backup</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

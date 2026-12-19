@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risoluzione problemi · LIMET2 Guide</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="it" data-page="risoluzione-problemi" data-other="en">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guide</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nelle guide" aria-label="Cerca nelle guide" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../en/risoluzione-problemi.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guide"><p class="side-title">Guide</p><ul><li><a href="panoramica.html">Panoramica</a></li><li><a href="installazione.html">Installazione</a></li><li><a href="primo-avvio.html">Primo avvio</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Impostazioni</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Riferimento comandi</a></li><li><a href="repository-remoti.html">Repository remoti</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html" aria-current="page">Risoluzione problemi</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Note di rilascio</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guide</a> › <span>Risoluzione problemi</span></nav>
+    <article>
+<h1 id="top">Risoluzione problemi</h1>
+<h2 id="diagnostica">Diagnostica</h2>
+<p><strong>Operazioni</strong> › <strong>Diagnostica</strong> (o <code>/limet2-copilot:limet-doctor</code>) esegue i controlli qui sotto. Per ognuno dà esito, causa, rimedio e un comando da copiare; <strong>Ripeti</strong> rilancia il controllo.</p>
+<h3 id="check-data-folder">Data folder</h3>
+<p>La cartella dati <code>~/.limet2-copilot</code> manca o non è scrivibile. Lancia il setup (vedi <a href="installazione.html#setup">Installazione</a>) e controlla i permessi della cartella.</p>
+<h3 id="check-python-environment">Python environment</h3>
+<p>L'ambiente Python privato manca o è danneggiato. Rimedio: setup con <code>--repair</code>.</p>
+<h3 id="check-configuration">Configuration</h3>
+<p><code>config.yaml</code> ha un valore non valido. Correggilo in <a href="impostazioni.html#generale">Impostazioni</a>; un backup precedente si ripristina dalla scheda Esporta, importa, backup.</p>
+<h3 id="check-project">Project</h3>
+<p>Nessun progetto attivo o registrato. Registrane uno (vedi <a href="project-init.html#da-dashboard">Project init</a>).</p>
+<h3 id="check-remote-repository">Remote repository</h3>
+<p>L'integrazione con il repository non risponde o il token non è valido. Vedi <a href="repository-remoti.html#configurazione">Repository remoti</a> e usa <strong>Prova la connessione</strong>.</p>
+<h3 id="check-cerebro-search">CEREBRO search</h3>
+<p>La ricerca non restituisce risultati: Qdrant o Ollama fermi, oppure la collection è vuota. Controlla <a href="dashboard.html#integrazioni">Integrazioni</a> e lancia un Re-index.</p>
+<h3 id="check-agent-instructions">Agent instructions</h3>
+<p>Il blocco di istruzioni nel progetto manca o è vecchio. Rigeneralo con il comando <code>instructions</code> (vedi <a href="project-init.html#istruzioni">Project init</a>).</p>
+<h3 id="check-foreign-graphify">Foreign Graphify</h3>
+<p>Il grafo del progetto è stato creato da un altro strumento. Il plugin non lo sovrascrive: rigeneralo dalla vista Integrazioni se vuoi usare il suo.</p>
+<h3 id="check-foreign-qdrant">Foreign Qdrant</h3>
+<p>La porta di Qdrant è occupata da un altro programma. Non viene toccato: cambia <a href="impostazioni.html#infra-qdrant-port"><code>infra.qdrant.port</code></a> o usa un Qdrant tuo con <a href="impostazioni.html#infra-qdrant-managed"><code>infra.qdrant.managed</code></a> a <code>false</code>.</p>
+<h3 id="check-database">Database</h3>
+<p>Il collegamento al database non riesce. Controlla <a href="impostazioni.html#database">host, porta e utente</a> e che il ruolo sia di sola lettura.</p>
+<h3 id="check-foreign-installations">Foreign installations</h3>
+<p>Esistono altre installazioni dello stesso plugin che possono confondere gli strumenti. Rimuovi quella che non usi.</p>
+<h3 id="check-file-env">File .env</h3>
+<p>Un file <code>.env</code> contiene valori che prevalgono sulla configurazione. Controllalo e togli ciò che non serve.</p>
+<h2 id="frequenti">Problemi frequenti</h2>
+<h3 id="setup-fermo">Il setup si ferma</h3>
+<p>Rileggi il riepilogo: ogni passo fallito riporta causa e rimedio. Dopo averlo risolto rilancia lo stesso comando: i passi già fatti vengono saltati. Con codice di uscita <code>3</code> è già in corso un altro setup.</p>
+<h3 id="dashboard-non-si-apre">La dashboard non si apre</h3>
+<p>Controlla che la porta (<a href="impostazioni.html#general-dashboard-port"><code>general.dashboard.port</code></a>) sia libera e rilancia <code>limet-dashboard</code>. Con Host diversi da <code>127.0.0.1</code> e <code>localhost</code> la dashboard risponde con un errore.</p>
+<h3 id="reindex-lento">Il Re-index è lentissimo</h3>
+<p>È normale su CPU senza GPU (circa 0,8 frammenti al secondo). Usa la modalità Incrementale e lascia lavorare il job.</p>
+<h3 id="guide">Le guide non si aprono</h3>
+<p>Se <code>/guide/...</code> risponde «Guida non trovata», la guida non è inclusa nell'installazione: aggiorna il plugin e rilancia il setup con <code>--sync</code>.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="vscode.html"><small>Precedente</small>VS Code</a><a class="next" rel="next" href="faq.html"><small>Successivo</small>FAQ</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#diagnostica">Diagnostica</a></li><li class="l3"><a href="#check-data-folder">Data folder</a></li><li class="l3"><a href="#check-python-environment">Python environment</a></li><li class="l3"><a href="#check-configuration">Configuration</a></li><li class="l3"><a href="#check-project">Project</a></li><li class="l3"><a href="#check-remote-repository">Remote repository</a></li><li class="l3"><a href="#check-cerebro-search">CEREBRO search</a></li><li class="l3"><a href="#check-agent-instructions">Agent instructions</a></li><li class="l3"><a href="#check-foreign-graphify">Foreign Graphify</a></li><li class="l3"><a href="#check-foreign-qdrant">Foreign Qdrant</a></li><li class="l3"><a href="#check-database">Database</a></li><li class="l3"><a href="#check-foreign-installations">Foreign installations</a></li><li class="l3"><a href="#check-file-env">File .env</a></li><li class="l2"><a href="#frequenti">Problemi frequenti</a></li><li class="l3"><a href="#setup-fermo">Il setup si ferma</a></li><li class="l3"><a href="#dashboard-non-si-apre">La dashboard non si apre</a></li><li class="l3"><a href="#reindex-lento">Il Re-index è lentissimo</a></li><li class="l3"><a href="#guide">Le guide non si aprono</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>
