@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- Guides (change 0007, T116): Analysis documents describe the guides as built and formalize the per-project analyze flag.
 - Guides (change 0007, T115): Guides and dashboard no longer request a missing favicon, found while testing the guides in the browser.
 - Guides (change 0007, T114): CI checks that the HTML guides match their Markdown sources. A .gitattributes rule keeps the generated files identical on Windows and Linux.
 - Guides (change 0007, T113): Dashboard links to the HTML guides. A Documentation view lists the pages, and "?" links open the matching section from the top bar, every setting and every Diagnostica check.
