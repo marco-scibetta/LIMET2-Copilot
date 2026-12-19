@@ -196,6 +196,19 @@ def test_albero_repository():
     assert not mancanti, f"mancano: {', '.join(mancanti)}"
 
 
+def test_guide_html_nel_plugin_e_controllate_in_ci():
+    html = RADICE / "plugins" / "limet2-copilot" / "docs" / "html"
+    for lingua in ("it", "en"):
+        assert (html / lingua / "panoramica.html").is_file(), f"manca la guida {lingua}"
+    # Sources and generator stay outside the installed plugin.
+    assert not (RADICE / "plugins" / "limet2-copilot" / "docs-src").exists()
+    assert not (RADICE / "plugins" / "limet2-copilot" / "tools").exists()
+    ci = (RADICE / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "tools/build_docs.py --check" in ci
+    attributi = (RADICE / ".gitattributes").read_text(encoding="utf-8")
+    assert "plugins/limet2-copilot/docs/html/** text eol=lf" in attributi
+
+
 def _json(percorso: Path) -> dict:
     return json.loads(percorso.read_text(encoding="utf-8"))
 

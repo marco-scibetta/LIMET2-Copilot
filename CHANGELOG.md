@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- Guides (change 0007, T114): CI checks that the HTML guides match their Markdown sources. A .gitattributes rule keeps the generated files identical on Windows and Linux.
 - Guides (change 0007, T113): Dashboard links to the HTML guides. A Documentation view lists the pages, and "?" links open the matching section from the top bar, every setting and every Diagnostica check.
 - Guides (change 0007, T112): English guide content with the same anchors as the Italian one, and regenerated HTML for both languages.
 - Guides (change 0007, T111): Italian guide content: 13 pages with settings and diagnostics anchors, plus structure tests (links, keys, doctor checks, forbidden word).

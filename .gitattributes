@@ -1,0 +1,2 @@
+# Generated guides are byte-compared by tools/build_docs.py --check
+plugins/limet2-copilot/docs/html/** text eol=lf
