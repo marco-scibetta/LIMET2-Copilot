@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · LIMET2 Guides</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="en" data-page="dashboard" data-other="it">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guides</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../it/dashboard.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guides"><p class="side-title">Guides</p><ul><li><a href="panoramica.html">Overview</a></li><li><a href="installazione.html">Installation</a></li><li><a href="primo-avvio.html">First run</a></li><li><a href="dashboard.html" aria-current="page">Dashboard</a></li><li><a href="impostazioni.html">Settings</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Command reference</a></li><li><a href="repository-remoti.html">Remote repositories</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Release notes</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guides</a> › <span>Dashboard</span></nav>
+    <article>
+<h1 id="top">Dashboard</h1>
+<p>The dashboard is a local web page that shows the work in progress and the state of the services. It does not start Copilot: it prepares the commands and you paste them.</p>
+<h2 id="navigazione">Navigation</h2>
+<p>The left sidebar (collapsible with the button at the top) leads to the views. In the top bar you find the <strong>active project</strong> selector, the Qdrant, Ollama and running-job indicators, the button that copies the context command, the IT/EN switch, the &quot;?&quot; that opens the guide for the current view and the power icon. <strong>Ctrl+K</strong> opens the quick search for pages, projects and actions.</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#home">Home</a></td>
+<td>Project state and command box.</td>
+</tr>
+<tr>
+<td><a href="#nuovo">New</a></td>
+<td>Register a project or prepare a new change.</td>
+</tr>
+<tr>
+<td><a href="#cerca">Search</a></td>
+<td>Query the knowledge base.</td>
+</tr>
+<tr>
+<td><a href="#artefatti">Artifacts</a></td>
+<td>Read the documents of the LIMET cycles.</td>
+</tr>
+<tr>
+<td><a href="#integrazioni">Integrations</a></td>
+<td>State and commands of Qdrant, Ollama and Graphify.</td>
+</tr>
+<tr>
+<td><a href="#documentazione">Documentation</a></td>
+<td>These guides.</td>
+</tr>
+<tr>
+<td><a href="#operazioni">Operations</a></td>
+<td>Re-index, analysis, diagnostics, setup, jobs, about.</td>
+</tr>
+<tr>
+<td><a href="impostazioni.html#generale">Settings</a></td>
+<td>All the configuration.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="home">Home</h2>
+<p>It shows the status tiles: indexed chunks, last Re-index, Qdrant, Ollama, running jobs and active cycle. Each tile degrades on its own: if a service does not answer, the others stay valid. Below is the <strong>Prepare a command</strong> box:</p>
+<ol>
+<li>write what you want to do (for <strong>Task</strong> write the number, for example <code>3</code>);</li>
+<li>choose the <strong>action</strong> (New feature, Bug, Task, Test, Archive, Analyze, Search) and the <strong>destination</strong> (Copilot CLI or VS Code);</li>
+<li>press <strong>Prepare</strong> (Enter; Shift+Enter adds a line): the command appears, ready to copy with <strong>Copy</strong>.</li>
+</ol>
+<aside class="box box-note"><p class="box-title">Note</p>
+<p>Line breaks in the text are merged into a single command. Without a number, the Task action produces no command.</p>
+</aside>
+<h2 id="nuovo">New</h2>
+<ul>
+<li><strong>New project</strong>: five-step procedure (name, root, docs folders, options, summary). See <a href="project-init.html#da-dashboard">Project init</a>.</li>
+<li><strong>New change</strong>: prepares the <code>limet-new</code> command to open a change.</li>
+</ul>
+<h2 id="cerca">Search</h2>
+<p>Write a question or a keyword. The scope can be the <strong>Knowledge base</strong> or the <strong>LIMET artifacts</strong>. You can limit the results (1-20) and include linked projects. On the right is the preview of the chosen result, with its score.</p>
+<h2 id="artefatti">Artifacts</h2>
+<p>It lists the project's cycles with <strong>All / Active / Archived</strong> filters, task progress (for example 24/26) and missing documents. A document opens in a <strong>read-only</strong> viewer; from here you can copy the <code>limet-task</code>, <code>limet-test</code> and <code>limet-archive</code> commands.</p>
+<h2 id="integrazioni">Integrations</h2>
+<p>For Qdrant, Ollama and Graphify it shows the state and the <strong>Start / Stop / Restart</strong> buttons (for the plugin-managed Qdrant), <strong>Download the embedding model</strong> and <strong>Build the code graph</strong>. Long operations start as jobs.</p>
+<aside class="box box-tip"><p class="box-title">Tip</p>
+<p>If the Qdrant port is taken by another program, the dashboard reports it and does not touch it. An external Qdrant is not controlled.</p>
+</aside>
+<h2 id="documentazione">Documentation</h2>
+<p>Opens these guides, in the interface language. The &quot;?&quot; at the top leads to the guide of the current view, and every Settings field has its own &quot;?&quot;. The guides also work when the HTML files are opened from disk.</p>
+<h2 id="operazioni">Operations</h2>
+<p>Six tabs:</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Re-index</td>
+<td><strong>Incremental</strong> mode (only new or changed documents), <strong>Force</strong> (re-reads everything) or <strong>Clean</strong> (empties the collection and rebuilds it). If the operation is long it asks for confirmation.</td>
+</tr>
+<tr>
+<td>Analyze</td>
+<td>Shows whether analysis without confirmation is enabled for the project (<code>analyze</code>) and prepares the <code>limet-analyze</code> command. The analysis itself is run by Copilot CLI.</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>List of checks with outcome, cause, remedy and a command to copy, with <strong>Repeat</strong>. See <a href="risoluzione-problemi.html#diagnostica">Troubleshooting</a>.</td>
+</tr>
+<tr>
+<td>Setup</td>
+<td>State of each step of the last setup and the <code>--check</code>, <code>--sync</code>, <code>--repair</code>, <code>--uninstall</code> commands to copy.</td>
+</tr>
+<tr>
+<td>Jobs</td>
+<td>Recent jobs with their log; they can be cancelled.</td>
+</tr>
+<tr>
+<td>About</td>
+<td>Version, data folder and plugin folder.</td>
+</tr>
+</tbody>
+</table>
+<aside class="box box-note"><p class="box-title">Note</p>
+<p>You start the Re-index from the dashboard: the agent never does it (rule R3).</p>
+</aside>
+<h2 id="sicurezza-locale">Local dashboard security</h2>
+<ul>
+<li>It only answers on <code>127.0.0.1</code> and <code>localhost</code>; other host names get an error.</li>
+<li>Every API call requires a random token generated at each start; there is no CORS.</li>
+<li>Secrets (database password, repository token) are written but never read back.</li>
+<li>The guides under <code>/guide</code> are publicly readable but only serve the guide files, never other paths.</li>
+</ul>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="primo-avvio.html"><small>Previous</small>First run</a><a class="next" rel="next" href="impostazioni.html"><small>Next</small>Settings</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#navigazione">Navigation</a></li><li class="l2"><a href="#home">Home</a></li><li class="l2"><a href="#nuovo">New</a></li><li class="l2"><a href="#cerca">Search</a></li><li class="l2"><a href="#artefatti">Artifacts</a></li><li class="l2"><a href="#integrazioni">Integrations</a></li><li class="l2"><a href="#documentazione">Documentation</a></li><li class="l2"><a href="#operazioni">Operations</a></li><li class="l2"><a href="#sicurezza-locale">Local dashboard security</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -72,6 +72,14 @@ def test_u937_ogni_controllo_della_diagnostica_ha_una_voce(pages):
             assert "check-" + slug(title) in plist["risoluzione-problemi"].anchors, (lang, title)
 
 
+def test_u939_it_ed_en_hanno_le_stesse_ancore_e_gli_stessi_collegamenti(pages):
+    assert set(pages) == {"it", "en"}
+    for s in bd.PAGES:
+        assert pages["it"][s].anchors == pages["en"][s].anchors, s
+        assert [(a, b) for a, b in pages["it"][s].links] == [(a, b) for a, b in pages["en"][s].links], s
+        assert [t[:2] for t in pages["it"][s].toc] == [t[:2] for t in pages["en"][s].toc], s
+
+
 def test_u938_le_pagine_hanno_un_titolo_e_contenuto(pages):
     for lang, plist in pages.items():
         for page in plist.values():

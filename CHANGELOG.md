@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- Guides (change 0007, T112): English guide content with the same anchors as the Italian one, and regenerated HTML for both languages.
 - Guides (change 0007, T111): Italian guide content: 13 pages with settings and diagnostics anchors, plus structure tests (links, keys, doctor checks, forbidden word).
 - Guides (change 0007, T110): Dashboard serves the HTML guides at /guide/<lang>/<page>.html (closed list of pages, no path escape). Without a built guide the route answers 404.
 - Guides (change 0007, T108): HTML guide generator (tools/build_docs.py, with navigation, search and --check). Development tool only.

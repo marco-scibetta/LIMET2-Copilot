@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project init · LIMET2 Guides</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="en" data-page="project-init" data-other="it">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guides</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../it/project-init.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guides"><p class="side-title">Guides</p><ul><li><a href="panoramica.html">Overview</a></li><li><a href="installazione.html">Installation</a></li><li><a href="primo-avvio.html">First run</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Settings</a></li><li><a href="project-init.html" aria-current="page">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Command reference</a></li><li><a href="repository-remoti.html">Remote repositories</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Release notes</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guides</a> › <span>Project init</span></nav>
+    <article>
+<h1 id="top">Project init</h1>
+<p>Registering a project means telling the plugin where the code and the documents are, so CEREBRO can index them.</p>
+<h2 id="da-dashboard">From the dashboard</h2>
+<p><strong>New</strong> › <strong>New project</strong>, five steps:</p>
+<ol>
+<li><strong>Name</strong>: a short identifier; the <em>slug</em> (lowercase, no spaces) comes from it.</li>
+<li><strong>Root</strong>: the project folder.</li>
+<li><strong>Documents</strong>: the folders to index (usually <code>docs</code>).</li>
+<li><strong>Options</strong>: index changes and archive, enable Graphify, linked projects.</li>
+<li><strong>Summary</strong>: check and confirm.</li>
+</ol>
+<p>Then run the first Re-index (see <a href="primo-avvio.html#primo-reindex">First run</a>).</p>
+<h2 id="da-cli">From the command line</h2>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">/limet2-copilot:limet-setup
+</code></pre></div>
+<p>The skill guides the registration of a new project. Alternatively the <code>init</code> command of the CLI (see <a href="riferimento-comandi.html#cli">Command reference</a>).</p>
+<h2 id="istruzioni">Instructions for the agent</h2>
+<p>The plugin writes into the project an instruction block (with rules R1…R9) between markers it recognises: you can add other text outside the block, which stays untouched. There are two formats: <code>copilot</code> (<code>.github/copilot-instructions.md</code>) and <code>agents</code> (<code>AGENTS.md</code>). They are regenerated with the <code>instructions</code> command.</p>
+<h2 id="analisi">Analyse an existing project</h2>
+<p>For a project you do not know use <code>/limet2-copilot:limet-analyze</code>: the <code>limet-analyzer</code> agent produces the module map, the architecture and the glossary, with file and line citations. The project's <code>analyze</code> option (<a href="impostazioni.html#projects-analyze"><code>projects.&lt;slug&gt;.analyze</code></a>) controls whether it may work without asking for confirmation.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="impostazioni.html"><small>Previous</small>Settings</a><a class="next" rel="next" href="workflow.html"><small>Next</small>Workflow</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#da-dashboard">From the dashboard</a></li><li class="l2"><a href="#da-cli">From the command line</a></li><li class="l2"><a href="#istruzioni">Instructions for the agent</a></li><li class="l2"><a href="#analisi">Analyse an existing project</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

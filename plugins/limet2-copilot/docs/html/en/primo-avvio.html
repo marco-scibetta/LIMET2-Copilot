@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First run · LIMET2 Guides</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="en" data-page="primo-avvio" data-other="it">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guides</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../it/primo-avvio.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guides"><p class="side-title">Guides</p><ul><li><a href="panoramica.html">Overview</a></li><li><a href="installazione.html">Installation</a></li><li><a href="primo-avvio.html" aria-current="page">First run</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Settings</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Command reference</a></li><li><a href="repository-remoti.html">Remote repositories</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Release notes</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guides</a> › <span>First run</span></nav>
+    <article>
+<h1 id="top">First run</h1>
+<h2 id="verifica">Verify the installation</h2>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">copilot plugin list
+</code></pre></div>
+<p>The <code>limet2-copilot</code> plugin must appear as enabled. Then, in a Copilot CLI session, run <code>/limet2-copilot:limet-doctor</code>: it checks the environment and for each problem gives cause, remedy and command. The most frequent causes are in <a href="risoluzione-problemi.html#diagnostica">Troubleshooting</a>.</p>
+<h2 id="dashboard">Open the dashboard</h2>
+<p>In a Copilot CLI session run <code>/limet2-copilot:limet-dashboard</code>. The browser opens on the local page (port 8787 by default, <code>general.dashboard.port</code>). The dashboard only answers on <code>127.0.0.1</code> and <code>localhost</code>. To stop it use the power icon in the top bar; to reopen it, run the same command again.</p>
+<h2 id="registrare-progetto">Register a project</h2>
+<p>From the dashboard: <strong>New</strong> › <strong>New project</strong>. Five steps: name, root folder, document folders, options, summary. The details are in <a href="project-init.html#da-dashboard">Project init</a>.</p>
+<h2 id="primo-reindex">First Re-index</h2>
+<p>The knowledge base is filled by the Re-index: <strong>Operations</strong> › <strong>Re-index</strong> › <strong>Incremental</strong>. It is a job: you can follow its log and cancel it. If the operation is long, the dashboard asks for confirmation and shows an estimate.</p>
+<aside class="box box-tip"><p class="box-title">Tip</p>
+<p>On a CPU without a GPU, indexing runs at about 0.8 chunks per second. A file of 2,000 chunks takes about 44 minutes. The Incremental mode only re-reads new or changed documents.</p>
+</aside>
+<h2 id="primi-comandi">First commands</h2>
+<p>From Home, write what you want to do, choose action and destination and press <strong>Prepare</strong>: the command to paste into Copilot CLI appears. Example for a new change:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">/limet2-copilot:limet-new add CSV export
+</code></pre></div>
+<p>From here continue with the <a href="workflow.html#ciclo">Workflow</a>.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="installazione.html"><small>Previous</small>Installation</a><a class="next" rel="next" href="dashboard.html"><small>Next</small>Dashboard</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#verifica">Verify the installation</a></li><li class="l2"><a href="#dashboard">Open the dashboard</a></li><li class="l2"><a href="#registrare-progetto">Register a project</a></li><li class="l2"><a href="#primo-reindex">First Re-index</a></li><li class="l2"><a href="#primi-comandi">First commands</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

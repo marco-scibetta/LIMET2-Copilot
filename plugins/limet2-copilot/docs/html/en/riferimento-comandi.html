@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command reference · LIMET2 Guides</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="en" data-page="riferimento-comandi" data-other="it">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guides</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../it/riferimento-comandi.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guides"><p class="side-title">Guides</p><ul><li><a href="panoramica.html">Overview</a></li><li><a href="installazione.html">Installation</a></li><li><a href="primo-avvio.html">First run</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Settings</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html" aria-current="page">Command reference</a></li><li><a href="repository-remoti.html">Remote repositories</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Release notes</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guides</a> › <span>Command reference</span></nav>
+    <article>
+<h1 id="top">Command reference</h1>
+<h2 id="skill">Skills</h2>
+<p>They are run in Copilot CLI as <code>/limet2-copilot:&lt;skill&gt;</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>limet-new</code></td>
+<td>Open a new change (proposal, specification, plan).</td>
+</tr>
+<tr>
+<td><code>limet-task</code></td>
+<td>Run a task of the plan, one at a time.</td>
+</tr>
+<tr>
+<td><code>limet-test</code></td>
+<td>Prepare the tests of a task or of a change.</td>
+</tr>
+<tr>
+<td><code>limet-bug</code></td>
+<td>Open a cycle to fix a defect.</td>
+</tr>
+<tr>
+<td><code>limet-archive</code></td>
+<td>Close and archive a change.</td>
+</tr>
+<tr>
+<td><code>limet-analyze</code></td>
+<td>Document a project you do not know.</td>
+</tr>
+<tr>
+<td><code>limet-cerebro</code></td>
+<td>Search the indexed documents.</td>
+</tr>
+<tr>
+<td><code>limet-doctor</code></td>
+<td>Diagnose the environment.</td>
+</tr>
+<tr>
+<td><code>limet-status</code></td>
+<td>Know where the active cycle stands.</td>
+</tr>
+<tr>
+<td><code>limet-pr</code></td>
+<td>Prepare a pull request.</td>
+</tr>
+<tr>
+<td><code>limet-setup</code></td>
+<td>Register a project or review the configuration.</td>
+</tr>
+<tr>
+<td><code>limet-dashboard</code></td>
+<td>Open the dashboard.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="agenti">Agents</h2>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>limet-writer</code></td>
+<td>Writes the cycle documents.</td>
+</tr>
+<tr>
+<td><code>limet-gate</code></td>
+<td>Checks the work read-only: it cannot modify files.</td>
+</tr>
+<tr>
+<td><code>limet-analyzer</code></td>
+<td>Analyses and documents an existing project.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="regole">Rules R1…R9</h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>In short</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Approval before changing files.</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Never run builds, tests or destructive commands: the agent hands them to you.</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>You start the Re-index.</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Document search uses <code>cerebro_search</code> with <code>project=&lt;slug&gt;</code>.</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>The intent of the message is routed to the right skill.</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>A task is <code>done</code> only after <code>limet-gate</code>.</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>After a compaction restart from <code>limet-status</code>.</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>Writes to the remote repository go through preview and explicit confirmation; never push, merge or close.</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>Documents are in the project's language.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hook">Hooks</h2>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sessionStart</code></td>
+<td>Brings the active project and the rules into the session.</td>
+</tr>
+<tr>
+<td><code>userPromptSubmitted</code></td>
+<td>Routes the intent of the message.</td>
+</tr>
+<tr>
+<td><code>preToolUse</code></td>
+<td>Blocks commands that violate the rules.</td>
+</tr>
+<tr>
+<td><code>postToolUse</code></td>
+<td>Notes file changes.</td>
+</tr>
+<tr>
+<td><code>preCompact</code></td>
+<td>Saves the context before compaction.</td>
+</tr>
+</tbody>
+</table>
+<p>They can be switched off one by one (see <a href="impostazioni.html#hook">Settings</a>).</p>
+<h2 id="cli"><code>limet.py</code> CLI</h2>
+<p>It is run with uv:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;&lt;plugin folder&gt;/scripts/limet.py&quot;</span> &lt;command&gt;
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run-tests</code></td>
+<td>Runs the project tests.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>State of the cycle.</td>
+</tr>
+<tr>
+<td><code>pr</code></td>
+<td>Prepares a pull request description.</td>
+</tr>
+<tr>
+<td><code>instructions</code></td>
+<td>Regenerates the instruction block: <code>--project &lt;slug&gt; --target copilot|agents</code>.</td>
+</tr>
+<tr>
+<td><code>doctor</code></td>
+<td>Environment diagnostics.</td>
+</tr>
+<tr>
+<td><code>init</code></td>
+<td>Registers a project.</td>
+</tr>
+<tr>
+<td><code>reindex</code></td>
+<td>Re-index: <code>--mode incremental|force|clean</code>.</td>
+</tr>
+<tr>
+<td><code>graphify</code></td>
+<td>Builds the code graph.</td>
+</tr>
+<tr>
+<td><code>ollama-pull</code></td>
+<td>Downloads the embedding model.</td>
+</tr>
+<tr>
+<td><code>dashboard</code></td>
+<td>Starts the dashboard.</td>
+</tr>
+<tr>
+<td><code>vcs</code></td>
+<td>Integration with the remote repository. See <a href="repository-remoti.html#comandi">Remote repositories</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>cerebro.py</code> has the subcommands <code>projects add|list|remove</code>, <code>ingest</code>, <code>search</code>, <code>count</code>, <code>sources</code>.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="workflow.html"><small>Previous</small>Workflow</a><a class="next" rel="next" href="repository-remoti.html"><small>Next</small>Remote repositories</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#skill">Skills</a></li><li class="l2"><a href="#agenti">Agents</a></li><li class="l2"><a href="#regole">Rules R1…R9</a></li><li class="l2"><a href="#hook">Hooks</a></li><li class="l2"><a href="#cli">limet.py CLI</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

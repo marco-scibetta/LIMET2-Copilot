@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation · LIMET2 Guides</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="en" data-page="installazione" data-other="it">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guides</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../it/installazione.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guides"><p class="side-title">Guides</p><ul><li><a href="panoramica.html">Overview</a></li><li><a href="installazione.html" aria-current="page">Installation</a></li><li><a href="primo-avvio.html">First run</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Settings</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Command reference</a></li><li><a href="repository-remoti.html">Remote repositories</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Release notes</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guides</a> › <span>Installation</span></nav>
+    <article>
+<h1 id="top">Installation</h1>
+<h2 id="prerequisiti">Prerequisites</h2>
+<ul>
+<li><a href="https://github.com/github/copilot-cli" rel="noopener" class="external">GitHub Copilot CLI</a>, with a GitHub Copilot subscription.</li>
+<li>Git.</li>
+<li><a href="https://docs.astral.sh/uv/" rel="noopener" class="external">uv</a>. uv manages Python 3.12: you do not need a system Python.</li>
+<li>Windows (x86_64) or Linux (x86_64 or aarch64). macOS is not supported.</li>
+<li>On Linux only, and only if Ollama is not installed yet: <code>zstd</code> (Ubuntu/Debian: <code>sudo apt-get install zstd</code>). The Ollama installer also asks for the sudo password.</li>
+</ul>
+<h2 id="percorso-a">Path A: git marketplace (recommended)</h2>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">copilot plugin marketplace add marco-scibetta/LIMET2-Copilot
+copilot plugin install limet2-copilot@limet2-marketplace
+</code></pre></div>
+<h2 id="percorso-b">Path B: local clone</h2>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">git clone https:<span class="t-c">//github.com/marco-scibetta/LIMET2-Copilot.git LIMET2-Copilot</span>
+copilot plugin marketplace add &lt;clone folder&gt;
+copilot plugin install limet2-copilot@limet2-marketplace
+</code></pre></div>
+<p>To update: <code>git pull</code>, then <code>/restart</code> in Copilot CLI.</p>
+<h2 id="setup">Setup</h2>
+<p>After installing the plugin, prepare the environment once. uv downloads Python 3.12 if it is missing and uses it to run the setup, which:</p>
+<ol>
+<li>checks uv, git and that the needed ports are free;</li>
+<li>creates the data folder <code>~/.limet2-copilot</code> with its log;</li>
+<li>creates a private Python environment with the plugin libraries, Graphify included, in the exact versions of the lock file;</li>
+<li>downloads Qdrant from the official release, verifies its SHA-256 and starts it only on <code>127.0.0.1</code> (port 6433 by default), without telemetry;</li>
+<li>checks Ollama (0.11.10 or later), downloads the <code>embeddinggemma</code> model if missing (about 600 MB) and tries an embedding. If Ollama is not installed it installs it only after your confirmation;</li>
+<li>writes <code>config.yaml</code> and <code>projects.json</code> if they do not exist;</li>
+<li>ends with a summary: the outcome of each step and, if needed, cause and remedy, plus the full environment check (doctor).</li>
+</ol>
+<div class="tabs"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="Windows" aria-selected="true">Windows</button><button type="button" role="tab" data-tab="Linux">Linux</button><button type="button" role="tab" data-tab="macOS">macOS</button></div><div class="tab-panel" role="tabpanel" data-tab="Windows"><div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--no-config</span> <span class="t-f">--managed-python</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\setup.py&quot;</span>
+</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="Linux" hidden><div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--no-config</span> <span class="t-f">--managed-python</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> ~/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/setup.py
+</code></pre></div>
+</div><div class="tab-panel" role="tabpanel" data-tab="macOS" hidden><p>macOS is not supported.</p>
+</div></div>
+<p>If you installed from a local clone (path B), the script is in <code>&lt;clone folder&gt;/plugins/limet2-copilot/scripts/setup.py</code>.</p>
+<aside class="box box-note"><p class="box-title">Note</p>
+<p>The first run takes a few minutes and about 1.3 GB of disk (Python, libraries, Qdrant, model). If the setup also installs Ollama, add its size: on Linux about 2.6 GB.</p>
+</aside>
+<h2 id="opzioni-setup">Setup options</h2>
+<p>Add them at the end of the command.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--check</code></td>
+<td>Shows what it would do, without changing anything.</td>
+</tr>
+<tr>
+<td><code>--sync</code></td>
+<td>Realigns the environment after a plugin update. Qdrant is updated with a snapshot and rolls back if the update fails.</td>
+</tr>
+<tr>
+<td><code>--repair</code></td>
+<td>Recreates the Python environment and reinstalls a damaged Qdrant binary.</td>
+</tr>
+<tr>
+<td><code>--uninstall</code></td>
+<td>Stops Qdrant and removes the Python environment and the Qdrant binaries. Data and configuration stay.</td>
+</tr>
+<tr>
+<td><code>--uninstall --purge</code></td>
+<td>Also deletes the data folder, after a double confirmation.</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>Asks no confirmations. It never applies to the Ollama installation or to <code>--purge</code>.</td>
+</tr>
+<tr>
+<td><code>--qdrant-port N</code></td>
+<td>Uses port <code>N</code> for Qdrant.</td>
+</tr>
+</tbody>
+</table>
+<p>Exit codes: <code>0</code> all steps OK; <code>1</code> at least one step failed; <code>2</code> invalid options or environment; <code>3</code> another setup is already running.</p>
+<h2 id="server-mcp">MCP servers</h2>
+<p>The plugin declares three MCP servers, which Copilot CLI starts by itself with the environment created by the setup. Inside Copilot CLI, <code>/mcp</code> shows their state.</p>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cerebro</code></td>
+<td>Searches the indexed documents of the project and of linked projects. It starts the plugin's Qdrant if it is stopped.</td>
+</tr>
+<tr>
+<td><code>db</code></td>
+<td>Runs a <code>SELECT</code> on the project's PostgreSQL, read-only, only if <code>db.enabled</code> is on.</td>
+</tr>
+<tr>
+<td><code>graphify</code></td>
+<td>Exposes the project's knowledge graph, if one exists.</td>
+</tr>
+</tbody>
+</table>
+<aside class="box box-warning"><p class="box-title">Warning</p>
+<p>For every connected database use a role that can only read. The plugin checks stop <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code>, but PostgreSQL has functions with side effects (for example <code>dblink</code>) that they do not cover. Do not give the role <code>SUPERUSER</code>, nor <code>pg_write_server_files</code> or <code>pg_execute_server_program</code>. The password is a secret: it never appears in answers or logs.</p>
+</aside>
+<h2 id="aggiornamento">Update</h2>
+<ol>
+<li><code>git pull</code> (path B) or update the marketplace (path A), then <code>/restart</code> in Copilot CLI.</li>
+<li>Run the setup with <code>--sync</code>.</li>
+</ol>
+<h2 id="disinstallazione">Uninstall</h2>
+<ol>
+<li>Run the setup with <code>--uninstall</code> (add <code>--purge</code> to also delete the data).</li>
+<li><code>copilot plugin uninstall limet2-copilot@limet2-marketplace</code>.</li>
+</ol>
+<p>The setup only removes what lives in its own data folder. These stay, because other programs may need them:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>How to remove it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The <code>embeddinggemma</code> model (about 600 MB)</td>
+<td><code>ollama rm embeddinggemma</code></td>
+</tr>
+<tr>
+<td>Ollama</td>
+<td>Like any other program. On Linux follow the <a href="https://docs.ollama.com/linux#uninstall" rel="noopener" class="external">official guide</a>.</td>
+</tr>
+<tr>
+<td>The Python 3.12 downloaded by uv (about 100 MB)</td>
+<td><code>uv python uninstall 3.12</code></td>
+</tr>
+<tr>
+<td>The uv cache (about 500 MB)</td>
+<td><code>uv cache clean</code> (applies to all projects)</td>
+</tr>
+</tbody>
+</table>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="panoramica.html"><small>Previous</small>Overview</a><a class="next" rel="next" href="primo-avvio.html"><small>Next</small>First run</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#prerequisiti">Prerequisites</a></li><li class="l2"><a href="#percorso-a">Path A: git marketplace (recommended)</a></li><li class="l2"><a href="#percorso-b">Path B: local clone</a></li><li class="l2"><a href="#setup">Setup</a></li><li class="l2"><a href="#opzioni-setup">Setup options</a></li><li class="l2"><a href="#server-mcp">MCP servers</a></li><li class="l2"><a href="#aggiornamento">Update</a></li><li class="l2"><a href="#disinstallazione">Uninstall</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · LIMET2 Guides</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="en" data-page="panoramica" data-other="it">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guides</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../it/panoramica.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guides"><p class="side-title">Guides</p><ul><li><a href="panoramica.html" aria-current="page">Overview</a></li><li><a href="installazione.html">Installation</a></li><li><a href="primo-avvio.html">First run</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Settings</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Command reference</a></li><li><a href="repository-remoti.html">Remote repositories</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Release notes</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guides</a> › <span>Overview</span></nav>
+    <article>
+<h1 id="top">Overview</h1>
+<p>LIMET2-Copilot is a plugin for <a href="https://github.com/github/copilot-cli" rel="noopener" class="external">GitHub Copilot CLI</a>. It does not replace Copilot: it gives it three things it lacks, a <strong>method</strong>, a <strong>memory</strong> and <strong>rules</strong>.</p>
+<h2 id="cosa-fa">What it does</h2>
+<table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>What it means for you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Method</td>
+<td>Every change follows the same path: propose, build one task at a time, verify, test, archive. Each step leaves a document.</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><strong>CEREBRO</strong> indexes the project documents and makes them searchable by meaning. Every answer cites its source.</td>
+</tr>
+<tr>
+<td>Code map</td>
+<td><strong>Graphify</strong> draws who calls what, so before touching something you know what else may break.</td>
+</tr>
+<tr>
+<td>Rules</td>
+<td>The agent proposes, you approve. Hooks enforce the rules even when the model &quot;forgets&quot;.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="parti">The parts of the plugin</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skills</td>
+<td>Commands such as <code>/limet2-copilot:limet-new</code>, one for each moment of the cycle. See <a href="riferimento-comandi.html#skill">Command reference</a>.</td>
+</tr>
+<tr>
+<td>Agents</td>
+<td><code>limet-writer</code> writes the documents, <code>limet-gate</code> checks them read-only, <code>limet-analyzer</code> documents an unknown project.</td>
+</tr>
+<tr>
+<td>Hooks</td>
+<td>Programs that Copilot CLI runs at specific moments: they bring context into the session, block risky commands and note changes.</td>
+</tr>
+<tr>
+<td>Rules R1…R9</td>
+<td>The text the agent reads in the project's instruction block. See <a href="riferimento-comandi.html#regole">Command reference</a>.</td>
+</tr>
+<tr>
+<td>MCP servers</td>
+<td><code>cerebro</code> searches the documents, <code>graphify</code> queries the graph, <code>db</code> reads the database read-only.</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td>A local web page with the state of the work and of the services. See <a href="dashboard.html#navigazione">Dashboard</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ciclo">The LIMET cycle</h2>
+<ol>
+<li><strong>Propose</strong> with <code>limet-new</code>: the proposal, specification and plan are born.</li>
+<li><strong>Build</strong> one task at a time with <code>limet-task</code>.</li>
+<li><strong>Verify</strong> with <code>limet-gate</code>: an agent different from the one that wrote the work checks it.</li>
+<li><strong>Test</strong> with <code>limet-test</code>: you run the tests.</li>
+<li><strong>Archive</strong> with <code>limet-archive</code>.</li>
+</ol>
+<p>For a defect there is <code>limet-bug</code>, which opens a dedicated cycle. If you get lost, <code>limet-status</code> tells you where you are. The details are in <a href="workflow.html#ciclo">Workflow</a>.</p>
+<h2 id="limiti">What it deliberately does not do</h2>
+<aside class="box box-note"><p class="box-title">Note</p>
+<p>The plugin never runs builds, tests or destructive commands for you, does not run <code>git commit</code> or <code>git push</code>, and does not start Copilot from the dashboard: the dashboard prepares the command and you paste it.</p>
+</aside>
+<ul>
+<li>It does not index the documents on its own: you start the <a href="dashboard.html#operazioni">Re-index</a>.</li>
+<li>It does not write to the remote repository without a preview and confirmation. See <a href="repository-remoti.html#anteprima">Remote repositories</a>.</li>
+<li>It does not work on macOS: Windows (x86_64) and Linux (x86_64 or aarch64) are supported.</li>
+</ul>
+
+    </article>
+    <div class="pager"><span></span><a class="next" rel="next" href="installazione.html"><small>Next</small>Installation</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#cosa-fa">What it does</a></li><li class="l2"><a href="#parti">The parts of the plugin</a></li><li class="l2"><a href="#ciclo">The LIMET cycle</a></li><li class="l2"><a href="#limiti">What it deliberately does not do</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

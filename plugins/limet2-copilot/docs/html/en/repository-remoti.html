@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote repositories · LIMET2 Guides</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body data-lang="en" data-page="repository-remoti" data-other="it">
+<header class="top">
+  <a class="brand" href="panoramica.html">LIMET2 <span>Guides</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the guides" aria-label="Search the guides" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../it/repository-remoti.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Guides"><p class="side-title">Guides</p><ul><li><a href="panoramica.html">Overview</a></li><li><a href="installazione.html">Installation</a></li><li><a href="primo-avvio.html">First run</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="impostazioni.html">Settings</a></li><li><a href="project-init.html">Project init</a></li><li><a href="workflow.html">Workflow</a></li><li><a href="riferimento-comandi.html">Command reference</a></li><li><a href="repository-remoti.html" aria-current="page">Remote repositories</a></li><li><a href="vscode.html">VS Code</a></li><li><a href="risoluzione-problemi.html">Troubleshooting</a></li><li><a href="faq.html">FAQ</a></li><li><a href="note-di-rilascio.html">Release notes</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="panoramica.html">Guides</a> › <span>Remote repositories</span></nav>
+    <article>
+<h1 id="top">Remote repositories</h1>
+<p>Optional integration with GitHub or GitLab to read issues and pull requests and, if you allow it, write them. It is off by default and does <strong>not</strong> connect to anything until you enable it.</p>
+<h2 id="configurazione">Configuration</h2>
+<p>In <strong>Settings</strong> › <strong>Repository</strong> (or in <code>projects.&lt;slug&gt;.vcs</code> in the file):</p>
+<ol>
+<li>Turn on <a href="impostazioni.html#vcs-enabled"><code>vcs.enabled</code></a>.</li>
+<li>Choose the <a href="impostazioni.html#vcs-provider">provider</a>: <code>github</code>, <code>github-enterprise</code>, <code>gitlab</code> or <code>gitlab-self-managed</code>. For the last two give <a href="impostazioni.html#vcs-api-url"><code>vcs.api_url</code></a>.</li>
+<li>Give the <a href="impostazioni.html#vcs-repo">repository</a>. The <strong>Detect from the local repository</strong> button prefills the fields from the git remote, without saving.</li>
+<li>Set the token with a dedicated environment variable (<a href="impostazioni.html#vcs-token-env"><code>vcs.token_env</code></a>, default <code>LIMET2_GITHUB_TOKEN</code>) or as a secret.</li>
+<li>Choose the <a href="impostazioni.html#vcs-mode">mode</a>: <code>read</code> or <code>write</code>.</li>
+<li><strong>Test the connection</strong>.</li>
+</ol>
+<aside class="box box-warning"><p class="box-title">Warning</p>
+<p>Do not reuse the variable you log in to Copilot CLI or <code>gh</code> with: use a dedicated one, with minimal permissions. Never write the token in files, URLs or commands.</p>
+</aside>
+<h2 id="comandi">Commands</h2>
+<p>The command is <code>vcs &lt;operation&gt;</code> of the <a href="riferimento-comandi.html#cli">CLI</a>; the issue or PR number is positional.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>detect</code></td>
+<td>read</td>
+<td>Derives provider and repository from the git remote.</td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>read</td>
+<td>Tests the connection.</td>
+</tr>
+<tr>
+<td><code>issue-get</code></td>
+<td>read</td>
+<td>Reads an issue.</td>
+</tr>
+<tr>
+<td><code>pr-review</code></td>
+<td>read</td>
+<td>Reads a pull request and its comments.</td>
+</tr>
+<tr>
+<td><code>issue-create</code></td>
+<td>write</td>
+<td>Creates an issue.</td>
+</tr>
+<tr>
+<td><code>issue-comment</code></td>
+<td>write</td>
+<td>Comments on an issue.</td>
+</tr>
+<tr>
+<td><code>pr-create</code></td>
+<td>write</td>
+<td>Creates a pull request.</td>
+</tr>
+<tr>
+<td><code>pr-update</code></td>
+<td>write</td>
+<td>Updates a pull request.</td>
+</tr>
+<tr>
+<td><code>pr-comment</code></td>
+<td>write</td>
+<td>Comments on a pull request.</td>
+</tr>
+<tr>
+<td><code>tasks-sync</code></td>
+<td>write</td>
+<td>Aligns the tasks with the issues.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="anteprima">Preview and confirmation</h2>
+<p>Every write is <strong>not</strong> executed immediately: it saves a preview with an identifier. You apply it with:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">vcs apply <span class="t-f">--yes</span> &lt;id&gt;
+</code></pre></div>
+<p>The agent never publishes on its own (R8): no push, merge or closing.</p>
+<aside class="box box-tip"><p class="box-title">Tip</p>
+<p>In <code>read</code> mode, write operations are refused.</p>
+</aside>
+<h2 id="skill">Where to use them</h2>
+<p><code>limet-new</code>, <code>limet-bug</code>, <code>limet-task</code>, <code>limet-pr</code> and <code>limet-archive</code> have optional VCS steps: they only run if the integration is enabled. See <a href="workflow.html#ciclo">Workflow</a>.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="riferimento-comandi.html"><small>Previous</small>Command reference</a><a class="next" rel="next" href="vscode.html"><small>Next</small>VS Code</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#configurazione">Configuration</a></li><li class="l2"><a href="#comandi">Commands</a></li><li class="l2"><a href="#anteprima">Preview and confirmation</a></li><li class="l2"><a href="#skill">Where to use them</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>
