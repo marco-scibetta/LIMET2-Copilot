@@ -25,6 +25,20 @@ copilot plugin install limet2-copilot@limet2-marketplace
 
 Per aggiornare: `git pull`, poi `/restart` in Copilot CLI.
 
+## Verifica dell'installazione {#verifica}
+
+Apri Copilot CLI nel progetto e controlla, nell'ordine:
+
+| Comando | Esito atteso |
+| --- | --- |
+| `copilot plugin list` (da terminale) | `limet2-copilot` compare, abilitato, con la versione che hai installato |
+| `/env` | il plugin è tra quelli caricati |
+| `/skills list` | le skill `limet2-copilot:...` (per esempio `limet-new`) |
+| `/agent` | gli agenti del plugin |
+| `/mcp` | i server `cerebro` e `db` (e `graphify` se lo hai installato) |
+
+Se manca qualcosa, esegui `/restart` e riprova; poi guarda la [Diagnostica](risoluzione-problemi.md#diagnostica).
+
 ## Setup {#setup}
 
 Dopo aver installato il plugin, prepara l'ambiente una volta sola. uv scarica Python 3.12, se manca, e lo usa per lanciare il setup, che:
@@ -90,6 +104,27 @@ Per ogni database collegato usa un ruolo che può solo leggere. I controlli del 
 
 1. `git pull` (percorso B) o aggiorna il marketplace (percorso A), poi `/restart` in Copilot CLI.
 2. Lancia il setup con `--sync`.
+
+## Versione fissata {#versione-fissata}
+
+Per restare su una versione precisa, aggiungi il marketplace con il tag (`#vX.Y.Z`) e reinstalla il plugin:
+
+```text
+copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.3.0
+copilot plugin install limet2-copilot@limet2-marketplace
+```
+
+Per passare a un'altra versione ripeti il comando con il nuovo tag, poi `/restart` e il setup con `--sync`. La configurazione, i segreti e il registro dei progetti nella cartella dati non vengono toccati.
+
+## Coesistenza con LIMET2 (versione precedente) {#coesistenza}
+
+Copilot legge anche i file di progetto della versione precedente di LIMET2 (impostazioni, `.mcp.json`, file di istruzioni). Se nello stesso progetto sono attivi entrambi i plugin:
+
+- le istruzioni e gli hook possono essere applicati due volte; il change log però non duplica le righe: lo stesso file con lo stesso task resta una riga sola;
+- i server MCP con lo stesso nome (`cerebro`, `db`, `graphify`) si sovrappongono: prevale quello del plugin;
+- Qdrant usa porte diverse (6433 per questo plugin, 6333 per la versione precedente).
+
+La [Diagnostica](risoluzione-problemi.md#check-coexistence) avvisa quando trova la versione precedente nel progetto. Se lavori con Copilot, disattivala in quel progetto: il controllo non modifica nulla.
 
 ## Disinstallazione {#disinstallazione}
 

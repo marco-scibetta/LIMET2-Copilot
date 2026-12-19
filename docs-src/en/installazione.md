@@ -25,6 +25,20 @@ copilot plugin install limet2-copilot@limet2-marketplace
 
 To update: `git pull`, then `/restart` in Copilot CLI.
 
+## Checking the installation {#verifica}
+
+Open Copilot CLI in the project and check, in order:
+
+| Command | Expected result |
+| --- | --- |
+| `copilot plugin list` (from a terminal) | `limet2-copilot` is listed, enabled, with the version you installed |
+| `/env` | the plugin is among the loaded ones |
+| `/skills list` | the `limet2-copilot:...` skills (for example `limet-new`) |
+| `/agent` | the plugin's agents |
+| `/mcp` | the `cerebro` and `db` servers (and `graphify` if you installed it) |
+
+If something is missing, run `/restart` and try again; then look at the [Diagnostics](risoluzione-problemi.md#diagnostica).
+
 ## Setup {#setup}
 
 After installing the plugin, prepare the environment once. uv downloads Python 3.12 if it is missing and uses it to run the setup, which:
@@ -90,6 +104,27 @@ For every connected database use a role that can only read. The plugin checks st
 
 1. `git pull` (path B) or update the marketplace (path A), then `/restart` in Copilot CLI.
 2. Run the setup with `--sync`.
+
+## Pinned version {#versione-fissata}
+
+To stay on a specific version, add the marketplace with the tag (`#vX.Y.Z`) and reinstall the plugin:
+
+```text
+copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.3.0
+copilot plugin install limet2-copilot@limet2-marketplace
+```
+
+To move to another version repeat the command with the new tag, then `/restart` and run the setup with `--sync`. The configuration, the secrets and the project registry in the data folder are not touched.
+
+## Coexistence with LIMET2 (previous version) {#coesistenza}
+
+Copilot also reads the project files of the previous version of LIMET2 (settings, `.mcp.json`, instruction files). If both plugins are active in the same project:
+
+- instructions and hooks may be applied twice; the change log does not duplicate rows though: the same file with the same task stays a single row;
+- MCP servers with the same name (`cerebro`, `db`, `graphify`) overlap: the plugin's one wins;
+- Qdrant uses different ports (6433 for this plugin, 6333 for the previous version).
+
+The [Diagnostics](risoluzione-problemi.md#check-coexistence) warn when they find the previous version in the project. If you work with Copilot, disable it in that project: the check changes nothing.
 
 ## Uninstall {#disinstallazione}
 

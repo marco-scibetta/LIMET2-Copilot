@@ -21,6 +21,9 @@ Sì: imposta [`infra.qdrant.managed`](impostazioni.md#infra-qdrant-managed) a `f
 ## Funziona su macOS? {#macos}
 No: sono supportati Windows (x86_64) e Linux.
 
+## Posso averlo insieme alla versione precedente di LIMET2? {#coesistenza}
+Sì, ma nello stesso progetto conviene averne uno solo attivo con Copilot. Vedi [Coesistenza](installazione.md#coesistenza).
+
 ## Dove sono i miei dati? {#dati}
 In `~/.limet2-copilot` (configurazione, log, dati di Qdrant). Con `--uninstall --purge` vengono cancellati.
 

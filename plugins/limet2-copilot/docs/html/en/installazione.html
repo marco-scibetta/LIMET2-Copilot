@@ -42,6 +42,39 @@ copilot plugin marketplace add &lt;clone folder&gt;
 copilot plugin install limet2-copilot@limet2-marketplace
 </code></pre></div>
 <p>To update: <code>git pull</code>, then <code>/restart</code> in Copilot CLI.</p>
+<h2 id="verifica">Checking the installation</h2>
+<p>Open Copilot CLI in the project and check, in order:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>copilot plugin list</code> (from a terminal)</td>
+<td><code>limet2-copilot</code> is listed, enabled, with the version you installed</td>
+</tr>
+<tr>
+<td><code>/env</code></td>
+<td>the plugin is among the loaded ones</td>
+</tr>
+<tr>
+<td><code>/skills list</code></td>
+<td>the <code>limet2-copilot:...</code> skills (for example <code>limet-new</code>)</td>
+</tr>
+<tr>
+<td><code>/agent</code></td>
+<td>the plugin's agents</td>
+</tr>
+<tr>
+<td><code>/mcp</code></td>
+<td>the <code>cerebro</code> and <code>db</code> servers (and <code>graphify</code> if you installed it)</td>
+</tr>
+</tbody>
+</table>
+<p>If something is missing, run <code>/restart</code> and try again; then look at the <a href="risoluzione-problemi.html#diagnostica">Diagnostics</a>.</p>
 <h2 id="setup">Setup</h2>
 <p>After installing the plugin, prepare the environment once. uv downloads Python 3.12 if it is missing and uses it to run the setup, which:</p>
 <ol>
@@ -136,6 +169,20 @@ copilot plugin install limet2-copilot@limet2-marketplace
 <li><code>git pull</code> (path B) or update the marketplace (path A), then <code>/restart</code> in Copilot CLI.</li>
 <li>Run the setup with <code>--sync</code>.</li>
 </ol>
+<h2 id="versione-fissata">Pinned version</h2>
+<p>To stay on a specific version, add the marketplace with the tag (<code>#vX.Y.Z</code>) and reinstall the plugin:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.<span class="t-n">3</span>.<span class="t-n">0</span>
+copilot plugin install limet2-copilot@limet2-marketplace
+</code></pre></div>
+<p>To move to another version repeat the command with the new tag, then <code>/restart</code> and run the setup with <code>--sync</code>. The configuration, the secrets and the project registry in the data folder are not touched.</p>
+<h2 id="coesistenza">Coexistence with LIMET2 (previous version)</h2>
+<p>Copilot also reads the project files of the previous version of LIMET2 (settings, <code>.mcp.json</code>, instruction files). If both plugins are active in the same project:</p>
+<ul>
+<li>instructions and hooks may be applied twice; the change log does not duplicate rows though: the same file with the same task stays a single row;</li>
+<li>MCP servers with the same name (<code>cerebro</code>, <code>db</code>, <code>graphify</code>) overlap: the plugin's one wins;</li>
+<li>Qdrant uses different ports (6433 for this plugin, 6333 for the previous version).</li>
+</ul>
+<p>The <a href="risoluzione-problemi.html#check-coexistence">Diagnostics</a> warn when they find the previous version in the project. If you work with Copilot, disable it in that project: the check changes nothing.</p>
 <h2 id="disinstallazione">Uninstall</h2>
 <ol>
 <li>Run the setup with <code>--uninstall</code> (add <code>--purge</code> to also delete the data).</li>
@@ -172,7 +219,7 @@ copilot plugin install limet2-copilot@limet2-marketplace
     </article>
     <div class="pager"><a class="prev" rel="prev" href="panoramica.html"><small>Previous</small>Overview</a><a class="next" rel="next" href="primo-avvio.html"><small>Next</small>First run</a></div>
   </main>
-  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#prerequisiti">Prerequisites</a></li><li class="l2"><a href="#percorso-a">Path A: git marketplace (recommended)</a></li><li class="l2"><a href="#percorso-b">Path B: local clone</a></li><li class="l2"><a href="#setup">Setup</a></li><li class="l2"><a href="#opzioni-setup">Setup options</a></li><li class="l2"><a href="#server-mcp">MCP servers</a></li><li class="l2"><a href="#aggiornamento">Update</a></li><li class="l2"><a href="#disinstallazione">Uninstall</a></li></ul></aside>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#prerequisiti">Prerequisites</a></li><li class="l2"><a href="#percorso-a">Path A: git marketplace (recommended)</a></li><li class="l2"><a href="#percorso-b">Path B: local clone</a></li><li class="l2"><a href="#verifica">Checking the installation</a></li><li class="l2"><a href="#setup">Setup</a></li><li class="l2"><a href="#opzioni-setup">Setup options</a></li><li class="l2"><a href="#server-mcp">MCP servers</a></li><li class="l2"><a href="#aggiornamento">Update</a></li><li class="l2"><a href="#versione-fissata">Pinned version</a></li><li class="l2"><a href="#coesistenza">Coexistence with LIMET2 (previous version)</a></li><li class="l2"><a href="#disinstallazione">Uninstall</a></li></ul></aside>
 </div>
 <script src="search-index.js"></script>
 <script src="../assets/docs.js"></script>

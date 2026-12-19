@@ -8,6 +8,15 @@ La dashboard può preparare il comando per la **chat di VS Code**: scegli la des
 La dashboard non avvia né comanda VS Code: prepara solo il testo da incollare.
 :::
 
-## Cosa non c'è ancora {#manca}
+## Cosa è verificato e cosa no {#manca}
 
-Il pacchetto dedicato e il flusso completo in VS Code arrivano con una modifica successiva del piano (0008). Fino ad allora il lavoro principale resta in Copilot CLI: vedi [Workflow](workflow.md#ciclo).
+Il plugin per VS Code è lo stesso di Copilot CLI: si installa da terminale (vedi [Installazione](installazione.md#percorso-a)) e VS Code lo usa in modalità agente.
+
+| Punto | Esito |
+| --- | --- |
+| Preparazione del comando dalla dashboard | verificato |
+| Nome dei tool MCP nella chat di VS Code | non verificato |
+| Hook e variabile con la cartella del plugin in VS Code | non verificato |
+| Nome del comando delle skill nella chat di VS Code | non verificato |
+
+Finché un punto è «non verificato», il lavoro principale resta in Copilot CLI: vedi [Workflow](workflow.md#ciclo).
