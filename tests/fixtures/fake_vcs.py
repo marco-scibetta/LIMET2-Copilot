@@ -162,7 +162,9 @@ class FakeVcs:
                 continue
             inj.times -= 1
             return inj.status, {"message": f"injected {inj.status}"}, dict(inj.headers)
-        if self.redirect_to and req.method == "GET":
+        if self.redirect_to and req.method == "GET" and (
+                urlparse(self.redirect_to).path != req.path
+                or urlparse(self.redirect_to).netloc != urlparse(self.host_url).netloc):
             return 301, None, {"Location": self.redirect_to}
         if not self._authorized(req):
             return 401, {"message": "Bad credentials"}, {}
@@ -271,6 +273,8 @@ class FakeVcs:
         if not raw.startswith(base + "/"):
             return 404, {"message": "404 Project Not Found"}
         rest = raw[len(base):]
+        if rest == "/issues" and m == "GET":
+            return 200, self._paged(req, [self._gl_issue(i) for i in self.issues.values()])
         if rest == "/issues" and m == "POST":
             n = self._new()
             issue = {"number": n, "title": req.body["title"], "state": "opened", "labels": [],

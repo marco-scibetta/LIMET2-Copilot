@@ -6,6 +6,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ### Added
 
+- VCS (change 0006, T95): HTTP client of the VCS integration. Standard library only, TLS always verified, the token is sent only to the origin of `api_url` (a redirect to another host is refused), reads retry on 429/5xx, writes never retry, errors carry cause and remedy and never the token.
 - VCS (change 0006, T94): Settings and token rules for the opt-in VCS integration. `limet2.vcs.settings` reads `vcs.*`, requires https (http only toward loopback), takes the token from a dedicated variable or `secrets.yaml` and refuses `GH_TOKEN`, `GITHUB_TOKEN` and `COPILOT_GITHUB_TOKEN` as `token_env`.
 - VCS (change 0006, T93): test tools for the opt-in GitHub/GitLab integration: a fake GitHub REST / GitLab v4 server on 127.0.0.1 and a network guard that refuses any non-loopback connection. Development and tests never contact a real remote.
 - Dashboard (T89): the command prepared for Copilot CLI names the skill in words (`copilot -C <root> -i "Use the limet-new skill with this input: …"`), because `copilot -i` rejects slash commands at startup ("Unknown command"). The VS Code chat command is unchanged.
