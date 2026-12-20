@@ -25,6 +25,15 @@ SECTIONS: dict[str, tuple[str, str]] = {
     "repository": ("project", "CFG-05"),
 }
 READ_ONLY = frozenset({"general.playground"})
+PLAYGROUND_READ_ONLY = frozenset(
+    {
+        "general.playground",
+        "general.dashboard.port",
+        "infra.qdrant.managed",
+        "infra.qdrant.port",
+        "infra.qdrant.url",
+    }
+)
 RE_INDEX_KEYS = frozenset(
     {"infra.ollama.model", "infra.ollama.dim", "cerebro.embedding.document_prefix", "cerebro.embedding.query_prefix"}
 )
@@ -36,6 +45,12 @@ router = APIRouter()
 
 def _home(request: Request) -> Path:
     return request.app.state.home
+
+
+def _read_only(home: Path) -> frozenset[str]:
+    from limet2 import playground
+
+    return PLAYGROUND_READ_ONLY if playground.is_playground_home(home) else READ_ONLY
 
 
 def section_keys(section: str) -> tuple[str, dict[str, Key]]:
@@ -95,7 +110,7 @@ def read_section(section: str, request: Request, project: str | None = None):
                 valore=values[key],
                 predefinito=spec.default_value(),
                 origine="variabile" if origin == "env" else origin,
-                sola_lettura=key in READ_ONLY,
+                sola_lettura=key in _read_only(home),
             )
             if origin == "env":
                 field["variabile"] = config_mod.env_name(key)
@@ -112,13 +127,14 @@ def _plan(request: Request, section: str, project: str | None, values: Any):
     if not isinstance(values, dict) or not values:
         raise ApiError(422, "Dati non validi", "Serve un oggetto «valori» con almeno una chiave", "Invia {\"valori\": {\"chiave\": valore}}")
     problems = []
+    read_only = _read_only(_home(request))
     for key, value in values.items():
         spec = keys.get(key)
         if spec is None:
             problems.append(f"{key}: chiave sconosciuta in questa sezione")
         elif spec.secret:
             problems.append(f"{key}: è un segreto, usa PUT /api/secrets/<chiave>")
-        elif key in READ_ONLY:
+        elif key in read_only:
             problems.append(f"{key}: sola lettura")
         else:
             broken = check_value(spec, value)
@@ -257,10 +273,27 @@ async def import_config(request: Request):
         raise ApiError(422, "Valori non validi", str(e), "Correggi il file: non è stato scritto nulla") from None
     old = config_mod.file_values(home)
     differences = [{"chiave": c.key, "prima": None if c.old is config_mod._MISSING else c.old, "dopo": None if c.new is config_mod._MISSING else c.new} for c in config_mod.diff(old, values)]
+    protected = _read_only(home)
+    locked = [item["chiave"] for item in differences if item["chiave"] in protected]
+    if locked:
+        raise ApiError(
+            422,
+            "Configurazione playground protetta",
+            ", ".join(locked),
+            "Usa playground reset per ripristinare i valori isolati",
+        )
     confirmed = payload.get("conferma") is True
     written = False
     if confirmed and differences:
-        config_mod.save(home, values)
+        try:
+            config_mod.save(home, values)
+        except config_mod.ConfigError as e:
+            raise ApiError(
+                422,
+                "Configurazione non importabile",
+                str(e),
+                "Correggi il file: non è stato scritto nulla",
+            ) from None
         written = True
     return {"differenze": differences, "scritto": written, "conferma_richiesta": not confirmed}
 

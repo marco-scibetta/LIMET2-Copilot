@@ -255,15 +255,21 @@ def main(argv: Sequence[str], cwd: Path | None = None, *, ensure: Callable[..., 
         _err(str(e))
         return EXIT_USAGE
     try:
-        if args.command == "init":
-            return init(home, args.name, Path(args.root), args.docs, use_graphify=args.graphify,
-                        analyze=args.analyze, target=args.target, ensure=ensure)
-        if args.command == "ollama-pull":
-            return ollama_pull(home, args.model)
-        slug = cc._slug(home, os.environ, cwd or os.getcwd(), args.project_opt or args.project)
-        if args.command == "reindex":
-            return reindex(home, slug, args.mode, ensure=ensure)
-        return run_graphify(home, slug)
+        from limet2 import playground
+
+        with playground.service_guard(home):
+            if args.command == "init":
+                return init(home, args.name, Path(args.root), args.docs, use_graphify=args.graphify,
+                            analyze=args.analyze, target=args.target, ensure=ensure)
+            if args.command == "ollama-pull":
+                return ollama_pull(home, args.model)
+            slug = cc._slug(home, os.environ, cwd or os.getcwd(), args.project_opt or args.project)
+            if args.command == "reindex":
+                return reindex(home, slug, args.mode, ensure=ensure)
+            return run_graphify(home, slug)
     except cc.CliError as e:
         _err(e.message)
         return e.code
+    except playground.PlaygroundError as e:
+        _err(str(e))
+        return EXIT_ERROR

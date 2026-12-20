@@ -111,26 +111,40 @@ def qdrant_status(request: Request):
 def qdrant_action(action: str, request: Request):
     if action not in QDRANT_ACTIONS:
         raise ApiError(404, "Azione sconosciuta", action, "Usa: " + ", ".join(QDRANT_ACTIONS))
-    before = _qdrant_state(request)
-    if not before["gestito"]:
-        raise ApiError(
-            409, "Qdrant esterno", f"{before['url']} è {'raggiungibile' if before['raggiungibile'] else 'non raggiungibile'}",
-            "La dashboard controlla solo il Qdrant del plugin (infra.qdrant.managed: sì)",
-        )
-    if before["stato"] == qdrant_ctl.ESTRANEO:
-        raise ApiError(409, "Porta occupata da un altro programma", before["url"], "Libera la porta o cambia infra.qdrant.url: il programma estraneo non viene toccato")
     home = _home(request)
     ctl = getattr(request.app.state, "qdrant_ctl", qdrant_ctl)
-    values = config_mod.load(home).values
+    from limet2 import playground
+
     try:
-        if action in ("stop", "restart"):
-            ctl.stop(home_mod.paths(home).qdrant)
-            qdrant.forget(before["url"])
-        if action in ("start", "restart"):
-            qdrant.ensure_running(home, values, force=True, ctl=ctl)
-    except (qdrant.QdrantError, qdrant_ctl.QdrantCtlError) as e:
+        with playground.service_guard(home):
+            before = _qdrant_state(request)
+            if not before["gestito"]:
+                raise ApiError(
+                    409, "Qdrant esterno", f"{before['url']} è {'raggiungibile' if before['raggiungibile'] else 'non raggiungibile'}",
+                    "La dashboard controlla solo il Qdrant del plugin (infra.qdrant.managed: sì)",
+                )
+            if before["stato"] == qdrant_ctl.ESTRANEO:
+                raise ApiError(409, "Porta occupata da un altro programma", before["url"], "Libera la porta o cambia infra.qdrant.url: il programma estraneo non viene toccato")
+            values = config_mod.load(home).values
+            manifest = playground.validate_playground_config(home, values)
+            if action in ("stop", "restart"):
+                if manifest is None:
+                    ctl.stop(home_mod.paths(home).qdrant)
+                else:
+                    playground.stop_playground_qdrant(home, manifest)
+                qdrant.forget(before["url"])
+            if action in ("start", "restart"):
+                qdrant.ensure_running(home, values, force=True, ctl=ctl)
+            return _qdrant_state(request)
+    except playground.PlaygroundError as e:
+        raise ApiError(
+            409,
+            "Operazione Qdrant bloccata",
+            str(e),
+            "Avvia la dashboard dalla sessione corrente del playground o attendi il job in corso",
+        ) from None
+    except (qdrant.QdrantError, qdrant_ctl.QdrantCtlError, config_mod.ConfigError) as e:
         raise ApiError(500, "Operazione su Qdrant non riuscita", str(e).splitlines()[0] if str(e) else type(e).__name__, "Controlla qdrant.log nella cartella dei log") from None
-    return _qdrant_state(request)
 
 
 @router.get("/api/setup/status")

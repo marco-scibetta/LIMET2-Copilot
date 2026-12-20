@@ -181,6 +181,16 @@ def load(home: Path) -> Config:
             raise ValidationError(key, broken, env_name(key))
         values[key] = value
         origins[key] = "env"
+    try:
+        from limet2 import playground
+
+        playground.validate_playground_config(
+            home,
+            values,
+            allow_initializing=True,
+        )
+    except playground.PlaygroundError as e:
+        raise ConfigError(str(e)) from None
     return Config(values, origins)
 
 
@@ -226,6 +236,14 @@ def save(home: Path, new: Mapping[str, Any]) -> Path | None:
     """
     values = flatten(new)
     _validate(values, "config.yaml")
+    effective = defaults()
+    effective.update(values)
+    try:
+        from limet2 import playground
+
+        playground.validate_playground_config_write(home, effective)
+    except playground.PlaygroundError as e:
+        raise ConfigError(str(e)) from None
 
     p = home_mod.paths(home)
     p.home.mkdir(parents=True, exist_ok=True)

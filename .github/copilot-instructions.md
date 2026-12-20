@@ -102,6 +102,7 @@ Complete local Markdown inventory under docs-limet/ (excluding _templates; not p
   - `docs-limet\analisi\PROPOSTE-EVOLUTIVE.md`
   - `docs-limet\analisi\README.md`
   - `docs-limet\architecture\GRAPH_REPORT.md`
+  - `docs-limet\presentazione\README.md`
 
 For indexed sources, consult CEREBRO's projects.json and query the collection above.
 
@@ -117,6 +118,7 @@ Inventario locale completo dei Markdown in docs-limet/ (esclusi _templates; non 
   - `docs-limet\analisi\PROPOSTE-EVOLUTIVE.md`
   - `docs-limet\analisi\README.md`
   - `docs-limet\architecture\GRAPH_REPORT.md`
+  - `docs-limet\presentazione\README.md`
 
 Per le fonti indicizzate, consulta projects.json di CEREBRO e interroga la collection indicata sopra.
 

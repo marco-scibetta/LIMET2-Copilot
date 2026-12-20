@@ -269,6 +269,36 @@ def test_ollama_pull_modello_mancante(st, amb, ollama):
     assert "embeddinggemma:latest" in fake.models
 
 
+def test_ollama_pull_richiede_conferma_se_non_tty(st, amb, ollama):
+    fake = ollama(models=())
+    amb.punta_a(fake.url)
+    amb.tty = False
+    esito = passo(st, "S6").apply(amb.ctx(yes=True))
+    assert esito.stato == st.ERRORE
+    assert any("non confermato" in m for m in esito.messaggi)
+    assert ("POST", "/api/pull") not in fake.requests
+    assert amb.domande == []
+
+
+def test_ollama_pull_richiede_flag_o_risposta_esplicita(st, amb, ollama):
+    fake = ollama(models=())
+    amb.punta_a(fake.url)
+    amb.risposta = "n"
+    esito = passo(st, "S6").apply(amb.ctx())
+    assert esito.stato == st.ERRORE
+    assert ("POST", "/api/pull") not in fake.requests
+
+    amb.tty = False
+    esito = passo(st, "S6").apply(amb.ctx(confirm_model_download=True))
+    assert esito.stato == st.OK
+    assert ("POST", "/api/pull") in fake.requests
+
+
+def test_setup_parser_conferma_download_modello_separata(st):
+    assert st.analizza([]).confirm_model_download is False
+    assert st.analizza(["--confirm-model-download"]).confirm_model_download is True
+
+
 def test_pull_interrotto_si_ripete_al_riavvio(st, amb, ollama):
     fake = ollama(models=())
     amb.punta_a(fake.url)

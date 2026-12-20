@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
 import json
 import os
 import platform
@@ -133,6 +134,7 @@ class Opzioni:
     purge: bool = False
     yes: bool = False
     qdrant_port: int | None = None
+    confirm_model_download: bool = False
 
 
 # --- options -------------------------------------------------------------------
@@ -162,11 +164,16 @@ def analizza(argv: Sequence[str] | None = None) -> Opzioni:
     gruppo.add_argument("--uninstall", dest="modo", action="store_const", const="uninstall", help="rimuove venv e binari")
     parser.add_argument("--purge", action="store_true", help="con --uninstall: rimuove anche i dati")
     parser.add_argument("--yes", action="store_true", help="non chiede conferme")
+    parser.add_argument(
+        "--confirm-model-download",
+        action="store_true",
+        help="conferma esplicita del download del modello Ollama mancante",
+    )
     parser.add_argument("--qdrant-port", type=_porta, metavar="N", help=f"porta di Qdrant ({PORTA_MIN}-{PORTA_MAX})")
     args = parser.parse_args(argv)
     if args.purge and args.modo != "uninstall":
         parser.error("--purge si usa solo con --uninstall")
-    return Opzioni(args.modo, args.purge, args.yes, args.qdrant_port)
+    return Opzioni(args.modo, args.purge, args.yes, args.qdrant_port, args.confirm_model_download)
 
 
 # --- isolation (ST-03) ---------------------------------------------------------
@@ -1284,6 +1291,29 @@ class S6Ollama(Passo):
         if _nome_completo(modello) not in modelli:
             if not agisci:
                 return Esito(DA_FARE, (*messaggi, f"il modello {modello} sarà scaricato con /api/pull"))
+            rimedi_download = (
+                "scarica il modello solo dopo averne letto dimensione e conseguenze",
+                "rilancia il setup in un terminale, oppure usa --confirm-model-download",
+            )
+            if not ctx.opts.confirm_model_download:
+                if not ctx.interattivo():
+                    return Esito(
+                        ERRORE,
+                        (*messaggi, f"download del modello {modello} non confermato"),
+                        rimedi_download,
+                    )
+                try:
+                    risposta = ctx.chiedi(
+                        f"        Scaricare il modello {modello} da Ollama? [s/N] "
+                    )
+                except (EOFError, KeyboardInterrupt):
+                    risposta = ""
+                if risposta.strip().lower() not in ("s", "si", "sì", "y", "yes"):
+                    return Esito(
+                        ERRORE,
+                        (*messaggi, f"download del modello {modello} non confermato"),
+                        rimedi_download,
+                    )
             ctx.log.scrivi(f"        scarico il modello {modello} (può richiedere alcuni minuti)")
             errore_pull = ctx.scarica(url, modello, _Avanzamento(ctx.log))
             if errore_pull:
@@ -2122,16 +2152,28 @@ def main(
     except home_mod.HomeError as e:
         print(f"LIMET2_HOME non valido: {e}", file=sys.stderr)
         return EXIT_OPZIONI
-    ctx = Ctx(paths=home_mod.paths(radice), opts=opzioni, log=Log(), **override)
-
-    ctx.log.scrivi(f"Setup LIMET2-Copilot - cartella dati: {radice}")
+    playground_pid = None
+    playground_home = radice if os.environ.get("L2C_PG_SETUP") == "1" else None
     try:
-        if opzioni.modo == "uninstall":
-            return disinstalla(ctx)
-        return esegui_passi(ctx, passi_per_modo(opzioni.modo))
-    except SetupInCorso as e:
-        print(f"{e}. Se non è vero, cancella {ctx.paths.setup_lock}", file=sys.stderr)
-        return EXIT_IN_CORSO
+        if playground_home is not None:
+            playground = importlib.import_module("limet2.playground")
+
+            playground.register_setup_process(playground_home)
+            playground_pid = os.getpid()
+        ctx = Ctx(paths=home_mod.paths(radice), opts=opzioni, log=Log(), **override)
+        ctx.log.scrivi(f"Setup LIMET2-Copilot - cartella dati: {radice}")
+        try:
+            if opzioni.modo == "uninstall":
+                return disinstalla(ctx)
+            return esegui_passi(ctx, passi_per_modo(opzioni.modo))
+        except SetupInCorso as e:
+            print(f"{e}. Se non è vero, cancella {ctx.paths.setup_lock}", file=sys.stderr)
+            return EXIT_IN_CORSO
+    finally:
+        if playground_home is not None and playground_pid is not None:
+            playground = importlib.import_module("limet2.playground")
+
+            playground.release_setup_process(playground_home, playground_pid)
 
 
 if __name__ == "__main__":

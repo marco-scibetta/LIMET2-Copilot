@@ -37,6 +37,9 @@ def effective_infra(home: Path, entry: Mapping[str, Any]) -> dict[str, Any]:
     values = dict(config_mod.load(home).values)
     own = flatten(entry)
     values.update({k: v for k, v in own.items() if k.startswith("infra.")})
+    from limet2 import playground
+
+    playground.validate_playground_config(home, values)
     return values
 
 
@@ -44,9 +47,11 @@ def _chunks(home: Path, slug: str, entry: Mapping[str, Any], state: dict[str, bo
     """Points of the project's collection; ``None`` when unknown. After one unreachable answer it stops asking."""
     if state.get("down"):
         return None
-    url = str(effective_infra(home, entry).get("infra.qdrant.url", qdrant.DEFAULT_URL))
+    values = effective_infra(home, entry)
+    url = str(values.get("infra.qdrant.url", qdrant.DEFAULT_URL))
     try:
-        return qdrant.Client(url).count(qdrant.collection_name(slug))
+        with qdrant.contact_guard(home, values):
+            return qdrant.Client(url).count(qdrant.collection_name(slug))
     except qdrant.QdrantError as e:
         if e.status is None:
             state["down"] = True

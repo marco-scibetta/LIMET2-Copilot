@@ -12,7 +12,7 @@ from fastapi import APIRouter, Query, Request
 
 from limet2 import config as config_mod
 from limet2 import home as home_mod
-from limet2 import ingest, jobs, launcher, registry
+from limet2 import ingest, jobs, launcher, qdrant, registry
 from limet2.dashboard.api_projects import effective_infra
 from limet2.dashboard.errors import ApiError
 
@@ -74,8 +74,11 @@ def _estimate(request: Request, slug: str) -> ingest.Estimate:
     entry = _project(request, slug)
     estimator = getattr(request.app.state, "estimator", ingest.estimate)
     try:
-        return estimator(_home(request), effective_infra(_home(request), entry), slug, True)
-    except ingest.IngestError as e:
+        home = _home(request)
+        values = effective_infra(home, entry)
+        with qdrant.contact_guard(home, values):
+            return estimator(home, values, slug, True)
+    except (ingest.IngestError, qdrant.QdrantError) as e:
         raise ApiError(503, "Stima non disponibile", str(e), "Controlla che Qdrant e Ollama siano raggiungibili") from None
 
 

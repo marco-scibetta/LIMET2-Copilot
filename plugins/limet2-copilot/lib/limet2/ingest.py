@@ -326,7 +326,7 @@ def _norm_root(value: str) -> str:
 # -- ingest (PR-07) ----------------------------------------------------------------------
 
 
-def ingest(
+def _ingest_impl(
     home: Path,
     config: Mapping[str, Any],
     project: str | Mapping[str, Any],
@@ -346,6 +346,13 @@ def ingest(
     """
     started = time.monotonic()
     home = Path(home)
+    try:
+        from limet2 import playground
+
+        playground.require_service_session(home)
+        playground.validate_playground_service_config(home, config)
+    except playground.PlaygroundError as e:
+        raise IngestError(str(e)) from None
     proj = _resolve_project(home, project)
     header = _header(config)
     manifest = read_manifest(home, proj.slug)
@@ -506,7 +513,7 @@ def _prune_root(client: qdrant.Client, proj: _Project, keep: str, manifest: dict
 # -- estimate (PR-08) --------------------------------------------------------------------
 
 
-def estimate(
+def _estimate_impl(
     home: Path,
     config: Mapping[str, Any],
     project: str | Mapping[str, Any],
@@ -519,6 +526,13 @@ def estimate(
     The rate is the one saved in the manifest by the last ingest; without it ``minutes`` is ``None``.
     """
     home = Path(home)
+    try:
+        from limet2 import playground
+
+        playground.require_service_session(home)
+        playground.validate_playground_service_config(home, config)
+    except playground.PlaygroundError as e:
+        raise IngestError(str(e)) from None
     proj = _resolve_project(home, project)
     header = _header(config)
     manifest = read_manifest(home, proj.slug)
@@ -549,3 +563,55 @@ def estimate(
     if isinstance(rate, (int, float)) and not isinstance(rate, bool) and rate > 0:
         return Estimate(total, float(rate), math.ceil(total / rate / 60), "manifest")
     return Estimate(total, None, 0 if total == 0 else None, "sconosciuta")
+
+
+def ingest(
+    home: Path,
+    config: Mapping[str, Any],
+    project: str | Mapping[str, Any],
+    *,
+    force: bool = False,
+    prune: bool = False,
+    prune_root: str | None = None,
+    progress: Progress | None = None,
+    client: qdrant.Client | None = None,
+    embedder: embed.Embedder | None = None,
+) -> IngestResult:
+    """Index while holding the playground lifecycle guard across every Qdrant/file write."""
+    try:
+        with qdrant.contact_guard(Path(home), config):
+            return _ingest_impl(
+                Path(home),
+                config,
+                project,
+                force=force,
+                prune=prune,
+                prune_root=prune_root,
+                progress=progress,
+                client=client,
+                embedder=embedder,
+            )
+    except qdrant.QdrantError as e:
+        raise IngestError(str(e)) from None
+
+
+def estimate(
+    home: Path,
+    config: Mapping[str, Any],
+    project: str | Mapping[str, Any],
+    force: bool = False,
+    *,
+    client: qdrant.Client | None = None,
+) -> Estimate:
+    """Estimate while holding the playground lifecycle guard across every read."""
+    try:
+        with qdrant.contact_guard(Path(home), config):
+            return _estimate_impl(
+                Path(home),
+                config,
+                project,
+                force,
+                client=client,
+            )
+    except qdrant.QdrantError as e:
+        raise IngestError(str(e)) from None

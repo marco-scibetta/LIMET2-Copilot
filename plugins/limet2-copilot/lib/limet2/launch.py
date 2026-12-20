@@ -74,9 +74,41 @@ def _spawn(argv: Sequence[str], env: Mapping[str, str], log: Path) -> int:
         kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
     else:
         kwargs["start_new_session"] = True
+    child_home = env.get("LIMET2_HOME")
+    if child_home and Path(child_home).is_dir():
+        kwargs["cwd"] = str(Path(child_home))
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("ab") as out:
         return subprocess.Popen(list(argv), stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, env=dict(env), **kwargs).pid
+
+
+def _process_started(pid: int) -> float | None:
+    from limet2 import playground
+
+    return playground.process_started(pid)
+
+
+def _stop_verified(home: Path, state: Mapping[str, Any]) -> None:
+    from limet2 import playground
+
+    executable = state.get("exe")
+    if not isinstance(executable, str) or not executable:
+        raise playground.PlaygroundError("dashboard: eseguibile mancante")
+    record = playground.normalize_process_record(
+        state,
+        home,
+        kind="dashboard",
+        executable=executable,
+    )
+    with playground.acquire_process_lease(record, home, Path(executable)) as lease:
+        lease.terminate()
+        if lease.wait(15.0):
+            return
+        lease.terminate(signal_number=9)
+        if not lease.wait(5.0):
+            raise playground.PlaygroundError(
+                f"dashboard pid {lease.pid} non si è fermato"
+            )
 
 
 @dataclasses.dataclass
@@ -86,8 +118,10 @@ class Edges:
     spawn: Callable[[Sequence[str], Mapping[str, str], Path], int] = _spawn
     probe: Callable[[int], dict[str, Any] | None] = probe
     alive: Callable[[int], bool] = process_alive
+    process_started: Callable[[int], float | None] = _process_started
     port_busy: Callable[[int], bool] = port_busy
     terminate: Callable[[int], None] = jobs._terminate_tree
+    stop_verified: Callable[[Path, Mapping[str, Any]], None] = _stop_verified
     ensure_qdrant: Callable[..., None] = qdrant.ensure_running
     browser: Callable[[str], Any] = webbrowser.open
     sleep: Callable[[float], None] = time.sleep
@@ -150,40 +184,74 @@ def _warnings_qdrant(home: Path, values: Mapping[str, Any], edges: Edges) -> lis
 
 def start(home: Path, env: Mapping[str, str], edges: Edges | None = None, python: str | None = None) -> tuple[dict[str, Any], bool, list[str]]:
     """``(state, reused, warnings)``. Raises ``LaunchError``."""
+    from limet2 import playground
+
+    try:
+        playground.require_service_session(home, env)
+    except playground.PlaygroundError as e:
+        raise LaunchError("Dashboard non avviata", str(e), "Avvia Copilot con il launcher del playground") from None
     edges = edges or Edges()
-    live = running(home, edges)
-    if live:
-        return live, True, []
-    _clear_state(home)
-    values = config_mod.load(home).values
-    port = int(values.get("general.dashboard.port", DEFAULT_PORT))
-    if edges.port_busy(port):
-        raise LaunchError(
-            f"La porta {port} è occupata", "Un altro programma la sta usando",
-            "Cambia general.dashboard.port nelle impostazioni (nessuna porta alternativa viene scelta)",
-        )
-    warnings = _warnings_qdrant(home, values, edges)
     try:
-        jobs.JobStore(home).reconcile()
-    except jobs.JobError:
-        pass
-    token = token_source.token_urlsafe(32)
-    argv = [python or sys.executable, "-m", "uvicorn", APP, "--factory", "--host", "127.0.0.1", "--port", str(port)]
-    child_env = dict(env, **{ENV_TOKEN: token, ENV_PORT: str(port)})
-    log = home_mod.paths(home).logs / LOG_NAME
-    try:
-        pid = edges.spawn(argv, child_env, log)
+        with playground.service_guard(home, env):
+            live = running(home, edges)
+            if live:
+                return live, True, []
+            _clear_state(home)
+            values = config_mod.load(home).values
+            port = int(values.get("general.dashboard.port", DEFAULT_PORT))
+            warnings = _warnings_qdrant(home, values, edges)
+            token = token_source.token_urlsafe(32)
+            argv = [python or sys.executable, "-m", "uvicorn", APP, "--factory", "--host", "127.0.0.1", "--port", str(port)]
+            child_env = dict(
+                env,
+                LIMET2_HOME=str(home.resolve()),
+                **{ENV_TOKEN: token, ENV_PORT: str(port)},
+            )
+            log = home_mod.paths(home).logs / LOG_NAME
+            try:
+                jobs.JobStore(home).reconcile()
+            except jobs.JobError:
+                pass
+            if edges.port_busy(port):
+                raise LaunchError(
+                    f"La porta {port} è occupata", "Un altro programma la sta usando",
+                    "Cambia general.dashboard.port nelle impostazioni (nessuna porta alternativa viene scelta)",
+                )
+            executable = str(Path(python or sys.executable).resolve())
+            pid = edges.spawn(argv, child_env, log)
+            actual_started = edges.process_started(pid)
+            if actual_started is None:
+                if edges.alive(pid):
+                    edges.terminate(pid)
+                raise LaunchError(
+                    "Dashboard non avviata",
+                    "istante di creazione del processo non verificabile",
+                    "Controlla il processo con limet-doctor",
+                )
+            started = datetime.fromtimestamp(actual_started).astimezone().isoformat(timespec="seconds")
+            deadline = edges.clock() + HEALTH_WAIT
+            while not edges.probe(port):
+                if not edges.alive(pid) or edges.clock() >= deadline:
+                    if edges.alive(pid):
+                        edges.terminate(pid)
+                    raise LaunchError("Dashboard non avviata", "il processo non risponde a /api/health", f"Leggi {log}")
+                edges.sleep(POLL)
+            state = {
+                "port": port,
+                "token": token,
+                "pid": pid,
+                "started": started,
+                "exe": executable,
+                "cwd": str(home.resolve()),
+                "avvio": datetime.now().astimezone().isoformat(timespec="seconds"),
+            }
+            _write_state(home, state)
+    except playground.PlaygroundError as e:
+        raise LaunchError("Dashboard non avviata", str(e), "Avvia Copilot con il launcher del playground") from None
+    except config_mod.ConfigError as e:
+        raise LaunchError("Dashboard non avviata", str(e), "Correggi la configurazione LIMET2") from None
     except OSError as e:
         raise LaunchError("Dashboard non avviata", f"{type(e).__name__}: {e}", "Controlla l'ambiente del plugin con /limet2-copilot:limet-doctor") from None
-    deadline = edges.clock() + HEALTH_WAIT
-    while not edges.probe(port):
-        if not edges.alive(pid) or edges.clock() >= deadline:
-            if edges.alive(pid):
-                edges.terminate(pid)
-            raise LaunchError("Dashboard non avviata", "il processo non risponde a /api/health", f"Leggi {log}")
-        edges.sleep(POLL)
-    state = {"port": port, "token": token, "pid": pid, "avvio": datetime.now().astimezone().isoformat(timespec="seconds")}
-    _write_state(home, state)
     return state, False, warnings
 
 
@@ -198,9 +266,22 @@ def stop(home: Path, edges: Edges | None = None) -> str:
         _clear_state(home)
         return "nessuna"
     if not edges.probe(state["port"]):
-        _clear_state(home)
         return "non_verificata"
-    edges.terminate(state["pid"])
+    from limet2 import playground
+
+    try:
+        edges.stop_verified(home, state)
+    except (OSError, ImportError, playground.PlaygroundError) as e:
+        raise LaunchError(
+            "Dashboard non fermata",
+            str(e),
+            "Verifica il processo registrato prima di rimuovere lo stato",
+        ) from None
+    deadline = edges.clock() + 5.0
+    while edges.alive(state["pid"]) or edges.port_busy(state["port"]):
+        if edges.clock() >= deadline:
+            return "non_verificata"
+        edges.sleep(POLL)
     _clear_state(home)
     return "fermata"
 
@@ -222,11 +303,14 @@ def main(args: Sequence[str], cwd: Path | None = None, edges: Edges | None = Non
         print(f"{launcher.PREFIX} {e}", file=sys.stderr)
         return EXIT_USAGE
     if "--stop" in args:
-        result = stop(home, edges)
+        try:
+            result = stop(home, edges)
+        except LaunchError as e:
+            return _fail(e)
         print({
             "fermata": "Dashboard fermata.",
             "nessuna": "Nessuna dashboard attiva.",
-            "non_verificata": "Il processo registrato non risponde come dashboard: non è stato terminato; il file di stato è stato rimosso.",
+            "non_verificata": "Il processo registrato non è stato fermato in modo verificabile; il file di stato è stato conservato.",
         }[result])
         return EXIT_OK
     env = launcher.build_env(os.environ if environ is None else environ, home_mod.PLUGIN_DIR)

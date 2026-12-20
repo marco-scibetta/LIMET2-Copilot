@@ -9,7 +9,7 @@ from starlette.testclient import TestClient
 
 from limet2 import config as config_mod
 from limet2 import home as home_mod
-from limet2 import registry, secrets as secrets_mod
+from limet2 import playground, registry, secrets as secrets_mod
 from limet2.config_schema import PROJECT_SCHEMA, SCHEMA
 from limet2.dashboard import api_settings
 from limet2.dashboard import app as app_mod
@@ -73,6 +73,57 @@ def test_u529_write_changes_file_and_backs_up(api):
     assert config_mod.file_values(api.amb.home)["infra.qdrant.port"] == 6444
     assert config_mod.file_values(api.amb.home)["infra.ollama.model"] == "embeddinggemma"
     assert len(api.get("/api/backups").json()["backup"]) == 1
+
+
+def test_u529b_playground_owned_settings_cannot_be_redirected(api):
+    main = api.amb.tmp / "main-home"
+    main.mkdir()
+    hashes = {"pg-shop": "a" * 64, "pg-lib": "b" * 64}
+    manifest = playground.new_manifest(api.amb.home, main, "0.3.0", hashes)
+    values = config_mod.defaults()
+    values.update(
+        {
+            "general.playground": True,
+            "general.dashboard.port": playground.DASHBOARD_PORT,
+            "infra.qdrant.managed": True,
+            "infra.qdrant.port": playground.QDRANT_PORT,
+            "infra.qdrant.url": manifest.qdrant_url,
+        }
+    )
+    config_mod.save(api.amb.home, values)
+    ready = playground.transition_manifest(manifest, "ready", "ready")
+    playground.save_manifest(api.amb.home, ready, main)
+
+    infrastructure = fields(api.get("/api/settings/infrastruttura"))
+    assert infrastructure["infra.qdrant.managed"]["sola_lettura"] is True
+    assert infrastructure["infra.qdrant.port"]["sola_lettura"] is True
+    assert infrastructure["infra.qdrant.url"]["sola_lettura"] is True
+    general = fields(api.get("/api/settings/generale"))
+    assert general["general.dashboard.port"]["sola_lettura"] is True
+    before = config_mod.file_values(api.amb.home)
+    for key, value in (
+        ("infra.qdrant.managed", False),
+        ("infra.qdrant.port", 6333),
+        ("infra.qdrant.url", "http://127.0.0.1:6333"),
+    ):
+        response = api.put(
+            "/api/settings/infrastruttura",
+            json={"valori": {key: value}},
+        )
+        assert response.status_code == 422 and "sola lettura" in response.json()["causa"]
+    imported = config_mod._render(
+        {
+            **before,
+            "infra.qdrant.port": 6333,
+            "infra.qdrant.url": "http://127.0.0.1:6333",
+        }
+    )
+    response = api.post(
+        "/api/config/import",
+        json={"yaml": imported, "conferma": True},
+    )
+    assert response.status_code == 422
+    assert config_mod.file_values(api.amb.home) == before
 
 
 def test_u530_dry_run_writes_nothing(api):

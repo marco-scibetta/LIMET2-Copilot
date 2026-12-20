@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from limet2 import cli, jobs, launch, qdrant
+from limet2 import cli, jobs, launch, playground, qdrant
 from limet2 import home as home_mod
 from limet2.secrets import _acl_entries
 
@@ -27,6 +27,7 @@ class Sim:
         self.next_pid = 4100
         self.spawned: list[tuple] = []
         self.terminated: list[int] = []
+        self.verified_stops: list[dict] = []
         self.opened: list[str] = []
         self.qdrant_calls: list = []
         self.busy: set[int] = set()
@@ -34,6 +35,7 @@ class Sim:
         self.start_alive = True
         self.qdrant_error: Exception | None = None
         self.browser_error: Exception | None = None
+        self.stop_error: Exception | None = None
         self.now = 0.0
 
     def spawn(self, argv, env, log):
@@ -55,6 +57,12 @@ class Sim:
         self.live.discard(pid)
         self.healthy.clear()
 
+    def stop_verified(self, home, state):
+        if self.stop_error:
+            raise self.stop_error
+        self.verified_stops.append(dict(state))
+        self.terminate(int(state["pid"]))
+
     def ensure(self, home, values, **kw):
         self.qdrant_calls.append(dict(values))
         if self.qdrant_error:
@@ -73,8 +81,10 @@ class Sim:
             spawn=self.spawn,
             probe=lambda port: {"ok": True, "versione": "0.2.0"} if port in self.healthy else None,
             alive=lambda pid: pid in self.live,
+            process_started=lambda pid: 1_700_000_000.0 + pid,
             port_busy=lambda port: port in self.busy or port in self.healthy,
             terminate=self.terminate,
+            stop_verified=self.stop_verified,
             ensure_qdrant=self.ensure,
             browser=self.browser,
             sleep=self.sleep,
@@ -122,6 +132,7 @@ def test_u609_start_fresh(env, capsys, monkeypatch):
     saved = state(env)
     assert saved["port"] == PORT and saved["pid"] == 4100 and saved["avvio"]
     assert child_env[launch.ENV_TOKEN] == saved["token"] and child_env[launch.ENV_PORT] == str(PORT)
+    assert child_env["LIMET2_HOME"] == str(env.home.resolve())
     assert saved["token"] not in " ".join(argv)
     assert f"http://127.0.0.1:{PORT}/#t={saved['token']}" in out
     assert log == home_mod.paths(env.home).logs / launch.LOG_NAME
@@ -205,6 +216,8 @@ def test_u619_stop_running(env, capsys):
     pid = state(env)["pid"]
     code, out, _ = run(env, "--stop", capsys=capsys)
     assert code == 0 and env.terminated == [pid] and "fermata" in out
+    assert env.verified_stops[0]["pid"] == pid
+    assert env.verified_stops[0]["exe"] and env.verified_stops[0]["started"]
     assert not launch.state_path(env.home).exists()
 
 
@@ -225,8 +238,26 @@ def test_u622_stop_never_kills_an_unverified_pid(env, capsys):
     run(env, capsys=capsys)
     env.healthy.clear()
     code, out, _ = run(env, "--stop", capsys=capsys)
-    assert code == 0 and env.terminated == [] and "non è stato terminato" in out
-    assert not launch.state_path(env.home).exists()
+    assert code == 0 and env.terminated == [] and "conservato" in out
+    assert launch.state_path(env.home).exists()
+
+
+def test_u622b_stop_rejects_an_unverified_process_identity(env, capsys):
+    run(env, capsys=capsys)
+    saved = state(env)
+    env.stop_error = playground.PlaygroundError("identità diversa")
+    code, out, err = run(env, "--stop", capsys=capsys)
+    assert code == 1 and env.terminated == [] and "Dashboard non fermata" in err
+    assert state(env) == saved
+
+
+def test_u622c_stop_keeps_state_until_the_port_is_released(env, capsys):
+    run(env, capsys=capsys)
+    env.busy.add(PORT)
+    saved = state(env)
+    code, out, _ = run(env, "--stop", capsys=capsys)
+    assert code == 0 and env.terminated == [saved["pid"]]
+    assert state(env) == saved and "conservato" in out
 
 
 def test_u623_start_failures_leave_no_state(env, capsys):
@@ -289,6 +320,8 @@ def test_u626_real_process_start_reuse_stop(env, capsys):
         assert launch.main([], environ=os.environ) == 0
         first = launch.read_state(env.home)
         assert first["port"] == port and launch.probe(port)["versione"]
+        assert Path(first["cwd"]).resolve() == env.home.resolve()
+        assert Path(first["exe"]).is_file() and first["started"]
         assert get(f"http://127.0.0.1:{port}/api/projects")[0] == 401
         assert get(f"http://127.0.0.1:{port}/api/projects", first["token"])[0] != 401
         assert launch.main([], environ=os.environ) == 0

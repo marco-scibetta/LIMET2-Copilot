@@ -142,12 +142,14 @@ class Service:
     def _call(self, config: config_mod.Config, func: Callable[[], Any]) -> Any:
         """Run a Qdrant request; a connection error re-checks the service once and retries."""
         try:
-            return func()
+            with qdrant.contact_guard(self.home, config):
+                return func()
         except qdrant.QdrantError as e:
             if e.status is not None:
                 raise
             self._ensure(self.home, config, force=True)
-            return func()
+            with qdrant.contact_guard(self.home, config):
+                return func()
 
     def _model_mismatch(self, slug: str, embedder: embed.Embedder) -> str | None:
         """Why the collection of ``slug`` cannot be searched with the configured model (DC-13)."""

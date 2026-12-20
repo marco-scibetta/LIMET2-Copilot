@@ -345,7 +345,11 @@ def _index_call(home: Path, slug: str, ensure: Callable[..., None], what: Callab
     _ensure_qdrant(home, config, ensure)
     collection = qdrant.collection_name(slug)
     try:
-        return what(qdrant.Client(str(config.get("infra.qdrant.url", qdrant.DEFAULT_URL))), collection)
+        with qdrant.contact_guard(home, config):
+            return what(
+                qdrant.Client(str(config.get("infra.qdrant.url", qdrant.DEFAULT_URL))),
+                collection,
+            )
     except qdrant.QdrantError as e:
         if e.status == 404:
             raise CliError(EXIT_ERROR, f"nessun indice per {slug}: esegui `scripts/cerebro.py ingest {slug}`") from None

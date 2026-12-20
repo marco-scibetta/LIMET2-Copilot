@@ -425,21 +425,22 @@ def check_search(ctx: Context, config: Mapping[str, Any] | None, slug: str) -> C
     from limet2 import embed, qdrant
 
     url = str(_setting(config, "infra.qdrant.url"))
-    client = ctx.make_client(url) if ctx.make_client else qdrant.Client(url, retries=1, backoff=(), read_timeout=15.0)
-    collection = qdrant.collection_name(slug)
     index = f"run `scripts/cerebro.py ingest {slug}`"
     try:
-        if not client.collection_exists(collection):
-            return Check("search", "CEREBRO search", WARN, f"project {slug} has no index yet", f"index it: {index}")
-        if client.count(collection) == 0:
-            return Check("search", "CEREBRO search", WARN, f"the index of {slug} is empty", f"index it: {index}")
-        embedder = (
-            ctx.make_embedder(config)
-            if ctx.make_embedder
-            else embed.Embedder.from_config(config or {}, retries=1, backoff=(), timeout=40.0, log=lambda message: None)
-        )
-        vector = embedder.embed_texts([PROBE_QUERY], "query")[0]
-        hits = client.search(collection, vector, 1)
+        with qdrant.contact_guard(ctx.home, config or {}):
+            client = ctx.make_client(url) if ctx.make_client else qdrant.Client(url, retries=1, backoff=(), read_timeout=15.0)
+            collection = qdrant.collection_name(slug)
+            if not client.collection_exists(collection):
+                return Check("search", "CEREBRO search", WARN, f"project {slug} has no index yet", f"index it: {index}")
+            if client.count(collection) == 0:
+                return Check("search", "CEREBRO search", WARN, f"the index of {slug} is empty", f"index it: {index}")
+            embedder = (
+                ctx.make_embedder(config)
+                if ctx.make_embedder
+                else embed.Embedder.from_config(config or {}, retries=1, backoff=(), timeout=40.0, log=lambda message: None)
+            )
+            vector = embedder.embed_texts([PROBE_QUERY], "query")[0]
+            hits = client.search(collection, vector, 1)
     except (qdrant.QdrantError, embed.EmbedError) as e:
         return Check("search", "CEREBRO search", ERROR, f"control query failed: {e}", "check Qdrant and Ollama above")
     if not hits:

@@ -10,6 +10,7 @@ Standard library only. The client talks JSON over ``urllib`` with a proxy-less o
 from __future__ import annotations
 
 import http.client
+import importlib
 import json
 import os
 import re
@@ -19,6 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Iterable, Mapping, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -310,6 +312,53 @@ def forget(url: str | None = None) -> None:
             _ready_urls.discard(url)
 
 
+def _owned_playground_qdrant(
+    home: Path,
+    manifest: Any,
+    url: str,
+    ctl: Any,
+    state: Any | None = None,
+) -> Any:
+    playground = importlib.import_module("limet2.playground")
+    raw = playground.read_process_record(manifest.qdrant_pid)
+    record = playground.normalize_process_record(raw, manifest.home, kind="qdrant")
+    pid, _ = playground.assert_owned_process(
+        record,
+        manifest.home,
+        manifest.home / "qdrant",
+    )
+    current = state or ctl.status(home_mod.paths(home).qdrant, url, True)
+    if (
+        current.state != qdrant_ctl.ATTIVO
+        or not current.ready
+        or current.pid != pid
+    ):
+        raise QdrantError(
+            f"Qdrant playground non verificato come proprio e pronto su {url}"
+        )
+    return current
+
+
+@contextmanager
+def contact_guard(home: Path, config: Mapping[str, Any], *, ctl: Any = qdrant_ctl):
+    """Serialize and prove ownership for every playground Qdrant contact."""
+    playground = importlib.import_module("limet2.playground")
+    target = Path(home)
+    try:
+        with playground.service_guard(target):
+            manifest = playground.validate_playground_service_config(target, config)
+            if manifest is not None:
+                url = str(
+                    config.get("infra.qdrant.url", DEFAULT_URL) or DEFAULT_URL
+                ).rstrip("/")
+                _owned_playground_qdrant(target, manifest, url, ctl)
+            yield manifest
+    except playground.PlaygroundError as e:
+        raise QdrantError(str(e)) from None
+    except qdrant_ctl.QdrantCtlError as e:
+        raise QdrantError(str(e)) from None
+
+
 def _plugin_lock() -> Path:
     return Path(__file__).resolve().parents[2] / "qdrant.lock"
 
@@ -340,18 +389,50 @@ def ensure_running(
     after a connection error). Failures are not remembered: the next call tries again.
     Raises ``QdrantError``.
     """
-    url = str(config.get("infra.qdrant.url", DEFAULT_URL) or DEFAULT_URL).rstrip("/")
-    managed = bool(config.get("infra.qdrant.managed", True))
-    with _start_lock:
-        if force:
-            _ready_urls.discard(url)
-        if url in _ready_urls:
-            return
-        _check(Path(home), url, managed, wait, lock_path or _plugin_lock(), ctl)
-        _ready_urls.add(url)
+    playground = importlib.import_module("limet2.playground")
+
+    try:
+        with playground.service_guard(home):
+            manifest = playground.validate_playground_service_config(home, config)
+            url = str(config.get("infra.qdrant.url", DEFAULT_URL) or DEFAULT_URL).rstrip("/")
+            managed = bool(config.get("infra.qdrant.managed", True))
+            exclusive = manifest is not None
+            with _start_lock:
+                if force:
+                    _ready_urls.discard(url)
+                if not exclusive and url in _ready_urls:
+                    return
+                _check(
+                    Path(home),
+                    url,
+                    managed,
+                    wait,
+                    lock_path or _plugin_lock(),
+                    ctl,
+                    exclusive=exclusive,
+                    manifest=manifest,
+                )
+                _ready_urls.add(url)
+    except playground.PlaygroundError as e:
+        raise QdrantError(str(e)) from None
 
 
-def _check(home: Path, url: str, managed: bool, wait: float, lock_path: Path, ctl: Any) -> None:
+def invalidate(url: str) -> None:
+    """Forget a cached ready URL after a verified stop."""
+    _ready_urls.discard(str(url).rstrip("/"))
+
+
+def _check(
+    home: Path,
+    url: str,
+    managed: bool,
+    wait: float,
+    lock_path: Path,
+    ctl: Any,
+    *,
+    exclusive: bool = False,
+    manifest: Any | None = None,
+) -> None:
     origin = _safe_origin(url)
     unreachable = QdrantError(
         f"Qdrant non risponde su {origin}: avvia il servizio o correggi infra.qdrant.url"
@@ -364,10 +445,18 @@ def _check(home: Path, url: str, managed: bool, wait: float, lock_path: Path, ct
     state = ctl.status(paths.qdrant, url, True)
     if state.state == qdrant_ctl.ESTRANEO:
         # A foreign process holds the port: never start, never stop. It is usable only if it is a ready Qdrant.
+        if exclusive:
+            raise QdrantError(
+                f"porta playground Qdrant {origin} occupata da un processo estraneo"
+            )
         if ready(url):
             return
         raise unreachable
     if state.state == qdrant_ctl.ATTIVO and state.ready:
+        if exclusive:
+            if manifest is None:
+                raise QdrantError("manifest playground mancante per verificare Qdrant")
+            _owned_playground_qdrant(home, manifest, url, ctl, state)
         return
     binary = _binary(paths, lock_path)
     if not binary.is_file():

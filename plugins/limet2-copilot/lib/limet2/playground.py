@@ -1,21 +1,26 @@
-"""Safe state, path and process primitives for the isolated playground.
+"""Isolated playground lifecycle, state, path and process guards.
 
-This module intentionally contains no lifecycle commands.  Init, reset and remove
-will build on these guards in T132; the guards stay independently testable and use
-only the standard library plus existing LIMET2 modules.
+The CLI delegates to these standard-library-first primitives so init, reset and
+remove remain independently testable and fail closed without the playground venv.
 """
 
 from __future__ import annotations
 
+import argparse
+import contextvars
+import ctypes
+import hashlib
 import json
 import os
 import re
+import select
+import signal
 import shutil
+import subprocess
 import sys
+import threading
 import time
 import uuid
-import ctypes
-import threading
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -28,10 +33,13 @@ from limet2.fsutil import atomic_write_text
 DEFAULT_NAME = ".limet2-copilot-playground"
 MANIFEST_NAME = "playground.json"
 REMOVE_MARKER_NAME = ".limet2-copilot-playground.removing.json"
+RESET_MARKER_NAME = ".limet2-copilot-playground.resetting.json"
 SCHEMA_VERSION = 1
 QDRANT_PORT = 6434
 DASHBOARD_PORT = 8788
 MANIFEST_STATES = frozenset({"initializing", "ready", "resetting", "removing"})
+SESSION_ENV = "L2C_PG_GENERATION"
+SESSION_ID_ENV = "L2C_PG_ID"
 REMOVE_PHASES = ("prepared", "deleting", "finalized")
 LOCK_TIMEOUT = 2.0
 LOCK_POLL = 0.02
@@ -40,6 +48,10 @@ PROCESS_START_TOLERANCE = 1.1
 _MOUNT_INFO = Path("/proc/self/mountinfo")
 _THREAD_GUARDS: dict[str, threading.Lock] = {}
 _THREAD_GUARDS_LOCK = threading.Lock()
+_SERVICE_LOCKS: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar(
+    "playground_service_locks",
+    default=frozenset(),
+)
 
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -49,6 +61,7 @@ _TOP_KEYS = frozenset(
         "id",
         "state",
         "phase",
+        "generation",
         "plugin_version",
         "home",
         "main_home",
@@ -174,12 +187,25 @@ def _crosses_mount(base: Path | str, candidate: Path | str) -> bool:
     return False
 
 
-def _process_started_windows(pid: int) -> float | None:
+def _open_windows_process(pid: int, *, terminate: bool = False):
     from ctypes import wintypes
 
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
     k32.OpenProcess.restype = wintypes.HANDLE
+    access = (
+        0x0400  # PROCESS_QUERY_INFORMATION
+        | 0x0010  # PROCESS_VM_READ
+        | 0x00100000  # SYNCHRONIZE
+        | (0x0001 if terminate else 0)  # PROCESS_TERMINATE
+    )
+    return k32.OpenProcess(access, False, pid)
+
+
+def _process_started_handle_windows(process) -> float | None:
+    from ctypes import wintypes
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     k32.GetProcessTimes.argtypes = [
         wintypes.HANDLE,
         ctypes.POINTER(wintypes.FILETIME),
@@ -190,22 +216,28 @@ def _process_started_windows(pid: int) -> float | None:
     k32.GetProcessTimes.restype = wintypes.BOOL
     k32.CloseHandle.argtypes = [wintypes.HANDLE]
     k32.CloseHandle.restype = wintypes.BOOL
-    process = k32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    creation = wintypes.FILETIME()
+    exited = wintypes.FILETIME()
+    kernel = wintypes.FILETIME()
+    user = wintypes.FILETIME()
+    if not k32.GetProcessTimes(
+        process, ctypes.byref(creation), ctypes.byref(exited), ctypes.byref(kernel), ctypes.byref(user)
+    ):
+        return None
+    ticks = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
+    return ticks / 10_000_000 - 11_644_473_600
+
+
+def _process_started_windows(pid: int) -> float | None:
+    from ctypes import wintypes
+
+    process = _open_windows_process(pid)
     if not process:
         return None
     try:
-        creation = wintypes.FILETIME()
-        exited = wintypes.FILETIME()
-        kernel = wintypes.FILETIME()
-        user = wintypes.FILETIME()
-        if not k32.GetProcessTimes(
-            process, ctypes.byref(creation), ctypes.byref(exited), ctypes.byref(kernel), ctypes.byref(user)
-        ):
-            return None
-        ticks = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
-        return ticks / 10_000_000 - 11_644_473_600
+        return _process_started_handle_windows(process)
     finally:
-        k32.CloseHandle(process)
+        ctypes.WinDLL("kernel32").CloseHandle(process)
 
 
 def _process_started_posix(pid: int) -> float | None:
@@ -230,7 +262,7 @@ def process_started(pid: int) -> float | None:
     return _process_started_windows(pid) if os.name == "nt" else _process_started_posix(pid)
 
 
-def _process_cwd_windows(pid: int) -> Path | None:
+def _process_cwd_handle_windows(process) -> Path | None:
     """Read CurrentDirectory from the PEB of a 64-bit Windows process."""
     if ctypes.sizeof(ctypes.c_void_p) != 8:
         return None
@@ -254,8 +286,6 @@ def _process_cwd_windows(pid: int) -> Path | None:
 
     k32 = ctypes.WinDLL("kernel32", use_last_error=True)
     ntdll = ctypes.WinDLL("ntdll", use_last_error=True)
-    k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-    k32.OpenProcess.restype = wintypes.HANDLE
     k32.ReadProcessMemory.argtypes = [
         wintypes.HANDLE,
         wintypes.LPCVOID,
@@ -273,9 +303,6 @@ def _process_cwd_windows(pid: int) -> Path | None:
         ctypes.POINTER(wintypes.ULONG),
     ]
     ntdll.NtQueryInformationProcess.restype = wintypes.LONG
-    process = k32.OpenProcess(0x0400 | 0x0010, False, pid)  # QUERY_INFORMATION | VM_READ
-    if not process:
-        return None
     try:
         basic = ProcessBasicInformation()
         returned = wintypes.ULONG()
@@ -316,8 +343,36 @@ def _process_cwd_windows(pid: int) -> Path | None:
         return canonical(raw.raw[: read.value].decode("utf-16-le"))
     except (OSError, UnicodeDecodeError, ValueError, PlaygroundError):
         return None
+    except PermissionError:
+        return None
+
+
+def _process_cwd_windows(pid: int) -> Path | None:
+    process = _open_windows_process(pid)
+    if not process:
+        return None
+    try:
+        return _process_cwd_handle_windows(process)
     finally:
-        k32.CloseHandle(process)
+        ctypes.WinDLL("kernel32").CloseHandle(process)
+
+
+def _process_exe_handle_windows(process) -> str | None:
+    from ctypes import wintypes
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.QueryFullProcessImageNameW.argtypes = [
+        wintypes.HANDLE,
+        wintypes.DWORD,
+        wintypes.LPWSTR,
+        ctypes.POINTER(wintypes.DWORD),
+    ]
+    k32.QueryFullProcessImageNameW.restype = wintypes.BOOL
+    size = wintypes.DWORD(32768)
+    buffer = ctypes.create_unicode_buffer(size.value)
+    if not k32.QueryFullProcessImageNameW(process, 0, buffer, ctypes.byref(size)):
+        return None
+    return buffer.value
 
 
 def process_alive_known(pid: int) -> bool | None:
@@ -390,12 +445,18 @@ def confined(home: Path | str, candidate: Path | str, *, label: str = "percorso"
         raise PlaygroundError(f"{label} deve essere assoluto: {candidate}")
     base_raw = Path(os.path.abspath(base_raw))
     raw = Path(os.path.abspath(raw))
-    try:
-        raw.relative_to(base_raw)
-    except ValueError:
-        raise PlaygroundError(f"{label} fuori dalla home playground: {candidate}") from None
     base = canonical(base_raw)
     target = canonical(raw)
+    lexical_base: Path | None = None
+    for parent in (base_raw, base):
+        try:
+            raw.relative_to(parent)
+        except ValueError:
+            continue
+        lexical_base = parent
+        break
+    if lexical_base is None:
+        raise PlaygroundError(f"{label} fuori dalla home playground: {candidate}") from None
     try:
         target.relative_to(base)
     except ValueError:
@@ -404,13 +465,13 @@ def confined(home: Path | str, candidate: Path | str, *, label: str = "percorso"
     while True:
         if current.exists() and _is_reparse(current):
             raise PlaygroundError(f"{label} attraversa un collegamento: {current}")
-        if current == base_raw:
+        if current == lexical_base:
             break
         try:
             current = current.parent
         except OSError:
             raise PlaygroundError(f"{label} non verificabile: {candidate}") from None
-        if current == current.parent and current != base_raw:
+        if current == current.parent and current != lexical_base:
             raise PlaygroundError(f"{label} fuori dalla home playground: {candidate}")
     if _crosses_mount(base_raw, raw):
         raise PlaygroundError(f"{label} attraversa un mount non ammesso: {candidate}")
@@ -429,6 +490,7 @@ class PlaygroundPaths:
     manifest: Path
     lock: Path
     guard: Path
+    reset_marker: Path
     remove_marker: Path
 
     def tombstone(self, manifest_id: str) -> Path:
@@ -447,6 +509,7 @@ def paths(home: Path | str) -> PlaygroundPaths:
         manifest=root / MANIFEST_NAME,
         lock=root.parent / f"{root.name}.lock",
         guard=root.parent / f"{root.name}.guard",
+        reset_marker=root.parent / RESET_MARKER_NAME,
         remove_marker=root.parent / REMOVE_MARKER_NAME,
     )
 
@@ -471,6 +534,7 @@ class Manifest:
     id: str
     state: str
     phase: str | None
+    generation: int
     plugin_version: str
     home: Path
     main_home: Path
@@ -492,6 +556,7 @@ class Manifest:
             "id": self.id,
             "state": self.state,
             "phase": self.phase,
+            "generation": self.generation,
             "plugin_version": self.plugin_version,
             "home": os.fspath(self.home),
             "main_home": os.fspath(self.main_home),
@@ -533,6 +598,7 @@ def new_manifest(
         id=uuid.uuid4().hex,
         state="initializing",
         phase="created",
+        generation=1,
         plugin_version=plugin_version,
         home=home_path,
         main_home=canonical(main_home),
@@ -571,6 +637,7 @@ def parse_manifest(data: object, home: Path | str, main_home: Path | str) -> Man
         ident = data["id"]
         state = data["state"]
         phase = data["phase"]
+        generation = data["generation"]
         plugin_version = data["plugin_version"]
         raw_home = _path_value(data, "home")
         raw_main = _path_value(data, "main_home")
@@ -593,6 +660,8 @@ def parse_manifest(data: object, home: Path | str, main_home: Path | str) -> Man
         raise PlaygroundError(f"manifest: stato non valido: {state!r}")
     if phase is not None and not isinstance(phase, str):
         raise PlaygroundError("manifest: phase non valida")
+    if type(generation) is not int or generation < 1:
+        raise PlaygroundError("manifest: generation non valida")
     if not isinstance(plugin_version, str) or not plugin_version:
         raise PlaygroundError("manifest: versione plugin non valida")
     expected_home = validate_target(home, main_home)
@@ -657,6 +726,7 @@ def parse_manifest(data: object, home: Path | str, main_home: Path | str) -> Man
         id=ident,
         state=state,
         phase=phase,
+        generation=generation,
         plugin_version=plugin_version,
         home=expected_home,
         main_home=expected_main,
@@ -707,7 +777,150 @@ def transition_manifest(manifest: Manifest, state: str, phase: str | None = None
         return replace(manifest, phase=phase)
     if state not in allowed.get(manifest.state, set()):
         raise PlaygroundError(f"transizione manifest non ammessa: {manifest.state} -> {state}")
-    return replace(manifest, state=state, phase=phase)
+    generation = manifest.generation + 1 if manifest.state == "resetting" and state == "ready" else manifest.generation
+    return replace(manifest, state=state, phase=phase, generation=generation)
+
+
+def read_manifest_candidate(home: Path | str) -> dict:
+    """Read raw manifest data for a service gate without trusting lifecycle paths."""
+    p = paths(home)
+    if _is_reparse(p.manifest):
+        raise PlaygroundError("playground.json è un collegamento non ammesso")
+    try:
+        data = json.loads(p.manifest.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise PlaygroundError(f"manifest playground non leggibile: {e}") from None
+    if not isinstance(data, dict):
+        raise PlaygroundError("manifest playground: la radice deve essere un oggetto")
+    return data
+
+
+def is_playground_home(home: Path | str) -> bool:
+    """Return whether lifecycle metadata claims ``home`` as a playground."""
+    p = paths(home)
+    return any(
+        _lexists(path)
+        for path in (p.manifest, p.remove_marker, p.reset_marker)
+    )
+
+
+def _manifest_from_file(home: Path | str) -> Manifest | None:
+    p = paths(home)
+    if not _lexists(p.manifest):
+        return None
+    raw = read_manifest_candidate(home)
+    main_raw = raw.get("main_home")
+    if not isinstance(main_raw, str) or not Path(main_raw).is_absolute():
+        raise PlaygroundError("manifest playground: main_home mancante o non valido")
+    return parse_manifest(raw, home, main_raw)
+
+
+def _managed_manifest(home: Path | str) -> Manifest | None:
+    p = paths(home)
+    if _lexists(p.remove_marker) or _lexists(p.reset_marker):
+        raise PlaygroundError("playground in manutenzione/rimozione: operazione di servizio non ammessa")
+    return _manifest_from_file(home)
+
+
+def _expected_runtime_config(manifest: Manifest) -> dict:
+    return {
+        "general.playground": True,
+        "general.dashboard.port": manifest.dashboard_port,
+        "infra.qdrant.managed": True,
+        "infra.qdrant.port": manifest.qdrant_port,
+        "infra.qdrant.url": manifest.qdrant_url,
+    }
+
+
+def _assert_runtime_config(manifest: Manifest, values: Mapping) -> None:
+    expected = _expected_runtime_config(manifest)
+    invalid = [
+        key
+        for key, required in expected.items()
+        if type(values.get(key)) is not type(required) or values.get(key) != required
+    ]
+    if invalid:
+        raise PlaygroundError(
+            "configurazione playground protetta non valida: "
+            + ", ".join(sorted(invalid))
+        )
+
+
+def validate_playground_config(
+    home: Path | str,
+    values: Mapping,
+    *,
+    allow_initializing: bool = False,
+) -> Manifest | None:
+    """Validate manifest-owned config without permitting an unready service."""
+    manifest = _managed_manifest(home)
+    if manifest is None:
+        return None
+    if manifest.state == "initializing" and allow_initializing:
+        return manifest
+    if manifest.state != "ready":
+        raise PlaygroundError(f"playground {manifest.state}: configurazione non disponibile")
+    _assert_runtime_config(manifest, values)
+    return manifest
+
+
+def validate_playground_config_write(home: Path | str, values: Mapping) -> Manifest | None:
+    """Reject a persistent write that changes values owned by a playground manifest."""
+    p = paths(home)
+    if _lexists(p.remove_marker):
+        raise PlaygroundError("rimozione playground in corso: configurazione non modificabile")
+    manifest = _manifest_from_file(home)
+    if manifest is None or manifest.state == "initializing":
+        return manifest
+    _assert_runtime_config(manifest, values)
+    return manifest
+
+
+def require_service_session(home: Path | str, environ: Mapping[str, str] | None = None) -> None:
+    """Block service starters outside the exact ready playground incarnation."""
+    env = os.environ if environ is None else environ
+    session_supplied = SESSION_ENV in env or SESSION_ID_ENV in env
+    manifest = _managed_manifest(home)
+    if manifest is None:
+        if session_supplied:
+            raise PlaygroundError(
+                "sessione playground obsoleta: il playground non esiste; riesegui il launcher corrente"
+            )
+        return
+    if manifest.state != "ready":
+        raise PlaygroundError(f"playground {manifest.state}: i servizi non possono partire")
+    generation = env.get(SESSION_ENV, "")
+    incarnation = env.get(SESSION_ID_ENV, "")
+    if generation != str(manifest.generation) or incarnation != manifest.id:
+        raise PlaygroundError(
+            "sessione playground non autorizzata: avvia Copilot con il launcher generato dal playground"
+        )
+
+
+@contextmanager
+def service_guard(
+    home: Path | str,
+    environ: Mapping[str, str] | None = None,
+    *,
+    timeout: float = 30.0,
+):
+    """Serialize a playground service start with reset/remove."""
+    require_service_session(home, environ)
+    if not is_playground_home(home):
+        yield
+        return
+    lock_key = os.path.normcase(os.path.abspath(os.fspath(home)))
+    held = _SERVICE_LOCKS.get()
+    if lock_key in held:
+        yield
+        return
+    with playground_lock(home, timeout=timeout):
+        require_service_session(home, environ)
+        token = _SERVICE_LOCKS.set(held | {lock_key})
+        try:
+            yield
+        finally:
+            _SERVICE_LOCKS.reset(token)
 
 
 @dataclass(frozen=True)
@@ -1217,6 +1430,1168 @@ def process_cwd(pid: int) -> Path | None:
         return None
 
 
+class ProcessLease:
+    """Stable OS token for one verified process."""
+
+    def __init__(self, pid: int, exe: Path, cwd: Path, started: str, token, *, windows: bool):
+        self.pid = pid
+        self.exe = exe
+        self.cwd = cwd
+        self.started = started
+        self.token = token
+        self.windows = windows
+        self.closed = False
+
+    def terminate(self, signal_number: int = signal.SIGTERM) -> bool:
+        if self.closed:
+            raise PlaygroundError("process lease già chiuso")
+        if self.windows:
+            from ctypes import wintypes
+
+            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+            kernel.TerminateProcess.restype = wintypes.BOOL
+            return bool(kernel.TerminateProcess(self.token, 1))
+        if not hasattr(signal, "pidfd_send_signal"):
+            raise PlaygroundError("pidfd signal non disponibile su questo sistema")
+        try:
+            signal.pidfd_send_signal(self.token, signal_number)
+            return True
+        except ProcessLookupError:
+            return False
+
+    def wait(self, timeout: float = 15.0) -> bool:
+        if self.closed:
+            return True
+        if self.windows:
+            from ctypes import wintypes
+
+            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+            kernel.WaitForSingleObject.restype = wintypes.DWORD
+            return kernel.WaitForSingleObject(self.token, max(0, int(timeout * 1000))) == 0
+        poller = select.poll()
+        poller.register(self.token, select.POLLIN)
+        return bool(poller.poll(max(0, int(timeout * 1000))))
+
+    def close(self) -> None:
+        if self.closed:
+            return
+        if self.windows:
+            ctypes.WinDLL("kernel32").CloseHandle(self.token)
+        else:
+            os.close(self.token)
+        self.closed = True
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.close()
+
+
+def acquire_process_lease(
+    record: Mapping,
+    home: Path | str,
+    allowed_root: Path | str,
+    *,
+    process_exe: Callable[[int], str | None] = qdrant_ctl._process_exe,
+    process_start: Callable[[int], float | None] = process_started,
+    process_working_dir: Callable[[int], Path | None] | None = None,
+) -> ProcessLease:
+    """Open a stable pidfd/handle and bind it to the already-validated record."""
+    pid, exe = assert_owned_process(
+        record,
+        home,
+        allowed_root,
+        process_exe=process_exe,
+        process_start=process_start,
+        process_working_dir=process_working_dir,
+    )
+    cwd = Path(record["cwd"])
+    started = str(record["started"])
+    if os.name == "nt":
+        handle = _open_windows_process(pid, terminate=True)
+        if not handle:
+            raise PlaygroundError(f"pid {pid}: handle di processo non acquisibile")
+        try:
+            assert_owned_process(
+                record,
+                home,
+                allowed_root,
+                process_exe=lambda _pid: _process_exe_handle_windows(handle),
+                process_start=lambda _pid: _process_started_handle_windows(handle),
+                process_working_dir=lambda _pid: _process_cwd_handle_windows(handle),
+            )
+        except BaseException:
+            ctypes.WinDLL("kernel32").CloseHandle(handle)
+            raise
+        return ProcessLease(pid, exe, cwd, started, handle, windows=True)
+    if not hasattr(os, "pidfd_open") or not hasattr(signal, "pidfd_send_signal"):
+        raise PlaygroundError("pidfd non disponibile: terminazione stabile non possibile")
+    try:
+        pidfd = os.pidfd_open(pid)
+    except OSError as e:
+        raise PlaygroundError(f"pid {pid}: pidfd non acquisibile: {e}") from None
+    try:
+        assert_owned_process(
+            record,
+            home,
+            allowed_root,
+            process_exe=process_exe,
+            process_start=process_start,
+            process_working_dir=process_working_dir,
+        )
+    except BaseException:
+        os.close(pidfd)
+        raise
+    return ProcessLease(pid, exe, cwd, started, pidfd, windows=False)
+
+
+@dataclass(frozen=True)
+class SetupRun:
+    returncode: int
+    pid: int | None = None
+
+
+@dataclass(frozen=True)
+class LifecycleOptions:
+    confirm_model_download: bool = False
+    confirmed_remove: bool = False
+
+
+@dataclass(frozen=True)
+class ResetMarker:
+    schema_version: int
+    phase: str
+    manifest_id: str
+    target: Path
+    entries: tuple[tuple[Path, Path], ...]
+
+    def to_dict(self) -> dict:
+        return {
+            "schema_version": self.schema_version,
+            "phase": self.phase,
+            "manifest_id": self.manifest_id,
+            "target": os.fspath(self.target),
+            "entries": [
+                {"source": os.fspath(source), "quarantine": os.fspath(quarantine)}
+                for source, quarantine in self.entries
+            ],
+        }
+
+
+RESET_PHASES = ("quarantine", "deleting", "rebuilding", "ready")
+SETUP_RECORD_NAME = "playground-setup.json"
+SAMPLE_NAMES = ("pg-shop", "pg-lib")
+
+
+def _plugin_version(plugin_dir: Path) -> str:
+    try:
+        value = json.loads((Path(plugin_dir) / "plugin.json").read_text(encoding="utf-8")).get("version")
+    except (OSError, ValueError, AttributeError) as e:
+        raise PlaygroundError(f"plugin.json non leggibile: {e}") from None
+    if not isinstance(value, str) or not value:
+        raise PlaygroundError("plugin.json: versione non valida")
+    return value
+
+
+def sanitized_environment(base: Mapping[str, str], home: Path | str) -> dict[str, str]:
+    """Remove every LIMET2 override, then set the one home the child may use."""
+    env = {
+        key: value
+        for key, value in base.items()
+        if not key.startswith(("LIMET2_", "L2C_PG_"))
+    }
+    env["LIMET2_HOME"] = str(Path(home))
+    return env
+
+
+def _runtime_setup_path(home: Path | str) -> Path:
+    return Path(home) / "cache" / SETUP_RECORD_NAME
+
+
+def _validate_persistent_state(home: Path) -> None:
+    for relative in (
+        "config.yaml",
+        "projects.json",
+        "secrets.yaml",
+        "setup.lock",
+        "backups",
+        "qdrant",
+        "qdrant/config.yaml",
+    ):
+        path = home / relative
+        if not _lexists(path):
+            continue
+        if _is_reparse(path):
+            raise PlaygroundError(f"stato playground collegato non ammesso: {path}")
+        if path.is_file() and path.stat().st_nlink != 1:
+            raise PlaygroundError(f"stato playground con hard link non ammesso: {path}")
+        if path.is_dir() and _crosses_mount(home, path):
+            raise PlaygroundError(f"stato playground attraverso un mount: {path}")
+
+
+def _write_setup_record(home: Path, pid: int, cwd: Path) -> None:
+    started = process_started(pid)
+    if started is None:
+        raise PlaygroundError(f"processo setup {pid}: istante di avvio non verificabile")
+    exe = qdrant_ctl._process_exe(pid)
+    if not exe:
+        raise PlaygroundError(f"processo setup {pid}: eseguibile non verificabile")
+    record = {
+        "pid": pid,
+        "exe": exe,
+        "home": str(home),
+        "started": datetime.fromtimestamp(started).astimezone().isoformat(timespec="seconds"),
+        "cwd": str(Path(cwd).resolve()),
+    }
+    path = _runtime_setup_path(home)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write_text(path, json.dumps(record, indent=2) + "\n")
+
+
+def _write_setup_spawning_record(home: Path) -> None:
+    path = _runtime_setup_path(home)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = {
+        "phase": "spawning",
+        "owner_pid": os.getpid(),
+        "home": str(canonical(home)),
+        "started": now_iso(),
+    }
+    atomic_write_text(path, json.dumps(record, indent=2) + "\n")
+
+
+def register_setup_process(home: Path) -> None:
+    """Replace the pre-spawn sentinel with the setup process owned identity."""
+    _write_setup_record(home, os.getpid(), Path.cwd())
+
+
+def release_setup_process(home: Path, pid: int) -> None:
+    path = _runtime_setup_path(home)
+    if not path.exists():
+        return
+    record = read_process_record(path)
+    current_pid = record.get("pid")
+    if current_pid == pid:
+        path.unlink(missing_ok=True)
+
+
+def _check_setup_record(home: Path) -> None:
+    path = _runtime_setup_path(home)
+    if path.exists():
+        record = read_process_record(path)
+        if record.get("phase") == "spawning":
+            owner_pid = record.get("owner_pid")
+            if (
+                not isinstance(owner_pid, int)
+                or isinstance(owner_pid, bool)
+                or owner_pid <= 0
+            ):
+                raise PlaygroundError(f"{path}: pid launcher setup non valido")
+            alive = process_alive_known(owner_pid)
+            if alive is None:
+                raise PlaygroundError(
+                    f"launcher setup {owner_pid}: stato non verificabile"
+                )
+            if alive:
+                raise PlaygroundError(
+                    f"setup playground in avvio dal pid {owner_pid}"
+                )
+            raise PlaygroundError(
+                "setup playground figlio senza identità dopo la morte del launcher: "
+                "non è sicuro continuare"
+            )
+        pid = record.get("pid")
+        if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+            raise PlaygroundError(f"{path}: pid setup non valido")
+        alive = process_alive_known(pid)
+        if alive is None:
+            raise PlaygroundError(f"processo setup {pid}: stato non verificabile")
+        if alive is True:
+            assert_owned_process(record, home, Path(record["exe"]))
+            raise PlaygroundError(f"setup playground ancora in corso (pid {pid})")
+        path.unlink(missing_ok=True)
+
+    setup_lock = Path(home) / "setup.lock"
+    if not _lexists(setup_lock):
+        return
+    if _is_reparse(setup_lock):
+        raise PlaygroundError(f"setup.lock è un collegamento non ammesso: {setup_lock}")
+    try:
+        data = json.loads(setup_lock.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise PlaygroundError(f"setup.lock non leggibile: {e}") from None
+    if not isinstance(data, dict):
+        raise PlaygroundError("setup.lock non valido")
+    pid = data.get("pid")
+    started = data.get("started")
+    if (
+        not isinstance(pid, int)
+        or isinstance(pid, bool)
+        or pid <= 0
+        or not isinstance(started, str)
+        or not started
+    ):
+        raise PlaygroundError("setup.lock: pid o started non valido")
+    alive = process_alive_known(pid)
+    if alive is None:
+        raise PlaygroundError(f"processo setup {pid}: stato non verificabile")
+    if alive is False:
+        setup_lock.unlink(missing_ok=True)
+        return
+    executable = qdrant_ctl._process_exe(pid)
+    cwd = process_cwd(pid)
+    if not executable or cwd is None:
+        raise PlaygroundError(f"processo setup {pid}: identità non verificabile")
+    record = {
+        "pid": pid,
+        "exe": executable,
+        "home": str(canonical(home)),
+        "started": started,
+        "cwd": str(cwd),
+    }
+    assert_owned_process(record, home, Path(executable))
+    raise PlaygroundError(f"setup playground ancora in corso tramite setup.lock (pid {pid})")
+
+
+def _default_setup_command(plugin_dir: Path, confirm_model: bool) -> list[str]:
+    command = [
+        "uv",
+        "run",
+        "--no-project",
+        "--no-config",
+        "--managed-python",
+        "--python",
+        "3.12",
+        str(Path(plugin_dir) / "scripts" / "setup.py"),
+        "--qdrant-port",
+        str(QDRANT_PORT),
+    ]
+    if confirm_model:
+        command.append("--confirm-model-download")
+    return command
+
+
+def _run_setup_child(
+    command: Sequence[str],
+    env: Mapping[str, str],
+    cwd: Path,
+    home: Path,
+    on_spawn: Callable[[int], None] | None = None,
+) -> SetupRun:
+    _write_setup_spawning_record(home)
+    try:
+        child_env = dict(env)
+        child_env["L2C_PG_SETUP"] = "1"
+        proc = subprocess.Popen(
+            list(command),
+            cwd=cwd,
+            env=child_env,
+            stdin=None,
+            stdout=None,
+            stderr=None,
+        )
+        try:
+            _write_setup_record(home, proc.pid, cwd)
+            if on_spawn is not None:
+                on_spawn(proc.pid)
+            code = proc.wait()
+        except BaseException:
+            if proc.poll() is None:
+                try:
+                    proc.terminate()
+                    proc.wait(10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+            raise
+    finally:
+        _runtime_setup_path(home).unlink(missing_ok=True)
+    return SetupRun(code, proc.pid)
+
+
+def _sample_hashes(sample_root: Path) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for name in SAMPLE_NAMES:
+        folder = Path(sample_root) / name
+        if not folder.is_dir() or _is_reparse(folder):
+            raise PlaygroundError(f"progetto d'esempio mancante o non valido: {folder}")
+        assert_tree_safe(folder)
+        digest = hashlib.sha256()
+        found = False
+        for path in sorted(folder.rglob("*"), key=lambda p: p.relative_to(folder).as_posix()):
+            if path.is_dir():
+                continue
+            relative = path.relative_to(folder).as_posix().encode("utf-8")
+            digest.update(len(relative).to_bytes(4, "big"))
+            digest.update(relative)
+            digest.update(path.read_bytes())
+            found = True
+        if not found:
+            raise PlaygroundError(f"progetto d'esempio vuoto: {folder}")
+        result[name] = digest.hexdigest()
+    return result
+
+
+def assert_tree_safe(root: Path, *, label: str = "albero") -> None:
+    """Fail before deletion/copy if a tree contains reparse, mount or hard-link entries."""
+    root = Path(root)
+    if not _lexists(root):
+        return
+    if _is_reparse(root):
+        raise PlaygroundError(f"{label}: collegamento non ammesso: {root}")
+    if root.is_file():
+        if root.stat().st_nlink != 1:
+            raise PlaygroundError(f"{label}: hard link non ammesso: {root}")
+        return
+    if not root.is_dir():
+        raise PlaygroundError(f"{label}: tipo file non ammesso: {root}")
+    stack = [root]
+    while stack:
+        folder = stack.pop()
+        if _crosses_mount(root.parent, folder):
+            raise PlaygroundError(f"{label}: mount non ammesso: {folder}")
+        try:
+            entries = list(folder.iterdir())
+        except OSError as e:
+            raise PlaygroundError(f"{label}: cartella non leggibile: {e}") from None
+        for item in entries:
+            if _is_reparse(item):
+                raise PlaygroundError(f"{label}: collegamento non ammesso: {item}")
+            if item.is_dir():
+                stack.append(item)
+            elif item.is_file():
+                try:
+                    if item.stat().st_nlink != 1:
+                        raise PlaygroundError(f"{label}: hard link non ammesso: {item}")
+                except OSError as e:
+                    raise PlaygroundError(f"{label}: file non verificabile: {e}") from None
+            else:
+                raise PlaygroundError(f"{label}: tipo file non ammesso: {item}")
+
+
+def assert_deletion_tree_safe(root: Path) -> None:
+    """Preflight recursive deletion: never follow links, but allow unlinking leaf links/files."""
+    root = Path(root)
+    if not _lexists(root):
+        return
+    if _is_reparse(root) or not root.is_dir():
+        raise PlaygroundError(f"rimozione: root non è una cartella canonica: {root}")
+    stack = [root]
+    while stack:
+        folder = stack.pop()
+        if _crosses_mount(root.parent, folder):
+            raise PlaygroundError(f"rimozione: mount non ammesso: {folder}")
+        try:
+            entries = list(folder.iterdir())
+        except OSError as e:
+            raise PlaygroundError(f"rimozione: cartella non leggibile: {e}") from None
+        for item in entries:
+            if _is_reparse(item):
+                continue
+            if item.is_dir():
+                stack.append(item)
+            elif not item.is_file():
+                raise PlaygroundError(f"rimozione: tipo file non ammesso: {item}")
+
+
+def safe_quarantine(source: Path, quarantine: Path, home: Path) -> None:
+    confined(home, source, label="origine reset")
+    confined(home, quarantine, label="quarantena reset")
+    if not _lexists(source) or _lexists(quarantine):
+        return
+    assert_tree_safe(source)
+    quarantine.parent.mkdir(parents=True, exist_ok=True)
+    os.replace(source, quarantine)
+    assert_tree_safe(quarantine)
+
+
+def safe_delete_path(path: Path, base: Path) -> None:
+    target = Path(path)
+    if not _lexists(target):
+        return
+    base_path = Path(base)
+    try:
+        target.relative_to(base_path)
+    except ValueError:
+        raise PlaygroundError(f"cancellazione fuori dall'ambito ammesso: {target}") from None
+    assert_tree_safe(target, label="cancellazione")
+    if target.is_dir():
+        shutil.rmtree(target)
+    else:
+        target.unlink()
+
+
+def _playground_config_values() -> dict:
+    from limet2 import config
+
+    values = config.defaults()
+    values.update(
+        {
+            "general.playground": True,
+            "general.dashboard.port": DASHBOARD_PORT,
+            "infra.qdrant.managed": True,
+            "infra.qdrant.port": QDRANT_PORT,
+            "infra.qdrant.url": f"http://127.0.0.1:{QDRANT_PORT}",
+        }
+    )
+    return values
+
+
+def _playground_qdrant_config(home: Path) -> str:
+    import json as json_mod
+
+    p = Path(home)
+    qdir = p / "qdrant"
+    storage = json_mod.dumps(str(qdir / "storage"), ensure_ascii=False)
+    snapshots = json_mod.dumps(str(qdir / "snapshots"), ensure_ascii=False)
+    return (
+        "# Generated by LIMET2-Copilot playground. Do not edit: reset rewrites it.\n"
+        "service:\n"
+        "  host: 127.0.0.1\n"
+        f"  http_port: {QDRANT_PORT}\n"
+        "  grpc_port: null\n"
+        "  enable_cors: false\n"
+        "storage:\n"
+        f"  storage_path: {storage}\n"
+        f"  snapshots_path: {snapshots}\n"
+        "telemetry_disabled: true\n"
+    )
+
+
+def _write_playground_qdrant_config(home: Path) -> None:
+    qdir = Path(home) / "qdrant"
+    qdir.mkdir(parents=True, exist_ok=True)
+    text = _playground_qdrant_config(home)
+    atomic_write_text(qdir / "config.yaml", text)
+
+
+def validate_playground_service_config(home: Path | str, values: Mapping) -> Manifest | None:
+    """Validate app and native Qdrant configuration before a playground contact."""
+    manifest = validate_playground_config(home, values)
+    if manifest is None:
+        return None
+    config_path = manifest.home / "qdrant" / "config.yaml"
+    confined(manifest.home, config_path, label="config Qdrant playground")
+    if _is_reparse(config_path):
+        raise PlaygroundError("config Qdrant playground è un collegamento non ammesso")
+    try:
+        actual = config_path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as e:
+        raise PlaygroundError(f"config Qdrant playground non leggibile: {e}") from None
+    if actual != _playground_qdrant_config(manifest.home):
+        raise PlaygroundError(
+            "config Qdrant playground alterata: esegui playground reset"
+        )
+    return manifest
+
+
+def _apply_playground_config(home: Path) -> None:
+    from limet2 import config
+
+    _validate_persistent_state(home)
+    config.save(home, _playground_config_values())
+    _write_playground_qdrant_config(home)
+    effective = config.file_values(home)
+    expected = {
+        "general.playground": True,
+        "general.dashboard.port": DASHBOARD_PORT,
+        "infra.qdrant.managed": True,
+        "infra.qdrant.port": QDRANT_PORT,
+        "infra.qdrant.url": f"http://127.0.0.1:{QDRANT_PORT}",
+    }
+    if any(effective.get(key) != value for key, value in expected.items()):
+        raise PlaygroundError("configurazione playground non corrisponde ai valori isolati attesi")
+    backups = config.list_backups(home)
+    for backup in backups:
+        backup.unlink(missing_ok=True)
+
+
+def _copy_samples(home: Path, sample_root: Path, *, replace: bool = True) -> None:
+    workspace = home / "workspace"
+    if replace:
+        safe_delete_path(workspace, home) if _lexists(workspace) else None
+    workspace.mkdir(parents=True, exist_ok=True)
+    for name in SAMPLE_NAMES:
+        source = Path(sample_root) / name
+        target = workspace / name
+        if not source.is_dir() or _is_reparse(source):
+            raise PlaygroundError(f"progetto d'esempio non valido: {source}")
+        assert_tree_safe(source)
+        shutil.copytree(source, target)
+
+
+def _write_sample_registry(home: Path) -> None:
+    from limet2 import registry
+
+    registry_path = home / "projects.json"
+    if _lexists(registry_path):
+        if _is_reparse(registry_path) or (registry_path.is_file() and registry_path.stat().st_nlink != 1):
+            raise PlaygroundError(f"projects.json playground non è un file regolare confinato: {registry_path}")
+        registry_path.unlink()
+    registry.save(home, {})
+    for folder, name in (("pg-shop", "PG Shop"), ("pg-lib", "PG Lib")):
+        root = home / "workspace" / folder
+        registry.add(
+            home,
+            {
+                "name": name,
+                "root": str(root),
+                "docs": [],
+                "vcs": {"enabled": False},
+            },
+        )
+    actual = registry.load(home)
+    if set(actual) != {"pg_lib", "pg_shop"}:
+        raise PlaygroundError("registry playground non contiene esattamente pg_shop e pg_lib")
+    for entry in actual.values():
+        root = Path(entry["root"])
+        if root.parent != home / "workspace":
+            raise PlaygroundError("registry playground: root fuori da workspace")
+
+
+def _shell_quote(value: Path | str) -> str:
+    return "'" + str(value).replace("'", "'\"'\"'") + "'"
+
+
+def _powershell_quote(value: Path | str) -> str:
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def write_session_launchers(home: Path, manifest: Manifest) -> None:
+    shop = home / "workspace" / "pg-shop"
+    ps = "\n".join(
+        [
+            "$ErrorActionPreference = 'Stop'",
+            "Get-ChildItem Env: | Where-Object { $_.Name -Like 'LIMET2_*' -or $_.Name -Like 'L2C_PG_*' } | ForEach-Object { Remove-Item $_.PSPath }",
+            f"$env:LIMET2_HOME = {_powershell_quote(home)}",
+            f"$env:L2C_PG_GENERATION = '{manifest.generation}'",
+            f"$env:L2C_PG_ID = '{manifest.id}'",
+            f"& copilot -C {_powershell_quote(shop)}",
+            "",
+        ]
+    )
+    sh = "\n".join(
+        [
+            "#!/usr/bin/env bash",
+            "set -euo pipefail",
+            "for prefix in LIMET2_ L2C_PG_; do while IFS= read -r name; do unset \"$name\"; done < <(compgen -v \"$prefix\"); done",
+            f"export LIMET2_HOME={_shell_quote(home)}",
+            f"export L2C_PG_GENERATION='{manifest.generation}'",
+            f"export L2C_PG_ID='{manifest.id}'",
+            f"exec copilot -C {_shell_quote(shop)}",
+            "",
+        ]
+    )
+    home.mkdir(parents=True, exist_ok=True)
+    atomic_write_text(home / "start-playground.ps1", ps)
+    atomic_write_text(home / "start-playground.sh", sh)
+    if os.name != "nt":
+        (home / "start-playground.sh").chmod(0o700)
+
+
+def _reset_roots(manifest: Manifest) -> tuple[Path, ...]:
+    return (
+        manifest.home / "workspace",
+        manifest.home / "config.yaml",
+        manifest.home / "projects.json",
+        manifest.home / "secrets.yaml",
+        manifest.home / "cache",
+        manifest.home / "jobs",
+        manifest.home / "backups",
+        manifest.home / "assets",
+        manifest.home / "qdrant" / "storage",
+        manifest.home / "qdrant" / "snapshots",
+    )
+
+
+def _new_reset_marker(manifest: Manifest) -> ResetMarker:
+    ident = uuid.uuid4().hex
+    roots = _reset_roots(manifest)
+    entries = tuple(
+        (
+            root,
+            root.parent / f".limet-reset-{ident}-{index}-{root.name}",
+        )
+        for index, root in enumerate(roots)
+    )
+    return ResetMarker(SCHEMA_VERSION, "quarantine", manifest.id, manifest.home, entries)
+
+
+def _parse_reset_marker(data: object, manifest: Manifest) -> ResetMarker:
+    if not isinstance(data, dict) or set(data) != {
+        "schema_version",
+        "phase",
+        "manifest_id",
+        "target",
+        "entries",
+    }:
+        raise PlaygroundError("marker reset non valido")
+    if type(data["schema_version"]) is not int or data["schema_version"] != SCHEMA_VERSION:
+        raise PlaygroundError("marker reset: schema_version non valida")
+    if data["phase"] not in RESET_PHASES or data["manifest_id"] != manifest.id:
+        raise PlaygroundError("marker reset: fase o manifest non validi")
+    if not isinstance(data["target"], str) or not canonical_spelling(data["target"]) or not same_path(data["target"], manifest.home):
+        raise PlaygroundError("marker reset: target non valido")
+    entries = data["entries"]
+    if not isinstance(entries, list) or len(entries) != 10:
+        raise PlaygroundError("marker reset: elenco voci non valido")
+    parsed: list[tuple[Path, Path]] = []
+    for item in entries:
+        if not isinstance(item, dict) or set(item) != {"source", "quarantine"}:
+            raise PlaygroundError("marker reset: voce non valida")
+        source, quarantine = item["source"], item["quarantine"]
+        if (
+            not isinstance(source, str)
+            or not isinstance(quarantine, str)
+            or not canonical_spelling(source)
+            or not canonical_spelling(quarantine)
+        ):
+            raise PlaygroundError("marker reset: percorsi non canonici")
+        source_path, quarantine_path = Path(source), Path(quarantine)
+        confined(manifest.home, source_path, label="origine reset")
+        confined(manifest.home, quarantine_path, label="quarantena reset")
+        parsed.append((source_path, quarantine_path))
+    expected_sources = set(_reset_roots(manifest))
+    if {source for source, _ in parsed} != expected_sources:
+        raise PlaygroundError("marker reset: origini non corrispondono al baseline")
+    for source, quarantine in parsed:
+        if quarantine.parent != source.parent or not quarantine.name.startswith(".limet-reset-"):
+            raise PlaygroundError("marker reset: quarantena fuori dalla sua origine")
+    if len({quarantine for _, quarantine in parsed}) != len(parsed):
+        raise PlaygroundError("marker reset: quarantene duplicate")
+    return ResetMarker(
+        SCHEMA_VERSION,
+        data["phase"],
+        manifest.id,
+        manifest.home,
+        tuple(parsed),
+    )
+
+
+def save_reset_marker(home: Path, marker: ResetMarker, manifest: Manifest) -> None:
+    checked = _parse_reset_marker(marker.to_dict(), manifest)
+    p = paths(home)
+    atomic_write_text(p.reset_marker, json.dumps(checked.to_dict(), indent=2) + "\n")
+
+
+def load_reset_marker(home: Path, manifest: Manifest) -> ResetMarker | None:
+    p = paths(home)
+    if _is_reparse(p.reset_marker):
+        raise PlaygroundError("marker reset è un collegamento non ammesso")
+    if not p.reset_marker.exists():
+        return None
+    try:
+        data = json.loads(p.reset_marker.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise PlaygroundError(f"marker reset non leggibile: {e}") from None
+    return _parse_reset_marker(data, manifest)
+
+
+def _require_no_reset_marker(home: Path) -> None:
+    if paths(home).reset_marker.exists():
+        raise PlaygroundError("un reset playground è incompleto: riprendi il reset prima dell'operazione")
+
+
+def _require_manifest_target(
+    home: Path,
+    main_home: Path,
+    *,
+    sample_hashes: Mapping[str, str],
+    plugin_version: str,
+) -> Manifest:
+    target = validate_target(home, main_home)
+    p = paths(target)
+    if p.reset_marker.exists():
+        raise PlaygroundError("reset playground incompleto: completa o rimuovi il playground")
+    marker = load_remove_marker(target)
+    if marker is not None:
+        raise PlaygroundError("rimozione playground in corso: non avviare un'altra operazione")
+    if p.manifest.exists():
+        manifest = load_manifest(target, main_home)
+        if manifest.plugin_version != plugin_version:
+            raise PlaygroundError(
+                f"versione playground {manifest.plugin_version} diversa dal plugin {plugin_version}"
+            )
+        if dict(manifest.sample_hashes) != dict(sample_hashes):
+            raise PlaygroundError("i progetti d'esempio sono cambiati: usa reset/remove e ricrea il playground")
+        return manifest
+    if target.exists() and any(target.iterdir()):
+        raise PlaygroundError(
+            f"la cartella {target} esiste ma non ha un playground.json valido: non è stato cancellato nulla"
+        )
+    manifest = new_manifest(target, main_home, plugin_version, sample_hashes)
+    save_manifest(target, manifest, main_home)
+    return manifest
+
+
+def _restore_baseline(home: Path, sample_root: Path, manifest: Manifest) -> None:
+    _apply_playground_config(home)
+    _copy_samples(home, sample_root)
+    _write_sample_registry(home)
+    hashes = _sample_hashes(sample_root)
+    if dict(manifest.sample_hashes) != hashes:
+        raise PlaygroundError("hash dei progetti d'esempio diverso dal baseline")
+    write_session_launchers(home, manifest)
+
+
+def _port_is_listening(port: int) -> bool:
+    if os.name == "nt":
+        try:
+            result = subprocess.run(
+                ["netstat", "-ano", "-p", "tcp"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as e:
+            raise PlaygroundError(f"impossibile verificare la porta {port}: {e}") from None
+        if result.returncode != 0:
+            raise PlaygroundError(f"netstat fallito durante la verifica della porta {port}")
+        for line in result.stdout.splitlines():
+            fields = line.split()
+            if len(fields) < 5 or fields[-2] != "LISTENING":
+                continue
+            local = fields[1].rsplit(":", 1)
+            if len(local) == 2 and local[1].isdigit() and int(local[1]) == port:
+                return True
+        return False
+    tables = (Path("/proc/net/tcp"), Path("/proc/net/tcp6"))
+    checked = False
+    for table in tables:
+        if not table.is_file():
+            continue
+        checked = True
+        try:
+            lines = table.read_text(encoding="ascii").splitlines()[1:]
+        except OSError as e:
+            raise PlaygroundError(f"impossibile leggere {table}: {e}") from None
+        for line in lines:
+            fields = line.split()
+            if len(fields) < 4 or fields[3] != "0A":
+                continue
+            local = fields[1].rsplit(":", 1)
+            if len(local) == 2 and int(local[1], 16) == port:
+                return True
+    if not checked:
+        raise PlaygroundError("impossibile verificare le porte senza /proc/net/tcp")
+    return False
+
+
+def require_ports_unbound(*ports: int) -> None:
+    listeners = [port for port in ports if _port_is_listening(port)]
+    if listeners:
+        joined = ", ".join(str(port) for port in listeners)
+        raise PlaygroundError(f"porte del playground ancora occupate: {joined}")
+
+
+def _finish_init(
+    home: Path,
+    main_home: Path,
+    manifest: Manifest,
+    sample_root: Path,
+) -> Manifest:
+    _restore_baseline(home, sample_root, manifest)
+    ready = transition_manifest(manifest, "ready", "ready")
+    save_manifest(home, ready, main_home)
+    return ready
+
+
+def init_playground(
+    main_home: Path | str,
+    plugin_dir: Path | str,
+    sample_root: Path | str,
+    *,
+    target: Path | str | None = None,
+    confirm_model_download: bool = False,
+    environ: Mapping[str, str] | None = None,
+    setup_runner: Callable[
+        [Sequence[str], Mapping[str, str], Path, Path], SetupRun
+    ] = _run_setup_child,
+) -> Manifest:
+    """Create/resume the isolated home and leave every service stopped."""
+    main = canonical(main_home)
+    plugin = canonical(plugin_dir)
+    home = validate_target(default_home() if target is None else target, main)
+    samples = Path(sample_root)
+    hashes = _sample_hashes(samples)
+    version = _plugin_version(plugin)
+    env = sanitized_environment(dict(os.environ if environ is None else environ), home)
+    with playground_lock(home):
+        manifest = _require_manifest_target(
+            home,
+            main,
+            sample_hashes=hashes,
+            plugin_version=version,
+        )
+        if manifest.state == "ready":
+            return manifest
+        if manifest.state != "initializing":
+            raise PlaygroundError(f"playground non inizializzabile nello stato {manifest.state}")
+        _validate_persistent_state(home)
+        _check_setup_record(home)
+        stop_playground_services(home, manifest)
+        require_ports_unbound(QDRANT_PORT, DASHBOARD_PORT)
+        manifest = replace(manifest, phase="setup")
+        save_manifest(home, manifest, main)
+        command = _default_setup_command(plugin, confirm_model_download)
+        try:
+            result = setup_runner(command, env, home, home)
+            returncode = result.returncode if isinstance(result, SetupRun) else int(result)
+            if returncode != 0:
+                raise PlaygroundError(f"setup playground fallito (codice {returncode})")
+            try:
+                stop_playground_services(home, manifest)
+            except PlaygroundError as e:
+                raise PlaygroundError(f"servizi playground non fermati in modo verificabile: {e}") from None
+            require_ports_unbound(QDRANT_PORT, DASHBOARD_PORT)
+            ready = _finish_init(home, main, manifest, samples)
+            return ready
+        except BaseException as e:
+            try:
+                stop_playground_services(home, manifest)
+                require_ports_unbound(QDRANT_PORT, DASHBOARD_PORT)
+            except PlaygroundError as stop_error:
+                raise PlaygroundError(
+                    f"{e}; inoltre i servizi non sono stati fermati in modo verificabile: {stop_error}"
+                ) from e
+            raise
+
+
+def _quarantine_reset(home: Path, manifest: Manifest, marker: ResetMarker) -> ResetMarker:
+    for source, quarantine in marker.entries:
+        if _lexists(source) and _lexists(quarantine):
+            raise PlaygroundError(f"reset inconsistente: origine e quarantena presenti: {source}")
+        if _lexists(source):
+            safe_quarantine(source, quarantine, home)
+    return replace(marker, phase="deleting")
+
+
+def _delete_reset_quarantines(marker: ResetMarker) -> ResetMarker:
+    for _, quarantine in marker.entries:
+        safe_delete_path(quarantine, marker.target)
+    return replace(marker, phase="rebuilding")
+
+
+def _validate_reset_marker_state(marker: ResetMarker) -> None:
+    for source, quarantine in marker.entries:
+        source_exists = _lexists(source)
+        quarantine_exists = _lexists(quarantine)
+        if marker.phase == "quarantine":
+            if source_exists and quarantine_exists:
+                raise PlaygroundError(f"reset inconsistente: origine e quarantena presenti: {source}")
+        elif marker.phase == "deleting":
+            if source_exists:
+                raise PlaygroundError(f"reset inconsistente: origine presente nella fase deleting: {source}")
+        elif marker.phase in ("rebuilding", "ready"):
+            if quarantine_exists:
+                raise PlaygroundError(f"reset inconsistente: quarantena presente nella fase {marker.phase}: {quarantine}")
+
+
+def reset_playground(
+    main_home: Path | str,
+    sample_root: Path | str,
+    *,
+    target: Path | str | None = None,
+) -> Manifest:
+    """Return the playground to the deterministic init state without opening sockets."""
+    main = canonical(main_home)
+    home = validate_target(default_home() if target is None else target, main)
+    samples = Path(sample_root)
+    hashes = _sample_hashes(samples)
+    with playground_lock(home):
+        marker = load_remove_marker(home)
+        if marker is not None:
+            raise PlaygroundError("rimozione playground in corso: il reset non può partire")
+        _check_setup_record(home)
+        manifest = load_manifest(home, main)
+        if dict(manifest.sample_hashes) != hashes:
+            raise PlaygroundError("i progetti d'esempio non corrispondono al manifest")
+        reset_marker = load_reset_marker(home, manifest)
+        if reset_marker is None:
+            if manifest.state == "ready":
+                manifest = transition_manifest(manifest, "resetting", "quarantine")
+            elif manifest.state != "resetting":
+                raise PlaygroundError(f"reset non ammesso nello stato {manifest.state}")
+            save_manifest(home, manifest, main)
+            reset_marker = _new_reset_marker(manifest)
+            save_reset_marker(home, reset_marker, manifest)
+        _validate_reset_marker_state(reset_marker)
+        for source, quarantine in reset_marker.entries:
+            if _lexists(source):
+                assert_tree_safe(source)
+            if _lexists(quarantine):
+                assert_tree_safe(quarantine)
+        stop_playground_services(home, manifest)
+        require_ports_unbound(QDRANT_PORT, DASHBOARD_PORT)
+        if reset_marker.phase == "quarantine":
+            reset_marker = _quarantine_reset(home, manifest, reset_marker)
+            save_reset_marker(home, reset_marker, manifest)
+        if reset_marker.phase == "deleting":
+            reset_marker = _delete_reset_quarantines(reset_marker)
+            save_reset_marker(home, reset_marker, manifest)
+        if reset_marker.phase == "rebuilding":
+            _restore_baseline(home, samples, manifest)
+            reset_marker = replace(reset_marker, phase="ready")
+            current = load_manifest(home, main)
+            if current.state == "resetting":
+                current = transition_manifest(current, "ready", "ready")
+                current = replace(current, last_reset_at=now_iso())
+                save_manifest(home, current, main)
+            write_session_launchers(home, current)
+            save_reset_marker(home, reset_marker, manifest)
+        if reset_marker.phase == "ready":
+            paths(home).reset_marker.unlink(missing_ok=True)
+            return load_manifest(home, main)
+        raise PlaygroundError(f"fase reset non riconosciuta: {reset_marker.phase}")
+
+
+def remove_playground(
+    home: Path | str,
+    main_home: Path | str | None = None,
+    *,
+    confirmed: bool = False,
+) -> bool:
+    """Remove only a manifest-owned playground, including recovery from a tombstone."""
+    target = Path(home)
+    p = paths(target)
+    if not confirmed:
+        raise PlaygroundError("rimozione playground non confermata")
+    with playground_lock(target):
+        marker = load_remove_marker(target)
+        manifest: Manifest | None = None
+        if marker is None:
+            if not p.manifest.exists():
+                raise PlaygroundError(f"nessun playground valido da rimuovere: {target}")
+            raw = read_manifest_candidate(target)
+            main = Path(raw.get("main_home", "")) if raw.get("main_home") else Path(main_home or "")
+            if not main.is_absolute():
+                raise PlaygroundError("manifest playground: main_home non disponibile")
+            manifest = load_manifest(target, main)
+            if manifest.state != "removing":
+                manifest = transition_manifest(manifest, "removing", "prepared")
+                save_manifest(target, manifest, manifest.main_home)
+            assert_deletion_tree_safe(marker.target if marker is not None else target)
+            _check_setup_record(target)
+            stop_playground_services(target, manifest)
+            require_ports_unbound(QDRANT_PORT, DASHBOARD_PORT)
+            marker = new_remove_marker(manifest)
+            save_remove_marker(target, marker)
+        action = remove_recovery_action(marker)
+        if action == "rename":
+            if not _lexists(marker.target):
+                raise PlaygroundError("home playground scomparsa prima del rename")
+            if marker.tombstone.exists():
+                raise PlaygroundError(f"tombstone già presente: {marker.tombstone}")
+            if _lexists(marker.target):
+                raw = read_manifest_candidate(marker.target)
+                main = Path(raw.get("main_home", "")) if raw.get("main_home") else Path()
+                if not main.is_absolute():
+                    raise PlaygroundError("manifest playground recovery: main_home mancante")
+                recovered_manifest = load_manifest(marker.target, main)
+                assert_deletion_tree_safe(marker.target)
+                stop_playground_services(marker.target, recovered_manifest)
+                require_ports_unbound(QDRANT_PORT, DASHBOARD_PORT)
+            os.replace(marker.target, marker.tombstone)
+            marker = replace(marker, phase="deleting")
+            save_remove_marker(target, marker)
+            action = "delete"
+        if action == "delete":
+            if marker.phase == "prepared":
+                raw = read_manifest_candidate(marker.tombstone)
+                if raw.get("id") != marker.manifest_id or not same_path(
+                    raw.get("home", ""), marker.target
+                ):
+                    raise PlaygroundError("tombstone non appartiene al marker di rimozione")
+                marker = replace(marker, phase="deleting")
+                save_remove_marker(target, marker)
+            elif marker.phase == "deleting" and _lexists(marker.tombstone / MANIFEST_NAME):
+                raw = read_manifest_candidate(marker.tombstone)
+                if raw.get("id") != marker.manifest_id:
+                    raise PlaygroundError("manifest tombstone non corrisponde al marker")
+            require_ports_unbound(QDRANT_PORT, DASHBOARD_PORT)
+            if not marker.tombstone.is_dir():
+                raise PlaygroundError(f"tombstone non è una cartella: {marker.tombstone}")
+            assert_deletion_tree_safe(marker.tombstone)
+            shutil.rmtree(marker.tombstone)
+            marker = replace(marker, phase="finalized")
+            save_remove_marker(target, marker)
+            action = "finalize"
+        if action != "finalize":
+            raise PlaygroundError(f"fase remove non riconosciuta: {action}")
+        p.reset_marker.unlink(missing_ok=True)
+        p.remove_marker.unlink(missing_ok=True)
+        return True
+
+
+def default_sample_root(plugin_dir: Path) -> Path:
+    return Path(plugin_dir) / "playground"
+
+
+def _stop_record(
+    path: Path,
+    home: Path,
+    *,
+    kind: str,
+    allowed_root: Path | str,
+    timeout: float = 15.0,
+) -> bool:
+    if not path.exists():
+        return False
+    raw = read_process_record(path)
+    pid = raw.get("pid")
+    alive = process_alive_known(pid) if isinstance(pid, int) and not isinstance(pid, bool) else None
+    if alive is False:
+        path.unlink(missing_ok=True)
+        return False
+    if alive is None:
+        raise PlaygroundError(f"{path}: processo non identificabile")
+    normalized = normalize_process_record(raw, home, kind=kind, executable=raw.get("exe") if kind == "dashboard" else None)
+    if kind == "dashboard":
+        allowed_root = raw.get("exe")
+        if not isinstance(allowed_root, str):
+            raise PlaygroundError("dashboard: eseguibile mancante")
+    with acquire_process_lease(normalized, home, allowed_root) as lease:
+        lease.terminate(signal.SIGTERM)
+        if not lease.wait(timeout):
+            lease.terminate(signal.SIGKILL)
+            if not lease.wait(5):
+                raise PlaygroundError(f"{kind} pid {lease.pid} non si è fermato")
+    path.unlink(missing_ok=True)
+    return True
+
+
+def stop_playground_qdrant(home: Path, manifest: Manifest) -> bool:
+    """Stop only the manifest-owned Qdrant using a verified process lease."""
+    qdrant_recorded = manifest.qdrant_pid.exists()
+    qdrant_stopped = _stop_record(
+        manifest.qdrant_pid,
+        manifest.home,
+        kind="qdrant",
+        allowed_root=manifest.home / "qdrant",
+    )
+    if qdrant_recorded:
+        from limet2 import qdrant
+
+        qdrant.invalidate(manifest.qdrant_url)
+    return qdrant_stopped
+
+
+def stop_playground_services(home: Path, manifest: Manifest) -> bool:
+    """Stop owned services with stable handles and no HTTP/port probe."""
+    qdrant_stopped = stop_playground_qdrant(home, manifest)
+    dashboard_stopped = _stop_record(
+        manifest.dashboard_state,
+        manifest.home,
+        kind="dashboard",
+        allowed_root=manifest.home,
+    )
+    return qdrant_stopped or dashboard_stopped
+
+
 def require_free_port(
     port: int,
     *,
@@ -1226,3 +2601,137 @@ def require_free_port(
         raise PlaygroundError(f"porta non valida: {port}")
     if not probe(port):
         raise PlaygroundError(f"porta {port} occupata da un processo estraneo")
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str):
+        self.exit(2, f"{self.prog}: opzioni non valide: {message}\n")
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = _Parser(prog="limet.py playground")
+    sub = parser.add_subparsers(dest="command", required=True)
+    init = sub.add_parser("init")
+    init.add_argument("--confirm-model-download", action="store_true")
+    sub.add_parser("reset")
+    remove = sub.add_parser("remove")
+    remove.add_argument("--yes", action="store_true")
+    return parser
+
+
+def _parse_args(args: Sequence[str]) -> argparse.Namespace:
+    try:
+        return _parser().parse_args(list(args))
+    except SystemExit as e:
+        raise PlaygroundError(f"opzioni playground non valide (codice {e.code})") from None
+
+
+def _resolve_main_home(environ: Mapping[str, str]) -> Path:
+    from limet2 import home as home_mod
+
+    target = default_home()
+    current = environ.get("LIMET2_HOME")
+    if current and same_path(current, target):
+        raw = read_manifest_candidate(target)
+        main = raw.get("main_home")
+        if not isinstance(main, str) or not Path(main).is_absolute():
+            raise PlaygroundError("manifest playground: main_home non disponibile")
+        load_manifest(target, Path(main))
+        return canonical(main)
+    if current:
+        return canonical(current)
+    return canonical(home_mod.resolve())
+
+
+def _confirm_remove(home: Path, args: argparse.Namespace) -> bool:
+    if args.yes:
+        return True
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        raise PlaygroundError(
+            "remove richiede una conferma interattiva; usa --yes solo se il consenso è esplicito"
+        )
+    answer = input(f"Rimuovere il playground {home}? Scrivi RIMUOVI: ")
+    return answer.strip() == "RIMUOVI"
+
+
+def cli_main(args: Sequence[str], cwd: Path | None = None) -> int:
+    """Public CLI entry: remove stays stdlib-only; init/reset run in the main venv."""
+    from limet2 import home as home_mod, launcher
+
+    try:
+        parsed = _parse_args(args)
+    except PlaygroundError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    target = default_home()
+    if parsed.command == "remove":
+        try:
+            if not _confirm_remove(target, parsed):
+                print("Rimozione annullata: non è stato cancellato nulla.", file=sys.stderr)
+                return 1
+            remove_playground(target, confirmed=True)
+            print(f"Playground rimosso: {target}")
+            return 0
+        except PlaygroundError as e:
+            print(f"playground remove: {e}", file=sys.stderr)
+            return 1
+    try:
+        main = _resolve_main_home(os.environ)
+        python = launcher.venv_python(home_mod.paths(main))
+        if not python.is_file():
+            raise PlaygroundError(
+                f"venv dell'installazione principale mancante: {main}; esegui il setup principale"
+            )
+        env = sanitized_environment(dict(os.environ), main)
+        env = launcher.build_env(env, home_mod.PLUGIN_DIR)
+        child = [
+            str(python),
+            "-m",
+            "limet2.playground",
+            "--internal",
+            parsed.command,
+        ]
+        if parsed.command == "init" and parsed.confirm_model_download:
+            child.append("--confirm-model-download")
+        completed = subprocess.run(child, cwd=cwd or Path.cwd(), env=env)
+        return int(completed.returncode)
+    except (PlaygroundError, launcher.LauncherError, OSError) as e:
+        print(f"playground {parsed.command}: {e}", file=sys.stderr)
+        return 1
+
+
+def internal_main(args: Sequence[str]) -> int:
+    from limet2 import home as home_mod
+
+    try:
+        parsed = _parse_args(args)
+        main = canonical(home_mod.resolve())
+        plugin = canonical(home_mod.PLUGIN_DIR)
+        samples = default_sample_root(plugin)
+        if parsed.command == "init":
+            init_playground(
+                main,
+                plugin,
+                samples,
+                confirm_model_download=bool(parsed.confirm_model_download),
+            )
+            print(f"Playground inizializzato: {default_home()}")
+            return 0
+        if parsed.command == "reset":
+            reset_playground(main, samples)
+            print(f"Playground ripristinato: {default_home()}")
+            return 0
+        if parsed.command == "remove":
+            print("remove usa il trampolino locale, non --internal", file=sys.stderr)
+            return 2
+    except PlaygroundError as e:
+        print(f"playground: {e}", file=sys.stderr)
+        return 1
+    return 2
+
+
+if __name__ == "__main__":
+    argv = list(sys.argv[1:])
+    if argv and argv[0] == "--internal":
+        raise SystemExit(internal_main(argv[1:]))
+    raise SystemExit(cli_main(argv))
