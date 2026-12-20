@@ -32,8 +32,12 @@ def layout(tmp_path: Path):
     (main).mkdir(parents=True)
     (samples / "pg-shop").mkdir(parents=True)
     (samples / "pg-lib").mkdir(parents=True)
+    (samples / "pg-shop" / "docs").mkdir()
+    (samples / "pg-lib" / "docs").mkdir()
     (samples / "pg-shop" / "README.md").write_text("# Shop\n", encoding="utf-8")
     (samples / "pg-lib" / "README.md").write_text("# Library\n", encoding="utf-8")
+    (samples / "pg-shop" / "docs" / "overview.md").write_text("# Shop docs\n", encoding="utf-8")
+    (samples / "pg-lib" / "docs" / "overview.md").write_text("# Library docs\n", encoding="utf-8")
     (plugin / "plugin.json").write_text('{"version":"0.3.0"}\n', encoding="utf-8")
     return user, main, plugin, samples
 
@@ -115,6 +119,8 @@ def test_init_isolated_config_registry_wrappers_and_idempotence(layout):
     projects = registry.load(home)
     assert set(projects) == {"pg_lib", "pg_shop"}
     assert all(Path(entry["root"]).parent == home / "workspace" for entry in projects.values())
+    assert all(entry["docs"] == ["docs"] and entry["vcs"]["enabled"] is False for entry in projects.values())
+    assert projects["pg_shop"]["linked"] == ["pg_lib"]
     assert (home / "start-playground.ps1").is_file()
     assert (home / "start-playground.sh").is_file()
     assert config.list_backups(home) == []

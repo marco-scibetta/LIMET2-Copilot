@@ -33,6 +33,7 @@ CARTELLE = [
     "plugins/limet2-copilot/com.github.copilot/agents",
     "plugins/limet2-copilot/rules",
     "plugins/limet2-copilot/skills",
+    "plugins/limet2-copilot/playground",
 ]
 SKILL = [
     "limet-new", "limet-task", "limet-test", "limet-bug", "limet-archive",
@@ -52,6 +53,12 @@ FILE = [
     "plugins/limet2-copilot/pyproject.toml",
     "plugins/limet2-copilot/uv.lock",
     "plugins/limet2-copilot/qdrant.lock",
+    "plugins/limet2-copilot/playground/README.md",
+    "plugins/limet2-copilot/playground/exercises.json",
+    "plugins/limet2-copilot/playground/exercises.schema.json",
+    "plugins/limet2-copilot/playground/report.schema.json",
+    "plugins/limet2-copilot/playground/pg-shop/README.md",
+    "plugins/limet2-copilot/playground/pg-lib/README.md",
     "tools/update_qdrant_lock.py",
     "plugins/limet2-copilot/lib/limet2/__init__.py",
     "plugins/limet2-copilot/lib/limet2/home.py",

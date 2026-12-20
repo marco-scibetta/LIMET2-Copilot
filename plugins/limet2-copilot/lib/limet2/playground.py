@@ -2032,24 +2032,40 @@ def _write_sample_registry(home: Path) -> None:
             raise PlaygroundError(f"projects.json playground non è un file regolare confinato: {registry_path}")
         registry_path.unlink()
     registry.save(home, {})
-    for folder, name in (("pg-shop", "PG Shop"), ("pg-lib", "PG Lib")):
+    entries = (
+        ("pg-lib", "PG Lib", []),
+        ("pg-shop", "PG Shop", ["pg_lib"]),
+    )
+    for folder, name, linked in entries:
         root = home / "workspace" / folder
         registry.add(
             home,
             {
                 "name": name,
                 "root": str(root),
-                "docs": [],
+                "docs": ["docs"],
+                "linked": linked,
                 "vcs": {"enabled": False},
             },
         )
     actual = registry.load(home)
     if set(actual) != {"pg_lib", "pg_shop"}:
         raise PlaygroundError("registry playground non contiene esattamente pg_shop e pg_lib")
-    for entry in actual.values():
+    expected = {
+        "pg_lib": (home / "workspace" / "pg-lib", []),
+        "pg_shop": (home / "workspace" / "pg-shop", ["pg_lib"]),
+    }
+    for slug, entry in actual.items():
         root = Path(entry["root"])
         if root.parent != home / "workspace":
             raise PlaygroundError("registry playground: root fuori da workspace")
+        expected_root, linked = expected[slug]
+        if root != expected_root:
+            raise PlaygroundError(f"registry playground: root inattesa per {slug}")
+        if entry.get("docs") != ["docs"] or entry.get("linked") != linked:
+            raise PlaygroundError(f"registry playground: docs o collegamenti inattesi per {slug}")
+        if entry.get("vcs", {}).get("enabled") is not False:
+            raise PlaygroundError(f"registry playground: VCS deve essere spento per {slug}")
 
 
 def _shell_quote(value: Path | str) -> str:

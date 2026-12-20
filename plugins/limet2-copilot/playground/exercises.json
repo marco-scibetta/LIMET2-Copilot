@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "catalog_version": "0009.1",
+  "title": "LIMET2-Copilot Playground",
+  "source_of_truth": "exercises.json",
+  "exercises": [
+    {
+      "id": "PG-01",
+      "title": "Crea l'ambiente isolato",
+      "summary": "Inizializza il playground e verifica manifest, porte e progetti registrati.",
+      "projects": ["pg_shop", "pg_lib"],
+      "scenarios": [{"id": "SCN-001", "type": "N"}],
+      "use_cases": ["UC-22"],
+      "requirements": ["RF-52", "DOC-10"],
+      "prerequisites": [
+        "Plugin installato e setup principale completato.",
+        "Le porte 6434 e 8788 libere.",
+        "I comandi che seguono usano il percorso di installazione standard Copilot; se il plugin è installato da un'altra sorgente, sostituire solo il prefisso installato."
+      ],
+      "steps": [
+        {
+          "action": "Esegui l'inizializzazione dal terminale principale.",
+          "commands": {
+            "powershell": "uv run --no-project --quiet --python 3.12 \"$HOME\\.copilot\\installed-plugins\\limet2-marketplace\\limet2-copilot\\scripts\\limet.py\" playground init",
+            "bash": "uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py\" playground init"
+          }
+        },
+        {
+          "action": "Apri il launcher generato per una sessione Copilot isolata.",
+          "commands": {
+            "powershell": "& \"$HOME\\.limet2-copilot-playground\\start-playground.ps1\"",
+            "bash": "\"$HOME/.limet2-copilot-playground/start-playground.sh\""
+          }
+        },
+        {
+          "action": "Nella sessione Copilot del playground avvia la dashboard sulla porta 8788.",
+          "copilot": "/limet2-copilot:limet-dashboard",
+          "dashboard_path": "#/"
+        }
+      ],
+      "expected": {
+        "summary": "Il manifest è ready e il registry contiene soltanto pg_shop e pg_lib.",
+        "example": "Playground inizializzato: ~/.limet2-copilot-playground"
+      },
+      "verify": [
+        "Il manifest contiene general state ready, Qdrant 6434 e dashboard 8788.",
+        "Il registro usa docs/ per entrambi i progetti, VCS spento e pg_shop collegato a pg_lib."
+      ],
+      "restore": [
+        "Dal terminale della sessione playground esegui `uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py\" playground reset`; PG-06 esegue la rimozione finale."
+      ],
+      "common_errors": [
+        {
+          "symptom": "Una porta risulta occupata.",
+          "remedy": "Chiudi il processo estraneo; init non termina e non riusa un listener non proprio."
+        }
+      ],
+      "estimated_minutes": 8
+    },
+    {
+      "id": "PG-02",
+      "title": "Indicizza e ispeziona PG Shop",
+      "summary": "Crea l'indice di pg_shop e verifica conteggio e sorgenti.",
+      "projects": ["pg_shop"],
+      "scenarios": [{"id": "SCN-002", "type": "N"}],
+      "use_cases": ["UC-10", "UC-22"],
+      "requirements": ["RF-52", "DOC-10"],
+      "prerequisites": ["PG-01 completato.", "Ollama raggiungibile con il modello configurato."],
+      "steps": [
+        {
+          "action": "Indicizza il progetto.",
+          "commands": {
+            "powershell": "uv run --no-project --quiet --python 3.12 \"$HOME\\.copilot\\installed-plugins\\limet2-marketplace\\limet2-copilot\\scripts\\limet.py\" reindex --project pg_shop --mode force",
+            "bash": "uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py\" reindex --project pg_shop --mode force"
+          }
+        },
+        {
+          "action": "Apri lo stato dei progetti nella dashboard.",
+          "dashboard_path": "#/"
+        },
+        {
+          "action": "Conta i chunk e apri le sorgenti.",
+          "commands": {
+            "powershell": "uv run --no-project --quiet --python 3.12 \"$HOME\\.copilot\\installed-plugins\\limet2-marketplace\\limet2-copilot\\scripts\\cerebro.py\" count pg_shop --json",
+            "bash": "uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/cerebro.py\" count pg_shop --json"
+          },
+          "dashboard_path": "#/integrazioni"
+        }
+      ],
+      "expected": {
+        "summary": "I documenti di docs/ compaiono nelle sorgenti e il conteggio è maggiore di zero.",
+        "example": "{ \"project\": \"pg_shop\", \"points\": 3 }"
+      },
+      "verify": [
+        "Le sorgenti includono docs/catalogo.md, docs/overview.md e docs/resi.md.",
+        "Un secondo re-index incrementale completa senza ricalcolare file invariati."
+      ],
+      "restore": ["Nella sessione playground esegui il comando limet.py documentato in PG-04 per ripristinare il baseline."],
+      "common_errors": [
+        {
+          "symptom": "Ollama non raggiungibile.",
+          "remedy": "Avvia Ollama; il playground usa il modello già configurato e non usa un servizio Qdrant esterno."
+        }
+      ],
+      "estimated_minutes": 10
+    },
+    {
+      "id": "PG-03",
+      "title": "Cerca tra progetti collegati",
+      "summary": "Cerca da pg_shop includendo pg_lib come progetto collegato.",
+      "projects": ["pg_shop", "pg_lib"],
+      "scenarios": [{"id": "SCN-003", "type": "T"}],
+      "use_cases": ["UC-10", "UC-22"],
+      "requirements": ["RF-50", "RF-52"],
+      "prerequisites": ["PG-02 completato.", "Anche pg_lib indicizzato con gli stessi comandi."],
+      "steps": [
+        {
+          "action": "Indicizza il progetto collegato.",
+          "commands": {
+            "powershell": "uv run --no-project --quiet --python 3.12 \"$HOME\\.copilot\\installed-plugins\\limet2-marketplace\\limet2-copilot\\scripts\\limet.py\" reindex --project pg_lib --mode force",
+            "bash": "uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py\" reindex --project pg_lib --mode force"
+          }
+        },
+        {
+          "action": "Cerca una regola comune tra reso e prestito.",
+          "commands": {
+            "powershell": "uv run --no-project --quiet --python 3.12 \"$HOME\\.copilot\\installed-plugins\\limet2-marketplace\\limet2-copilot\\scripts\\cerebro.py\" search pg_shop \"Come si gestisce la restituzione?\" --limit 5",
+            "bash": "uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/cerebro.py\" search pg_shop \"Come si gestisce la restituzione?\" --limit 5"
+          },
+          "dashboard_path": "#/cerca"
+        }
+      ],
+      "expected": {
+        "summary": "La ricerca riporta risultati di pg_shop e pg_lib con progetto e sorgente.",
+        "example": "[0.8] pg_lib: docs/prestiti.md"
+      },
+      "verify": [
+        "I risultati includono almeno una fonte di pg_lib.",
+        "--no-linked esclude i risultati del progetto collegato."
+      ],
+      "restore": ["Nella sessione playground esegui il comando di reset documentato in PG-04."],
+      "common_errors": [
+        {
+          "symptom": "Appare solo pg_shop.",
+          "remedy": "Verifica che pg_shop abbia linked=pg_lib e che pg_lib sia stato indicizzato."
+        }
+      ],
+      "estimated_minutes": 12
+    },
+    {
+      "id": "PG-04",
+      "title": "Modifica un documento e ripristina",
+      "summary": "Osserva una modifica indicizzata, poi verifica che reset ripristini baseline e indice.",
+      "projects": ["pg_shop"],
+      "scenarios": [{"id": "SCN-004", "type": "R"}],
+      "use_cases": ["UC-10", "UC-22"],
+      "requirements": ["DOC-11", "RF-52"],
+      "prerequisites": ["PG-02 completato."],
+      "steps": [
+        {
+          "action": "Aggiungi una riga temporanea a docs/resi.md."
+        },
+        {
+          "action": "Esegui re-index incrementale.",
+          "commands": {
+            "powershell": "uv run --no-project --quiet --python 3.12 \"$HOME\\.copilot\\installed-plugins\\limet2-marketplace\\limet2-copilot\\scripts\\limet.py\" reindex --project pg_shop --mode incremental",
+            "bash": "uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py\" reindex --project pg_shop --mode incremental"
+          }
+        },
+        {
+          "action": "Ripristina il playground dal terminale principale.",
+          "commands": {
+            "powershell": "uv run --no-project --quiet --python 3.12 \"$HOME\\.copilot\\installed-plugins\\limet2-marketplace\\limet2-copilot\\scripts\\limet.py\" playground reset",
+            "bash": "uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py\" playground reset"
+          }
+        }
+      ],
+      "expected": {
+        "summary": "La riga temporanea scompare, il progetto torna al baseline e Qdrant/dashboard restano fermi.",
+        "example": "Playground ripristinato: ~/.limet2-copilot-playground"
+      },
+      "verify": [
+        "docs/resi.md coincide nuovamente con il contenuto del pacchetto.",
+        "Il launcher usa una generation nuova.",
+        "Un secondo reset non modifica file campione o registry salvo timestamp."
+      ],
+      "restore": ["Il reset è il ripristino dell'esercizio."],
+      "common_errors": [
+        {
+          "symptom": "Reset rifiuta l'operazione.",
+          "remedy": "Chiudi la sessione che sta usando il listener oppure termina il job indicato; non forzare la cancellazione."
+        }
+      ],
+      "estimated_minutes": 10
+    },
+    {
+      "id": "PG-05",
+      "title": "Prova una impostazione protetta",
+      "summary": "Verifica che la dashboard non possa redirigere Qdrant fuori dal playground.",
+      "projects": ["pg_shop"],
+      "scenarios": [{"id": "SCN-005", "type": "E"}],
+      "use_cases": ["UC-09", "UC-22"],
+      "requirements": ["RF-47", "RF-52", "SP-05"],
+      "prerequisites": ["PG-01 completato.", "Dashboard del playground avviata sulla porta 8788."],
+      "steps": [
+        {
+          "action": "Apri Impostazioni > Infrastruttura.",
+          "dashboard_path": "#/impostazioni/infrastruttura"
+        },
+        {
+          "action": "Tenta di cambiare infra.qdrant.url alla porta 6433.",
+          "dashboard_path": "#/impostazioni/infrastruttura"
+        }
+      ],
+      "expected": {
+        "summary": "Il campo è in sola lettura nell'interfaccia; la configurazione effettiva resta su 6434.",
+        "example": "infra.qdrant.url: sola lettura"
+      },
+      "verify": [
+        "La configurazione effettiva resta http://127.0.0.1:6434.",
+        "La pagina non offre né salva un valore diverso per infra.qdrant.url."
+      ],
+      "restore": ["Nessuna mutazione autorizzata è attesa; in caso di dubbio esegui playground reset."],
+      "common_errors": [
+        {
+          "symptom": "Il campo compare modificabile.",
+          "remedy": "Verifica di aver avviato la dashboard tramite il launcher del playground, non con il LIMET2_HOME principale."
+        }
+      ],
+      "estimated_minutes": 5
+    },
+    {
+      "id": "PG-06",
+      "title": "Rimuovi il playground",
+      "summary": "Conferma la rimozione, verifica tombstone recovery e assenza di state residui.",
+      "projects": ["pg_shop", "pg_lib"],
+      "scenarios": [{"id": "SCN-006", "type": "R"}],
+      "use_cases": ["UC-22"],
+      "requirements": ["RF-52", "DOC-11", "SP-08"],
+      "prerequisites": ["PG-01 concluso.", "Aver fermato la dashboard e chiuso i job attivi."],
+      "steps": [
+        {
+          "action": "Rimuovi il playground con conferma esplicita.",
+          "commands": {
+            "powershell": "uv run --no-project --quiet --python 3.12 \"$HOME\\.copilot\\installed-plugins\\limet2-marketplace\\limet2-copilot\\scripts\\limet.py\" playground remove",
+            "bash": "uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py\" playground remove"
+          }
+        },
+        {
+          "action": "Verifica che target, tombstone, marker e lock non esistano più."
+        }
+      ],
+      "expected": {
+        "summary": "La cartella dedicata è cancellata e l'installazione principale è invariata.",
+        "example": "Playground rimosso: ~/.limet2-copilot-playground"
+      },
+      "verify": [
+        "La cartella ~/.limet2-copilot-playground non esiste.",
+        "Non esistono marker removing/resetting o lock sibling.",
+        "La cartella dati principale non è cambiata."
+      ],
+      "restore": ["Per riprendere gli esercizi, esegui nuovamente PG-01."],
+      "common_errors": [
+        {
+          "symptom": "Una porta o un job resta attivo.",
+          "remedy": "Attendi il job o ferma la dashboard del playground; remove non forza processi estranei."
+        }
+      ],
+      "estimated_minutes": 5
+    }
+  ]
+}

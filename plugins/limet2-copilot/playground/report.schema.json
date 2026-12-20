@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://limet2-copilot.invalid/schema/playground-report-1.json",
+  "title": "LIMET2-Copilot playground acceptance report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_version",
+    "plugin_version",
+    "copilot_cli_version",
+    "generated_at",
+    "manifest_id",
+    "results",
+    "reset",
+    "isolation"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "catalog_version": {"const": "0009.1"},
+    "plugin_version": {"type": "string", "minLength": 1},
+    "copilot_cli_version": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "manifest_id": {"type": "string", "minLength": 1},
+    "results": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "allOf": [
+        {"contains": {"properties": {"exercise_id": {"const": "PG-01"}}, "required": ["exercise_id"]}},
+        {"contains": {"properties": {"exercise_id": {"const": "PG-02"}}, "required": ["exercise_id"]}},
+        {"contains": {"properties": {"exercise_id": {"const": "PG-03"}}, "required": ["exercise_id"]}},
+        {"contains": {"properties": {"exercise_id": {"const": "PG-04"}}, "required": ["exercise_id"]}},
+        {"contains": {"properties": {"exercise_id": {"const": "PG-05"}}, "required": ["exercise_id"]}},
+        {"contains": {"properties": {"exercise_id": {"const": "PG-06"}}, "required": ["exercise_id"]}}
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["exercise_id", "status", "started_at", "completed_at", "duration_seconds", "evidence", "notes"],
+        "properties": {
+          "exercise_id": {"enum": ["PG-01", "PG-02", "PG-03", "PG-04", "PG-05", "PG-06"]},
+          "status": {"enum": ["passed", "failed", "skipped"]},
+          "started_at": {"type": "string", "format": "date-time"},
+          "completed_at": {"type": "string", "format": "date-time"},
+          "duration_seconds": {"type": "integer", "minimum": 0},
+          "evidence": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "minItems": 1
+          },
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "reset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["performed", "same_as_baseline", "consecutive_resets", "evidence"],
+      "properties": {
+        "performed": {"const": true},
+        "same_as_baseline": {"type": "boolean"},
+        "consecutive_resets": {"type": "integer", "minimum": 2},
+        "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["external_collections_unchanged", "before", "after", "evidence"],
+      "properties": {
+        "external_collections_unchanged": {"type": "boolean"},
+        "before": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "after": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
+      }
+    }
+  }
+}

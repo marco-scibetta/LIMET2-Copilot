@@ -8,6 +8,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 - The doctor warns (read-only) when LIMET2 (previous version) is also active in the project: enabled plugin, MCP servers with the same names, or its instruction block.
 - Playground safety primitives now validate its manifest, isolated paths, external lock/recovery marker, process ownership and fixed ports before any lifecycle action.
+- The playground package now includes complete PG Shop/PG Lib documentation, linked sample projects, a versioned PG exercise catalog and an acceptance-report schema below the 1 MiB packaging budget.
 - Playground lifecycle now supports isolated init/reset/remove, sanitized incarnation-bound Copilot launchers, stable process leases, explicit Ollama model-download consent and serialized service/contact gates across jobs and Qdrant reads. Manifest-owned Qdrant and dashboard settings cannot be redirected to the main installation, and the CLI keeps `remove` available without the playground venv.
 - Dashboard shutdown on Linux no longer treats an exited zombie PID as a live process; the state is cleared only after the stable lease reports termination and the port is released.
 

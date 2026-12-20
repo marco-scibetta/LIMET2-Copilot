@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://limet2-copilot.invalid/schema/playground-exercises-1.json",
+  "title": "LIMET2-Copilot playground exercise catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalog_version", "title", "source_of_truth", "exercises"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "catalog_version": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "source_of_truth": {"const": "exercises.json"},
+    "exercises": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/exercise"}
+    }
+  },
+  "$defs": {
+    "nonEmptyStrings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^SCN-[0-9]{3}$"},
+        "type": {"enum": ["N", "E", "R", "T"]}
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action"],
+      "properties": {
+        "action": {"type": "string", "minLength": 1},
+        "copilot": {
+          "type": "string",
+          "pattern": "^/limet2-copilot:"
+        },
+        "commands": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["powershell", "bash"],
+          "properties": {
+            "powershell": {"type": "string", "minLength": 1},
+            "bash": {"type": "string", "minLength": 1}
+          }
+        },
+        "dashboard_path": {"type": "string", "pattern": "^#/"}
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "projects",
+        "scenarios",
+        "use_cases",
+        "requirements",
+        "prerequisites",
+        "steps",
+        "expected",
+        "verify",
+        "restore",
+        "common_errors",
+        "estimated_minutes"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^PG-[0-9]{2}$"},
+        "title": {"type": "string", "minLength": 1},
+        "summary": {"type": "string", "minLength": 1},
+        "projects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"enum": ["pg_shop", "pg_lib"]},
+          "uniqueItems": true
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/scenario"}
+        },
+        "use_cases": {"$ref": "#/$defs/nonEmptyStrings"},
+        "requirements": {"$ref": "#/$defs/nonEmptyStrings"},
+        "prerequisites": {"$ref": "#/$defs/nonEmptyStrings"},
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/step"}
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["summary", "example"],
+          "properties": {
+            "summary": {"type": "string", "minLength": 1},
+            "example": {"type": "string", "minLength": 1}
+          }
+        },
+        "verify": {"$ref": "#/$defs/nonEmptyStrings"},
+        "restore": {"$ref": "#/$defs/nonEmptyStrings"},
+        "common_errors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["symptom", "remedy"],
+            "properties": {
+              "symptom": {"type": "string", "minLength": 1},
+              "remedy": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "estimated_minutes": {"type": "integer", "minimum": 1, "maximum": 240}
+      }
+    }
+  }
+}
