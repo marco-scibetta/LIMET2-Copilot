@@ -464,6 +464,26 @@ def test_process_alive_processo_terminato():
     assert qdrant_ctl.process_alive(figlio.pid) is False
 
 
+@pytest.mark.skipif(os.name == "nt", reason="solo POSIX: /proc e zombie")
+def test_process_alive_non_conta_uno_zombie():
+    import subprocess
+    import time
+
+    figlio = subprocess.Popen([sys.executable, "-c", "pass"])
+    try:
+        deadline = time.monotonic() + 5.0
+        state = None
+        while time.monotonic() < deadline:
+            state = qdrant_ctl._proc_state(figlio.pid)
+            if state == "Z":
+                break
+            time.sleep(0.02)
+        assert state == "Z"
+        assert qdrant_ctl.process_alive(figlio.pid) is False
+    finally:
+        figlio.wait()
+
+
 @pytest.mark.skipif(os.name == "nt", reason="solo POSIX: os.kill(pid, 0)")
 def test_process_alive_processo_di_un_altro_utente():
     if os.geteuid() == 0:

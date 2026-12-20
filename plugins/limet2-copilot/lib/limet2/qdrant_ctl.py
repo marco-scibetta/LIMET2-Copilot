@@ -215,6 +215,16 @@ def _process_exe(pid: int) -> str | None:
     return _process_exe_windows(pid) if os.name == "nt" else _process_exe_posix(pid)
 
 
+def _proc_state(pid: int) -> str | None:
+    """Linux process state from /proc, or None when the information is unavailable."""
+    try:
+        text = Path(f"/proc/{pid}/stat").read_text(encoding="ascii")
+        tail = text.rsplit(")", 1)[1].lstrip()
+        return tail[0] if tail else None
+    except (OSError, UnicodeError, IndexError):
+        return None
+
+
 def process_alive(pid: int) -> bool:
     """True if a process with this pid runs (used for stale lock detection)."""
     if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
@@ -229,7 +239,7 @@ def process_alive(pid: int) -> bool:
         return True
     except OSError:
         return False
-    return True
+    return _proc_state(pid) not in {"Z", "X"}
 
 
 def _same_exe(a: str, b: str) -> bool:
