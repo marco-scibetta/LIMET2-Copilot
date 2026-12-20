@@ -7,6 +7,7 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 ### Added
 
 - The doctor warns (read-only) when LIMET2 (previous version) is also active in the project: enabled plugin, MCP servers with the same names, or its instruction block.
+- Playground safety primitives now validate its manifest, isolated paths, external lock/recovery marker, process ownership and fixed ports before any lifecycle action.
 
 ### Changed
 
