@@ -45,7 +45,7 @@ jobs:
           mkdir -p _site/assets/fonts _site/assets/img
           cp "$src/index-EN.html" _site/index.html
           cp "$src"/assets/fonts/*.woff2 "$src"/assets/fonts/LICENSE-*.txt _site/assets/fonts/
-          cp "$src/assets/img/dashboard.png" "$src/assets/img/limet-logo.svg" "$src/assets/img/limet-cover-EN.png" _site/assets/img/
+          cp "$src/assets/img/dashboard-EN.png" "$src/assets/img/limet-logo.svg" "$src/assets/img/limet-cover-EN.png" _site/assets/img/
           cp "$src/assets/LICENSE-presentation-chef.txt" _site/assets/
           # Ogni percorso assets/... citato dalla pagina deve esistere nel sito.
           grep -o 'assets/[A-Za-z0-9._/-]*' _site/index.html | sed 's/[.]*$//' | sort -u | while read -r f; do
