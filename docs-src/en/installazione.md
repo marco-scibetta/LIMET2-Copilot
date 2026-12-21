@@ -110,7 +110,7 @@ For every connected database use a role that can only read. The plugin checks st
 To stay on a specific version, add the marketplace with the tag (`#vX.Y.Z`):
 
 ```text
-copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.3.0
+copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v1.0.0
 copilot plugin install limet2-copilot@limet2-marketplace
 ```
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "limet2-copilot",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "description": "LIMET workflow for GitHub Copilot CLI with integrated CEREBRO, Graphify and DB tools",
   "author": { "name": "Marco Scibetta" },
   "repository": "https://github.com/marco-scibetta/LIMET2-Copilot",

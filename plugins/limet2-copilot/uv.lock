@@ -576,7 +576,7 @@ wheels = [
 
 [[package]]
 name = "limet2-copilot"
-version = "0.3.0"
+version = "1.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "beautifulsoup4" },

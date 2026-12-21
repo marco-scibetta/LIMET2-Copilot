@@ -1,5 +1,12 @@
 # Note di rilascio
 
+## 1.0.0 {#v1-0-0}
+
+- Prima release stabile del plugin: ciclo LIMET, dashboard, MCP CEREBRO/Graphify/DB, hook e guardrail.
+- Manuale e guide completi in italiano e inglese, con Playground isolato e sei esercizi PG.
+- Packaging, installazione/aggiornamento/disinstallazione, integrazione VS Code e CI Windows/Ubuntu verificati.
+- Configurazione e formati dei documenti di ciclo congelati per la linea 1.x; le scritture GitHub/GitLab restano opt-in e confermate.
+
 ## 0.3.0 {#v0-3-0}
 
 - Dashboard locale con Home, Nuovo, Cerca, Artefatti, Integrazioni, Operazioni e Impostazioni (vedi [Dashboard](dashboard.md#navigazione)).
@@ -16,5 +23,5 @@ Il flusso di lavoro LIMET: riga di comando (`status`, `run-tests`, `pr`, `doctor
 Le fondamenta: installazione e setup (Python privato, Qdrant, Ollama), server MCP `cerebro`, `db` e `graphify`, e hook. Vedi [Installazione](installazione.md#setup).
 
 ::: note
-Le versioni 0.x sono pre-release: formati e configurazione possono ancora cambiare. La 1.0.0 arriverà quando saranno stabili. L'elenco completo è nel file `CHANGELOG.md` del repository.
+Le versioni 0.x restano pre-release storiche. Dalla 1.0.0 il ciclo, i formati dei documenti e la configurazione seguono la compatibilità stabile della linea 1.x. L'elenco completo è nel file `CHANGELOG.md` del repository.
 :::

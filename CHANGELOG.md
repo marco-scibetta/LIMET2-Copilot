@@ -4,6 +4,11 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21 (stable release)
+
+First stable release. The documented LIMET cycle, configuration layout and supported
+Windows/Ubuntu workflow are now considered stable.
+
 ### Added
 
 - The doctor warns (read-only) when LIMET2 (previous version) is also active in the project: enabled plugin, MCP servers with the same names, or its instruction block.

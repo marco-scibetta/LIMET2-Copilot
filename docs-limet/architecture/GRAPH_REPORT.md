@@ -4,7 +4,7 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 6383 nodes · 12308 edges · 368 communities (357 shown, 11 thin omitted)
+- 6383 nodes · 12308 edges · 360 communities (350 shown, 10 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 264 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
@@ -71,7 +71,7 @@
 - EmbedError
 - test_rules.py
 - QdrantError
-- Passo
+- Ctx
 - test_home.py
 - registry.py
 - read_text
@@ -108,7 +108,7 @@
 - test_fake_ollama.py
 - test_templates.py
 - home.py
-- Ctx
+- python_venv
 - QdrantTestClient
 - test_agents.py
 - test_marcatori.py
@@ -217,7 +217,7 @@
 - VcsSettings
 - test_launch.py
 - shellui.ts
-- Infra
+- _opener
 - test_dashboard_package.py
 - VcsError
 - chunk
@@ -248,13 +248,13 @@
 - test_dashboard_jobs.py
 - test_vcs_doctor.py
 - Diagnostics {#diagnostica}
-- Riferimento comandi
+- it/repository-remoti.md
 - Diagnostica {#diagnostica}
 - Manifest
 - Playground.tsx
 - _is_reparse
 - GitLab
-- Il ciclo {#ciclo}
+- it/workflow.md
 - compilerOptions
 - build_server
 - GitHub
@@ -263,7 +263,7 @@
 - Project {#progetto}
 - The cycle {#ciclo}
 - Progetto {#progetto}
-- CEREBRO e Graphify
+- it/manuale/index.md
 - properties
 - properties
 - items
@@ -281,9 +281,10 @@
 - test_dashboard_dist.py
 - Infrastructure {#infrastruttura}
 - Installation
+- it/impostazioni.md
 - Infrastruttura {#infrastruttura}
 - Installazione
-- Concetti e glossario
+- it/panoramica.md
 - $defs
 - expected
 - Sim
@@ -325,7 +326,6 @@
 - cli_main
 - enum
 - reset
-- Manuale d'uso
 - Settings
 - Remote GitHub and GitLab repositories
 - Command quick reference
@@ -336,7 +336,6 @@
 - Riferimento rapido dei comandi
 - Primo avvio
 - ambiente_figli
-- Panoramica
 - headers
 - test_probe_0005.py
 - docs.js
@@ -353,12 +352,6 @@
 - PG Shop
 - VS Code
 - playground/README.md
-- Repository remoti
-- Playground
-- Note di rilascio
-- estimated_minutes
-- VS Code
-- _run
 
 ## God Nodes (most connected - your core abstractions)
 1. `PlaygroundError` - 66 edges
@@ -387,7 +380,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (368 total, 11 thin omitted)
+## Communities (360 total, 10 thin omitted)
 
 ### Community 0 - "test_setup_ollama_config.py"
 Cohesion: 0.05
@@ -426,8 +419,8 @@ Cohesion: 0.04
 Nodes (46): name, additionalProperties, type, additionalProperties, properties, type, description, type (+38 more)
 
 ### Community 9 - "doctor.py"
-Cohesion: 0.13
-Nodes (44): Check, check_coexistence(), check_config(), check_data_dir(), check_db(), check_graphify(), check_instructions(), check_ollama() (+36 more)
+Cohesion: 0.12
+Nodes (46): Check, check_coexistence(), check_config(), check_data_dir(), check_db(), check_graphify(), check_instructions(), check_ollama() (+38 more)
 
 ### Community 10 - "ingest.py"
 Cohesion: 0.13
@@ -510,8 +503,8 @@ Cohesion: 0.13
 Nodes (17): Config, Effective values and where each one comes from (``default``, ``file`` or…, _limit(), _no_index(), Any, Client, Embedder, _qdrant_message() (+9 more)
 
 ### Community 31 - "setup.py"
-Cohesion: 0.11
-Nodes (32): analizza(), _cancella_home(), _conferme(), _controlla_purge(), disinstalla(), _e_collegamento(), esegui_passi(), _ferma_qdrant() (+24 more)
+Cohesion: 0.13
+Nodes (28): analizza(), _cancella_home(), _conferme(), _controlla_purge(), disinstalla(), _e_collegamento(), esegui_passi(), _ferma_qdrant() (+20 more)
 
 ### Community 32 - "test_mcp_rpc.py"
 Cohesion: 0.11
@@ -542,8 +535,8 @@ Cohesion: 0.15
 Nodes (22): ambiente(), esegui(), FakeCtl, fixture, Lazy start of the managed Qdrant (T21: U76…U81, CS-05, DC-07). A fake…, The loser's start fails, but the winner's process answers /readyz: no error., With the real ``qdrant_ctl`` a foreign process on the port is neither reused…, Stands in for ``qdrant_ctl``: records the calls and decides what they return. (+14 more)
 
 ### Community 39 - "S9Qdrant"
-Cohesion: 0.26
-Nodes (5): _PianoSync, One snapshot per collection [DEDOTTO: API snapshot per collection]. Returns…, The new Qdrant did not start: remove it and restart the old one if it was…, S5Qdrant, S9Qdrant
+Cohesion: 0.14
+Nodes (11): Infra, _Piano, _PianoSync, One snapshot per collection [DEDOTTO: API snapshot per collection]. Returns…, The new Qdrant did not start: remove it and restart the old one if it was…, Qdrant and dashboard settings as setup sees them (option, LIMET2_* variable,…, URL of Qdrant: always local when managed, the configured one (or the default)…, ``qdrant/config.yaml``: local only, no telemetry, no API key (DEC-45), data… (+3 more)
 
 ### Community 40 - "qdrant.py"
 Cohesion: 0.17
@@ -558,8 +551,8 @@ Cohesion: 0.17
 Nodes (23): apply_queue(), enqueue(), _entries(), extract(), make_row(), on_post_tool_use(), on_session_start(), project_root() (+15 more)
 
 ### Community 43 - "test_instructions.py"
-Cohesion: 0.15
-Nodes (18): Return the block, markers included, with ``\\n`` line ends and no trailing…, render_block(), limet(), fixture, parametrize, Tests of the instruction blocks (CL-10; T49, U401…U412)., test_u401_il_blocco_e_tra_marcatori_e_nomina_i_tool_mcp(), test_u402_il_blocco_non_contiene_comandi_o_nomi_obsoleti() (+10 more)
+Cohesion: 0.12
+Nodes (22): Return the block, markers included, with ``\\n`` line ends and no trailing…, render_block(), limet(), fixture, parametrize, Tests of the instruction blocks (CL-10; T49, U401…U412)., test_u401_il_blocco_e_tra_marcatori_e_nomina_i_tool_mcp(), test_u402_il_blocco_non_contiene_comandi_o_nomi_obsoleti() (+14 more)
 
 ### Community 44 - "test_status.py"
 Cohesion: 0.14
@@ -613,9 +606,9 @@ Nodes (18): The rules as the bullet list used in the block and in ``rules/limet-
 Cohesion: 0.20
 Nodes (10): Exception, QdrantError, A Qdrant failure. ``status`` is the HTTP status, or ``None`` for network errors., porta_chiusa(), Connection refused is not retried: no waits, one attempt., test_400_senza_retry(), test_404_senza_retry(), test_attese_di_ritentativo() (+2 more)
 
-### Community 57 - "Passo"
-Cohesion: 0.17
-Nodes (9): _coda(), _con_dipendenza(), passi_per_modo(), Passo, R1Ambiente, Fresh step objects for ``--sync`` and ``--repair``; ``--check`` and the default…, S2Cartelle, S3Venv (+1 more)
+### Community 57 - "Ctx"
+Cohesion: 0.11
+Nodes (17): _coda(), _con_dipendenza(), Ctx, passi_per_modo(), Passo, R1Ambiente, R2Binario, Run the full doctor with the venv interpreter. Returns the report lines and its… (+9 more)
 
 ### Community 58 - "test_home.py"
 Cohesion: 0.10
@@ -674,8 +667,8 @@ Cohesion: 0.09
 Nodes (40): ApiError, ApiFailure, Client, createClient(), call(), describeFailure(), Fetcher, KeyValueStore (+32 more)
 
 ### Community 72 - "Esito"
-Cohesion: 0.17
-Nodes (11): Esito, _json_o_nulla(), _nome_completo(), R2Binario, Ollama is always contacted on 127.0.0.1 even if the user wrote ``localhost``…, Names of the installed models; None if nothing answers; an Esito if the answer…, Ollama does not answer. Returns the outcome to stop with, or None if it was…, (asset, binary, status) or an ``Esito`` when there is nothing to verify or it… (+3 more)
+Cohesion: 0.24
+Nodes (9): Esito, _json_o_nulla(), _nome_completo(), Ollama is always contacted on 127.0.0.1 even if the user wrote ``localhost``…, Names of the installed models; None if nothing answers; an Esito if the answer…, Ollama does not answer. Returns the outcome to stop with, or None if it was…, S6Ollama, _url_ollama() (+1 more)
 
 ### Community 73 - "test_db_postgres.py"
 Cohesion: 0.18
@@ -702,8 +695,8 @@ Cohesion: 0.14
 Nodes (6): amb(), Ambiente, Client, fixture, Path, senza_attese()
 
 ### Community 79 - "write"
-Cohesion: 0.14
-Nodes (19): apply(), InstructionsError, main(), _newline(), Exception, Path, Instruction blocks for the agent targets (CL-10; RF-26). ``limet.py…, Write the block for ``target`` under ``root``; return the file and whether it… (+11 more)
+Cohesion: 0.19
+Nodes (15): apply(), InstructionsError, main(), _newline(), Exception, Path, Instruction blocks for the agent targets (CL-10; RF-26). ``limet.py…, Write the block for ``target`` under ``root``; return the file and whether it… (+7 more)
 
 ### Community 80 - "Plan — [Feature / bug fix name]"
 Cohesion: 0.12
@@ -761,9 +754,9 @@ Nodes (12): headings(), normalize(), path_of(), parametrize, Path, Tests of the 
 Cohesion: 0.15
 Nodes (14): venv_graphify_mcp(), ensure_dirs(), HomeError, HomePaths, _is_inside(), Exception, Path, Resolution and layout of LIMET2_HOME, the folder that holds all user state… (+6 more)
 
-### Community 94 - "Ctx"
-Cohesion: 0.21
-Nodes (11): Ctx, graphify_mcp_venv(), impronta_lock(), leggi_marcatore(), _percorso_venv(), python_venv(), Run ``limet2.config`` with the venv interpreter: the schema stays in one place…, Run the full doctor with the venv interpreter. Returns the report lines and its… (+3 more)
+### Community 94 - "python_venv"
+Cohesion: 0.26
+Nodes (6): impronta_lock(), leggi_marcatore(), python_venv(), Run ``limet2.config`` with the venv interpreter: the schema stays in one place…, Risultato, S7Configurazione
 
 ### Community 95 - "QdrantTestClient"
 Cohesion: 0.24
@@ -1185,9 +1178,9 @@ Nodes (20): parametrize, T70 - `dashboard` command: start, reuse, stop (U609…U
 Cohesion: 0.13
 Nodes (21): Level, Icon(), IconDef, IconName, ICONS, Tile, Chip, dismissToast() (+13 more)
 
-### Community 203 - "Infra"
-Cohesion: 0.16
-Nodes (9): Infra, _Piano, Qdrant and dashboard settings as setup sees them (option, LIMET2_* variable,…, URL of Qdrant: always local when managed, the configured one (or the default)…, True if the port is held by the Qdrant started by the plugin (a re-run is…, ``qdrant/config.yaml``: local only, no telemetry, no API key (DEC-45), data…, S1Prerequisiti, testo_config_qdrant() (+1 more)
+### Community 203 - "_opener"
+Cohesion: 0.33
+Nodes (6): _opener(), URL opener: the proxy settings of the user, except for loopback addresses…, HTTP request to a local or external service. None if the service does not…, ``POST /api/pull`` streaming [OLL]. Calls ``avanza`` per event; returns None on…, richiesta_http(), scarica_modello()
 
 ### Community 204 - "test_dashboard_package.py"
 Cohesion: 0.12
@@ -1234,8 +1227,8 @@ Cohesion: 0.21
 Nodes (24): add_project(), browse(), change_project(), _chunks(), delete_project(), _drives(), effective_infra(), _home() (+16 more)
 
 ### Community 239 - "properties"
-Cohesion: 0.11
-Nodes (24): minItems, type, properties, properties, $ref, common_errors, prerequisites, requirements (+16 more)
+Cohesion: 0.10
+Nodes (25): minItems, type, maximum, minimum, type, properties, properties, $ref (+17 more)
 
 ### Community 240 - "test_dashboard_system.py"
 Cohesion: 0.12
@@ -1293,9 +1286,9 @@ Nodes (19): api(), ctx(), entry_for(), git(), fixture, T101 - doctor check, dash
 Cohesion: 0.10
 Nodes (20): Agent instructions {#check-agent-instructions}, CEREBRO search {#check-cerebro-search}, Coexistence {#check-coexistence}, Configuration {#check-configuration}, Data folder {#check-data-folder}, Database {#check-database}, Diagnostics {#diagnostica}, File .env {#check-file-env} (+12 more)
 
-### Community 254 - "Riferimento comandi"
-Cohesion: 0.33
-Nodes (6): Agenti {#agenti}, CLI `limet.py` {#cli}, Hook {#hook}, Regole R1…R9 {#regole}, Riferimento comandi, Skill {#skill}
+### Community 254 - "it/repository-remoti.md"
+Cohesion: 0.11
+Nodes (15): 0.1.0 {#v0-1-0}, 0.2.0 {#v0-2-0}, 0.3.0 {#v0-3-0}, Note di rilascio, Anteprima e conferma {#anteprima}, Comandi {#comandi}, Configurazione {#configurazione}, Dove usarle {#skill} (+7 more)
 
 ### Community 255 - "Diagnostica {#diagnostica}"
 Cohesion: 0.10
@@ -1317,8 +1310,8 @@ Nodes (17): acquire_lock(), canonical_spelling(), _guard_lock(), is_playground_h
 Cohesion: 0.19
 Nodes (4): GitLab, Any, Client, _backend()
 
-### Community 261 - "Il ciclo {#ciclo}"
-Cohesion: 0.12
+### Community 261 - "it/workflow.md"
+Cohesion: 0.11
 Nodes (17): 1 — Proporre {#ciclo-proporre}, 2 — Costruire {#ciclo-costruire}, 3 — Collaudare {#ciclo-testare}, 4 — Verificare {#ciclo-gate}, 5 — Archiviare {#ciclo-archiviare}, Classificazione e causa {#bug-classifica}, Contenuto della PR {#pr-passaggi}, Correggere un difetto {#bug} (+9 more)
 
 ### Community 262 - "compilerOptions"
@@ -1353,9 +1346,9 @@ Nodes (17): 1 — Propose {#ciclo-proporre}, 2 — Build {#ciclo-costruire}, 3 �
 Cohesion: 0.12
 Nodes (17): Progetto {#progetto}, `projects.<slug>.analyze` {#projects-analyze}, `projects.<slug>.docs` {#projects-docs}, `projects.<slug>.graphify` {#projects-graphify}, `projects.<slug>.include_archive` {#projects-include-archive}, `projects.<slug>.include_changes` {#projects-include-changes}, `projects.<slug>.infra.ollama.dim` {#projects-infra-ollama-dim}, `projects.<slug>.infra.ollama.model` {#projects-infra-ollama-model} (+9 more)
 
-### Community 270 - "CEREBRO e Graphify"
-Cohesion: 0.29
-Nodes (6): CEREBRO e Graphify, Errori e limiti {#cap-05-limiti}, Graphify {#cap-05-graphify}, Indicizzazione {#cap-05-cerebro}, Registrare un progetto {#cap-05-progetti}, Ricerca {#cap-05-ricerca}
+### Community 270 - "it/manuale/index.md"
+Cohesion: 0.12
+Nodes (14): CEREBRO e Graphify, Errori e limiti {#cap-05-limiti}, Graphify {#cap-05-graphify}, Indicizzazione {#cap-05-cerebro}, Registrare un progetto {#cap-05-progetti}, Ricerca {#cap-05-ricerca}, Capitoli {#indice-capitoli}, Come usare il manuale {#indice-uso} (+6 more)
 
 ### Community 271 - "properties"
 Cohesion: 0.12
@@ -1425,6 +1418,10 @@ Nodes (12): `cerebro.embedding.document_prefix` {#cerebro-embedding-document-pre
 Cohesion: 0.17
 Nodes (12): Checking the installation {#verifica}, Coexistence with LIMET2 (previous version) {#coesistenza}, Installation, MCP servers {#server-mcp}, Path A: git marketplace (recommended) {#percorso-a}, Path B: local clone {#percorso-b}, Pinned version {#versione-fissata}, Prerequisites {#prerequisiti} (+4 more)
 
+### Community 288 - "it/impostazioni.md"
+Cohesion: 0.29
+Nodes (3): Cosa c'è oggi {#oggi}, Cosa è verificato e cosa no {#manca}, VS Code
+
 ### Community 289 - "Infrastruttura {#infrastruttura}"
 Cohesion: 0.17
 Nodes (12): `cerebro.embedding.document_prefix` {#cerebro-embedding-document-prefix}, `cerebro.embedding.query_prefix` {#cerebro-embedding-query-prefix}, `cerebro.ollama.keep_alive` {#cerebro-ollama-keep-alive}, `cerebro.reindex.confirm_minutes` {#cerebro-reindex-confirm-minutes}, `infra.ollama.dim` {#infra-ollama-dim}, `infra.ollama.model` {#infra-ollama-model}, `infra.ollama.url` {#infra-ollama-url}, `infra.qdrant.autostart` {#infra-qdrant-autostart} (+4 more)
@@ -1433,17 +1430,17 @@ Nodes (12): `cerebro.embedding.document_prefix` {#cerebro-embedding-document-pre
 Cohesion: 0.17
 Nodes (12): Aggiornamento {#aggiornamento}, Coesistenza con LIMET2 (versione precedente) {#coesistenza}, Disinstallazione {#disinstallazione}, Installazione, Opzioni del setup {#opzioni-setup}, Percorso A: marketplace git (consigliato) {#percorso-a}, Percorso B: clone locale {#percorso-b}, Prerequisiti {#prerequisiti} (+4 more)
 
-### Community 291 - "Concetti e glossario"
-Cohesion: 0.40
-Nodes (5): Che cos'è LIMET2-Copilot {#cap-01-prodotto}, Concetti e glossario, Flusso di una richiesta {#cap-01-flusso}, Fonti di verità {#cap-01-fonti}, Glossario essenziale {#cap-01-glossario}
+### Community 291 - "it/panoramica.md"
+Cohesion: 0.17
+Nodes (10): Che cos'è LIMET2-Copilot {#cap-01-prodotto}, Concetti e glossario, Flusso di una richiesta {#cap-01-flusso}, Fonti di verità {#cap-01-fonti}, Glossario essenziale {#cap-01-glossario}, Cosa fa {#cosa-fa}, Cosa non fa, per scelta {#limiti}, Il ciclo LIMET {#ciclo} (+2 more)
 
 ### Community 292 - "$defs"
 Cohesion: 0.15
 Nodes (13): $defs, exercise, localizedExercise, scenario, additionalProperties, type, type, additionalProperties (+5 more)
 
 ### Community 293 - "expected"
-Cohesion: 0.22
-Nodes (9): minLength, type, additionalProperties, properties, required, type, example, expected (+1 more)
+Cohesion: 0.17
+Nodes (12): minLength, type, additionalProperties, properties, required, type, example, expected (+4 more)
 
 ### Community 294 - "Sim"
 Cohesion: 0.20
@@ -1597,10 +1594,6 @@ Nodes (7): enum, PG-01, PG-02, PG-03, PG-04, PG-05, PG-06
 Cohesion: 0.29
 Nodes (7): reset, additionalProperties, required, type, consecutive_resets, performed, same_as_baseline
 
-### Community 333 - "Manuale d'uso"
-Cohesion: 0.40
-Nodes (5): Capitoli {#indice-capitoli}, Come usare il manuale {#indice-uso}, Manuale d'uso, Percorso rapido per una modifica {#indice-workflow}, Regole da ricordare {#indice-regole}
-
 ### Community 334 - "Settings"
 Cohesion: 0.33
 Nodes (6): Export, import, backup {#configurazione}, `hooks.changelog` {#hooks-changelog}, Hooks {#hook}, `hooks.intent` {#hooks-intent}, `hooks.reminder` {#hooks-reminder}, Settings
@@ -1640,10 +1633,6 @@ Nodes (6): Aprire la dashboard {#dashboard}, Primi comandi {#primi-comandi}, Pri
 ### Community 343 - "ambiente_figli"
 Cohesion: 0.33
 Nodes (6): ambiente_figli(), esegui_comando(), esegui_installatore(), Environment for child processes: no Python/conda/Qdrant overrides, proxies kept., Run a command with the cleaned environment. A missing program gives returncode…, Run an installer with the terminal of the user (it may ask for a password).…
-
-### Community 344 - "Panoramica"
-Cohesion: 0.40
-Nodes (5): Cosa fa {#cosa-fa}, Cosa non fa, per scelta {#limiti}, Il ciclo LIMET {#ciclo}, Le parti del plugin {#parti}, Panoramica
 
 ### Community 345 - "headers"
 Cohesion: 0.33
@@ -1705,40 +1694,20 @@ Nodes (3): Contenuto, Domande di prova, PG Shop
 Cohesion: 0.67
 Nodes (3): VS Code, What exists today {#oggi}, What is verified and what is not {#manca}
 
-### Community 362 - "Repository remoti"
-Cohesion: 0.40
-Nodes (5): Anteprima e conferma {#anteprima}, Comandi {#comandi}, Configurazione {#configurazione}, Dove usarle {#skill}, Repository remoti
-
-### Community 363 - "Playground"
-Cohesion: 0.50
-Nodes (3): Ambiente isolato {#cap-pg-introduzione}, Playground, Sicurezza e ripristino {#cap-pg-sicurezza}
-
-### Community 364 - "Note di rilascio"
-Cohesion: 0.50
-Nodes (4): 0.1.0 {#v0-1-0}, 0.2.0 {#v0-2-0}, 0.3.0 {#v0-3-0}, Note di rilascio
-
-### Community 365 - "estimated_minutes"
-Cohesion: 0.50
-Nodes (4): maximum, minimum, type, estimated_minutes
-
-### Community 366 - "VS Code"
-Cohesion: 0.67
-Nodes (3): Cosa c'è oggi {#oggi}, Cosa è verificato e cosa no {#manca}, VS Code
-
 ## Knowledge Gaps
 - **1163 isolated node(s):** `DocFragment`, `DocToc`, `SearchEntry`, `CopilotView`, `Difference` (+1158 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `GitLab` connect `GitLab` to `ops.py`, `VcsSettings`, `VcsError`, `test_vcs_backends.py`, `Client`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `ApiError` connect `ApiError` to `api_settings.py`, `paths`, `test_dashboard_playground.py`, `api_jobs.py`, `api_projects.py`, `api_content.py`, `api_playground.py`, `config.py`, `test_dashboard_app.py`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Why does `VcsError` connect `VcsError` to `GitLab`, `ops.py`, `VcsSettings`, `GitHub`, `test_vcs_backends.py`, `fsutil.py`, `Client`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
-- **Why does `FakeVcs` connect `FakeVcs` to `test_vcs_backends.py`, `test_vcs_fake.py`, `VcsError`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `Client` connect `Client` to `GitLab`, `ops.py`, `VcsSettings`, `GitHub`, `VcsError`?**
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
 - **Are the 28 inferred relationships involving `ApiError` (e.g. with `artifacts()` and `search()`) actually correct?**
   _`ApiError` has 28 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 29 inferred relationships involving `VcsError` (e.g. with `Client` and `GitHub`) actually correct?**

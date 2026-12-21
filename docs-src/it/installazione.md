@@ -110,7 +110,7 @@ Per ogni database collegato usa un ruolo che può solo leggere. I controlli del 
 Per restare su una versione precisa, aggiungi il marketplace con il tag (`#vX.Y.Z`):
 
 ```text
-copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v0.3.0
+copilot plugin marketplace add marco-scibetta/LIMET2-Copilot#v1.0.0
 copilot plugin install limet2-copilot@limet2-marketplace
 ```
 
