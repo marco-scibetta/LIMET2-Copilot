@@ -16,6 +16,10 @@ Versions follow SemVer `X.Y.Z`. The tag `vX.Y.Z` matches the version in `plugin.
 
 - Guides: install check procedure, pinned version (#vX.Y.Z, verified with a real install), coexistence with LIMET2 (previous version), and the VS Code outcomes for skills, agents, hooks, `COPILOT_PLUGIN_ROOT` and MCP server names (IT and EN).
 - The Diagnostics help link of the new check opens its troubleshooting section.
+- Documentation build now supports scoped `guide` and `manuale` books, safe SPA fragments, nested manual assets and book-specific write/check ownership without touching the other catalog.
+- The user manual now ships in Italian and English with the same page/anchor inventory, operational cycle details, scenario matrix and localized Playground guidance rendered from one canonical PG catalog.
+- The dashboard language switch now updates every open Guide, Manual or Playground copy in place, while Manual is exposed in the primary sidebar and Documentation; all PG-01…PG-06 controls are visible, PG Shop/PG Lib selection filters them, and documents keep SPA search/navigation, CSP and recoverable lifecycle jobs.
+- Native Qdrant process records now use the operating system start time, so Playground init/reset stop only the exact process even when a runner pauses after `Popen`; skill frontmatter is validated as YAML before package release.
 
 ### Tests
 

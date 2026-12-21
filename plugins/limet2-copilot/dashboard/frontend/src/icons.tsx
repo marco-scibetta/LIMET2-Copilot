@@ -8,6 +8,8 @@ export const ICONS = {
   artefatti: { paths: ["M6 3h9l4 4v14H6z", "M14 3v5h5", "M9 13h6", "M9 17h6"] },
   integrazioni: { paths: ["M9 3v5", "M15 3v5", "M6 8h12v4a6 6 0 0 1-12 0z", "M12 18v3"] },
   documentazione: { paths: ["M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z", "M5 17a3 3 0 0 1 3-3h11"] },
+  manuale: { paths: ["M6 3h12v18H6z", "M9 7h6", "M9 11h6", "M9 15h4"] },
+  playground: { paths: ["M4 7h16v10H4z", "M7 4h10", "M7 11l3 3-3 3", "M13 17h4"] },
   altro: { paths: ["M4 7h16", "M4 12h16", "M4 17h16"] },
   impostazioni: { paths: ["M4 6h9", "M17 6h3", "M4 12h3", "M11 12h9", "M4 18h11", "M19 18h1"], circles: [[15, 6, 2], [9, 12, 2], [17, 18, 2]] },
   menu: { paths: ["M4 6h16", "M4 12h16", "M4 18h16"] },

@@ -55,6 +55,39 @@
           "remedy": "Chiudi il processo estraneo; init non termina e non riusa un listener non proprio."
         }
       ],
+      "i18n": {
+        "en": {
+          "title": "Create the isolated environment",
+          "summary": "Initialize the playground and verify the manifest, ports, and registered projects.",
+          "prerequisites": [
+            "Plugin installed and main setup completed.",
+            "Ports 6434 and 8788 are free.",
+            "The following commands use the standard Copilot installation path; if the plugin is installed from another source, replace only the installed prefix."
+          ],
+          "steps": [
+            "Run initialization from the main terminal.",
+            "Open the generated launcher for an isolated Copilot session.",
+            "In the playground Copilot session, start the dashboard on port 8788."
+          ],
+          "expected": {
+            "summary": "The manifest is ready and the registry contains only pg_shop and pg_lib.",
+            "example": "Playground initialized: ~/.limet2-copilot-playground"
+          },
+          "verify": [
+            "The manifest contains general state ready, Qdrant 6434, and dashboard 8788.",
+            "The registry uses docs/ for both projects, VCS is off, and pg_shop is linked to pg_lib."
+          ],
+          "restore": [
+            "From the playground session terminal, run `uv run --no-project --quiet --python 3.12 \"$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py\" playground reset`; PG-06 performs the final removal."
+          ],
+          "common_errors": [
+            {
+              "symptom": "A port is occupied.",
+              "remedy": "Stop the unrelated process; init does not stop and does not reuse a listener it does not own."
+            }
+          ]
+        }
+      },
       "estimated_minutes": 8
     },
     {
@@ -102,6 +135,38 @@
           "remedy": "Avvia Ollama; il playground usa il modello già configurato e non usa un servizio Qdrant esterno."
         }
       ],
+      "i18n": {
+        "en": {
+          "title": "Index and inspect PG Shop",
+          "summary": "Create the pg_shop index and verify the count and sources.",
+          "prerequisites": [
+            "PG-01 completed.",
+            "Ollama is reachable with the configured model."
+          ],
+          "steps": [
+            "Index the project.",
+            "Open project status in the dashboard.",
+            "Count the chunks and open the sources."
+          ],
+          "expected": {
+            "summary": "The documents in docs/ appear in the sources and the count is greater than zero.",
+            "example": "{ \"project\": \"pg_shop\", \"points\": 3 }"
+          },
+          "verify": [
+            "The sources include docs/catalogo.md, docs/overview.md, and docs/resi.md.",
+            "A second incremental Re-index completes without recalculating unchanged files."
+          ],
+          "restore": [
+            "In the playground session, run the limet.py command documented in PG-04 to restore the baseline."
+          ],
+          "common_errors": [
+            {
+              "symptom": "Ollama is unreachable.",
+              "remedy": "Start Ollama; the playground uses the already configured model and does not use an external Qdrant service."
+            }
+          ]
+        }
+      },
       "estimated_minutes": 10
     },
     {
@@ -145,6 +210,37 @@
           "remedy": "Verifica che pg_shop abbia linked=pg_lib e che pg_lib sia stato indicizzato."
         }
       ],
+      "i18n": {
+        "en": {
+          "title": "Search across linked projects",
+          "summary": "Search from pg_shop while including pg_lib as a linked project.",
+          "prerequisites": [
+            "PG-02 completed.",
+            "pg_lib is also indexed with the same commands."
+          ],
+          "steps": [
+            "Index the linked project.",
+            "Search for a common rule involving returns and loans."
+          ],
+          "expected": {
+            "summary": "The search returns results from pg_shop and pg_lib with the project and source.",
+            "example": "[0.8] pg_lib: docs/prestiti.md"
+          },
+          "verify": [
+            "The results include at least one source from pg_lib.",
+            "--no-linked excludes results from the linked project."
+          ],
+          "restore": [
+            "In the playground session, run the reset command documented in PG-04."
+          ],
+          "common_errors": [
+            {
+              "symptom": "Only pg_shop appears.",
+              "remedy": "Verify that pg_shop has linked=pg_lib and that pg_lib has been indexed."
+            }
+          ]
+        }
+      },
       "estimated_minutes": 12
     },
     {
@@ -191,6 +287,38 @@
           "remedy": "Chiudi la sessione che sta usando il listener oppure termina il job indicato; non forzare la cancellazione."
         }
       ],
+      "i18n": {
+        "en": {
+          "title": "Change a document and restore it",
+          "summary": "Observe an indexed change, then verify that reset restores the baseline and index.",
+          "prerequisites": [
+            "PG-02 completed."
+          ],
+          "steps": [
+            "Add a temporary line to docs/resi.md.",
+            "Run an incremental Re-index.",
+            "Restore the playground from the main terminal."
+          ],
+          "expected": {
+            "summary": "The temporary line disappears, the project returns to the baseline, and Qdrant/dashboard remain stopped.",
+            "example": "Playground restored: ~/.limet2-copilot-playground"
+          },
+          "verify": [
+            "docs/resi.md once again matches the package content.",
+            "The launcher uses a new generation.",
+            "A second reset does not change sample files or the registry except for timestamps."
+          ],
+          "restore": [
+            "Reset is this exercise's recovery step."
+          ],
+          "common_errors": [
+            {
+              "symptom": "Reset refuses the operation.",
+              "remedy": "Close the session that is using the listener or stop the indicated job; do not force deletion."
+            }
+          ]
+        }
+      },
       "estimated_minutes": 10
     },
     {
@@ -227,6 +355,37 @@
           "remedy": "Verifica di aver avviato la dashboard tramite il launcher del playground, non con il LIMET2_HOME principale."
         }
       ],
+      "i18n": {
+        "en": {
+          "title": "Test a protected setting",
+          "summary": "Verify that the dashboard cannot redirect Qdrant outside the playground.",
+          "prerequisites": [
+            "PG-01 completed.",
+            "The playground dashboard is running on port 8788."
+          ],
+          "steps": [
+            "Open Settings > Infrastructure.",
+            "Try to change infra.qdrant.url to port 6433."
+          ],
+          "expected": {
+            "summary": "The field is read-only in the interface; the effective configuration remains on 6434.",
+            "example": "infra.qdrant.url: read-only"
+          },
+          "verify": [
+            "The effective configuration remains http://127.0.0.1:6434.",
+            "The page neither offers nor saves a different value for infra.qdrant.url."
+          ],
+          "restore": [
+            "No authorized mutation is expected; if in doubt, run playground reset."
+          ],
+          "common_errors": [
+            {
+              "symptom": "The field appears editable.",
+              "remedy": "Verify that you started the dashboard through the playground launcher, not with the main LIMET2_HOME."
+            }
+          ]
+        }
+      },
       "estimated_minutes": 5
     },
     {
@@ -266,6 +425,38 @@
           "remedy": "Attendi il job o ferma la dashboard del playground; remove non forza processi estranei."
         }
       ],
+      "i18n": {
+        "en": {
+          "title": "Remove the playground",
+          "summary": "Confirm removal, verify tombstone recovery, and ensure no residual state remains.",
+          "prerequisites": [
+            "PG-01 completed.",
+            "The dashboard has been stopped and active jobs have been closed."
+          ],
+          "steps": [
+            "Remove the playground with explicit confirmation.",
+            "Verify that the target, tombstone, marker, and lock no longer exist."
+          ],
+          "expected": {
+            "summary": "The dedicated folder is deleted and the main installation is unchanged.",
+            "example": "Playground removed: ~/.limet2-copilot-playground"
+          },
+          "verify": [
+            "The ~/.limet2-copilot-playground folder does not exist.",
+            "No removing/resetting markers or sibling locks exist.",
+            "The main data folder has not changed."
+          ],
+          "restore": [
+            "To resume the exercises, run PG-01 again."
+          ],
+          "common_errors": [
+            {
+              "symptom": "A port or job remains active.",
+              "remedy": "Wait for the job or stop the playground dashboard; remove does not force unrelated processes."
+            }
+          ]
+        }
+      },
       "estimated_minutes": 5
     }
   ]

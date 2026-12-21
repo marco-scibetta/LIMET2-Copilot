@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concetti e glossario · LIMET2 Manuale</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="it" data-page="01-concetti" data-other="en">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manuale</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nel manuale" aria-label="Cerca nel manuale" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../en/manuale/01-concetti.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manuale"><p class="side-title">Manuale</p><ul><li><a href="index.html">Manuale d&#x27;uso</a></li><li><a href="01-concetti.html" aria-current="page">Concetti e glossario</a></li><li><a href="02-installazione.html">Installazione e setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">Ciclo LIMET</a></li><li><a href="05-cerebro-graphify.html">CEREBRO e Graphify</a></li><li><a href="06-db-mcp.html">Database MCP</a></li><li><a href="07-hook-guardrail.html">Hook e guardrail</a></li><li><a href="08-repository-remoti.html">Repository remoti GitHub e GitLab</a></li><li><a href="09-vscode.html">Uso da Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Risoluzione dei problemi</a></li><li><a href="11-comandi.html">Riferimento rapido dei comandi</a></li><li><a href="scenari.html">Scenari e copertura</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manuale</a> › <span>Concetti e glossario</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Versioni collaudate</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Concetti e glossario</h1>
+<h2 id="cap-01-prodotto">Che cos'è LIMET2-Copilot</h2>
+<p>LIMET2-Copilot porta il ciclo LIMET, la knowledge base CEREBRO, Graphify, il tool
+database e la dashboard dentro GitHub Copilot CLI. Il plugin non è una copia di
+LIMET: tutto il codice, lo stato e le dipendenze runtime restano nel perimetro del
+plugin e della cartella <code>LIMET2_HOME</code>.</p>
+<p>Il punto di partenza è una cartella progetto registrata. Da quella root il plugin
+legge documenti, costruisce indici e rende disponibili i tool MCP alla sessione
+Copilot.</p>
+<h2 id="cap-01-glossario">Glossario essenziale</h2>
+<table>
+<thead>
+<tr>
+<th>Termine</th>
+<th>Significato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LIMET2_HOME</code></td>
+<td>Cartella dati del plugin, separata dalla copia installata.</td>
+</tr>
+<tr>
+<td>Progetto</td>
+<td>Nome, slug, root e cartelle docs registrate in <code>projects.json</code>.</td>
+</tr>
+<tr>
+<td>Knowledge base</td>
+<td>Chunk e embedding salvati da CEREBRO in Qdrant.</td>
+</tr>
+<tr>
+<td>Graphify</td>
+<td>Grafo dei simboli e delle relazioni del codice.</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>Comando guidato <code>/limet2-copilot:&lt;nome&gt;</code> richiamabile nella sessione.</td>
+</tr>
+<tr>
+<td>Agente</td>
+<td>Ruolo specializzato, per esempio writer o gate.</td>
+</tr>
+<tr>
+<td>Hook</td>
+<td>Evento Copilot che aggiunge contesto, guardie e promemoria.</td>
+</tr>
+<tr>
+<td>Job</td>
+<td>Processo dashboard tracciato con stato, log e progresso.</td>
+</tr>
+<tr>
+<td>Playground</td>
+<td>Home usa-e-getta con Qdrant, dashboard e progetti <code>pg_*</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cap-01-flusso">Flusso di una richiesta</h2>
+<ol>
+<li>Copilot carica skill, regole, hook e server MCP del plugin.</li>
+<li>La sessione identifica progetto e cartella dati.</li>
+<li>L'utente approva il piano quando la skill o la regola lo richiede.</li>
+<li>L'agente modifica i file e aggiorna la TASK_LIST del ciclo.</li>
+<li>L'utente esegue le verifiche richieste, oppure autorizza l'esecuzione dove previsto.</li>
+<li>Il gate controlla prove, diff e criteri prima di completare il task.</li>
+</ol>
+<h2 id="cap-01-fonti">Fonti di verità</h2>
+<ul>
+<li>Il codice del plugin definisce il comportamento reale.</li>
+<li><code>config.yaml</code>, <code>projects.json</code> e <code>secrets.yaml</code> definiscono lo stato runtime.</li>
+<li>I documenti LIMET definiscono piano, task, test e archiviazione.</li>
+<li>Il catalogo <code>playground/exercises.json</code> definisce gli esercizi PG.</li>
+<li>Le guide HTML spiegano le singole pagine; questo manuale le collega.</li>
+</ul>
+<aside class="box box-note"><p class="box-title">Nota</p>
+<p>Se documento e comportamento differiscono, il comportamento implementato è
+verificato dai test prima di correggere il manuale. Non si descrive una funzione
+come disponibile soltanto perché è pianificata.</p>
+</aside>
+<p>Approfondisci nella <a href="../panoramica.html#cosa-fa">guida Panoramica</a> e nella
+<a href="../workflow.html#ciclo">guida Workflow</a>.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="index.html"><small>Precedente</small>Manuale d&#x27;uso</a><a class="next" rel="next" href="02-installazione.html"><small>Successivo</small>Installazione e setup</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#cap-01-prodotto">Che cos&#x27;è LIMET2-Copilot</a></li><li class="l2"><a href="#cap-01-glossario">Glossario essenziale</a></li><li class="l2"><a href="#cap-01-flusso">Flusso di una richiesta</a></li><li class="l2"><a href="#cap-01-fonti">Fonti di verità</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

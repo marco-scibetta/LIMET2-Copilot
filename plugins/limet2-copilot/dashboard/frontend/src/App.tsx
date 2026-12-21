@@ -9,12 +9,12 @@ import type { Job } from "./ops";
 import Palette from "./views/Palette";
 import Toasts from "./views/Toasts";
 import { normalizeLang, translate, type Lang } from "./i18n";
-import { buildHash, pageOf, parseHash, shortcutTarget, PAGES, type Route } from "./router";
+import { buildHash, languageHash, pageHash, pageOf, parseHash, projectHash, shortcutTarget, NAV_PAGES, type Route } from "./router";
 import { viewFor } from "./views";
 import { viewHelp } from "./docs";
 
 const PROJECT_KEY = "limet-project";
-const NAV = PAGES.filter((p) => p !== "impostazioni");
+const NAV = NAV_PAGES;
 
 export default function App({ client }: { client: ReturnType<typeof createClient> }) {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
@@ -93,11 +93,21 @@ export default function App({ client }: { client: ReturnType<typeof createClient
   const wanted = route.params.progetto || slug;
   const project = projects.find((p) => p.slug === wanted) ?? projects[0] ?? null;
 
-  const setProject = useCallback((value: string) => { setSlug(value); localStorage.setItem(PROJECT_KEY, value); }, []);
+  const setProject = useCallback((value: string) => {
+    setSlug(value);
+    localStorage.setItem(PROJECT_KEY, value);
+    window.location.hash = projectHash(route, value);
+  }, [route]);
   const setLang = useCallback((value: Lang) => {
     setLangState(value);
+    if (
+      (route.path[0] === "documentazione" && route.path[1] === "guide")
+      || route.path[0] === "manuale"
+    ) {
+      window.location.hash = languageHash(route, value);
+    }
     client.put("/api/settings/generale", { valori: { "general.language": value } }).catch(fail);
-  }, [client, fail]);
+  }, [client, fail, route]);
 
   const navigate = useCallback((path: string[], params: Record<string, string> = {}) => {
     window.location.hash = buildHash(path, params);
@@ -132,7 +142,7 @@ export default function App({ client }: { client: ReturnType<typeof createClient
           <div className="brand"><span className="brand-mark" aria-hidden="true">L2</span><span className="label">LIMET2</span></div>
           <nav className="nav" aria-label="Navigazione">
             {NAV.map((p) => (
-              <a key={p} href={buildHash(p === "home" ? [] : [p], project ? { progetto: project.slug } : {})} aria-current={page === p ? "page" : undefined} title={t(`nav.${p}` as const)}>
+              <a key={p} href={pageHash(p, project?.slug ?? "", lang)} aria-current={page === p ? "page" : undefined} title={t(`nav.${p}` as const)}>
                 <Icon name={p as IconName} /><span className="label">{t(`nav.${p}` as const)}</span>
               </a>
             ))}
@@ -161,7 +171,7 @@ export default function App({ client }: { client: ReturnType<typeof createClient
           <button className="icon" aria-label={t("top.copy")} title={command ? t("top.copy") : t("top.copy.off")} disabled={!command} onClick={() => copy(command)}><Icon name="terminal" /></button>
           <button className="icon" aria-label={t("top.lang")} title={t("top.lang")} onClick={() => setLang(lang === "it" ? "en" : "it")}>{lang === "it" ? "IT" : "EN"}</button>
           <button className="icon" aria-label={t("top.folder")} title={project ? t("top.folder") : t("top.folder.off")} disabled={!project} onClick={openFolder}><Icon name="folder" /></button>
-          <a className="icon" role="button" aria-label={t("top.help")} title={t("top.help")} href={viewHelp(lang, page, route.path[1] ?? "")} target="_blank" rel="noopener"><Icon name="help" /></a>
+          <a className="icon" role="button" aria-label={t("top.help")} title={t("top.help")} href={viewHelp(lang, page, route.path[1] ?? "")}><Icon name="help" /></a>
           <button className="icon danger" aria-label={t("top.shutdown")} title={t("top.shutdown")} onClick={shutdown}><Icon name="power" /></button>
         </header>
         <main className="main" id="contenuto">

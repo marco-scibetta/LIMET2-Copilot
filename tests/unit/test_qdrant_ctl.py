@@ -123,6 +123,26 @@ def test_ciclo_avvio_stato_stop(ambiente):
     assert qc.stop(qdir) is False
 
 
+def test_record_started_usa_il_clock_del_sistema_non_il_post_spawn(
+    ambiente, monkeypatch
+):
+    real_popen = qc.subprocess.Popen
+
+    def delayed_popen(*args, **kwargs):
+        proc = real_popen(*args, **kwargs)
+        time.sleep(1.5)
+        return proc
+
+    monkeypatch.setattr(qc.subprocess, "Popen", delayed_popen)
+    state = avvia(ambiente)
+    record = json.loads(
+        (ambiente[0] / "qdrant.pid").read_text(encoding="utf-8")
+    )
+    actual = qc.process_started(state.pid)
+    recorded = __import__("datetime").datetime.fromisoformat(record["started"]).timestamp()
+    assert actual is not None and abs(actual - recorded) <= 1.1
+
+
 def test_pid_vecchio_fermo(ambiente):
     qdir, porta, _ = ambiente
     morto = subprocess.Popen([sys.executable, "-c", "pass"])

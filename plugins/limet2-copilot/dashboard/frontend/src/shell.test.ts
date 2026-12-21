@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError, createClient, describeFailure, readToken, takeToken, TOKEN_KEY, type KeyValueStore } from "./api";
-import { buildHash, pageOf, parseHash, shortcutTarget } from "./router";
+import { buildHash, languageHash, pageHash, pageOf, parseHash, projectHash, shortcutTarget } from "./router";
 import { DICTIONARIES, normalizeLang, translate } from "./i18n";
 
 function memory(): KeyValueStore & { data: Record<string, string> } {
@@ -80,6 +80,20 @@ describe("router", () => {
     expect(shortcutTarget({ ctrl: true, key: "," })).toEqual(["impostazioni", "generale"]);
     expect(shortcutTarget({ ctrl: false, key: "k" })).toBeNull();
     expect(shortcutTarget({ ctrl: true, key: "x" })).toBeNull();
+  });
+  it("u987 Manuale uses its canonical index route in primary navigation", () => {
+    expect(pageHash("manuale")).toBe("#/manuale/index?lingua=it");
+    expect(pageHash("manuale", "pg_shop", "en")).toBe("#/manuale/index?progetto=pg_shop&lingua=en");
+  });
+  it("u988 changing project preserves the page and replaces progetto in the route", () => {
+    const route = parseHash("#/playground?progetto=pg_shop&ancora=pg-02");
+    expect(projectHash(route, "pg_lib")).toBe("#/playground?progetto=pg_lib&ancora=pg-02");
+  });
+  it("u989 changing UI language rewrites the guide language without changing manual language", () => {
+    const guide = parseHash("#/documentazione/guide/workflow?lingua=it&ancora=ciclo&progetto=pg_shop");
+    const manual = parseHash("#/manuale/index?progetto=pg_shop");
+    expect(languageHash(guide, "en")).toBe("#/documentazione/guide/workflow?lingua=en&ancora=ciclo&progetto=pg_shop");
+    expect(languageHash(manual, "en")).toBe("#/manuale/index?progetto=pg_shop&lingua=en");
   });
 });
 

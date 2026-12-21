@@ -1,5 +1,6 @@
 import type { Lang } from "./i18n";
 import type { Page } from "./router";
+import { buildHash } from "./router";
 
 export const DOC_PAGES = [
   "panoramica", "installazione", "primo-avvio", "dashboard", "impostazioni", "project-init", "workflow",
@@ -9,6 +10,14 @@ export type DocPage = (typeof DOC_PAGES)[number];
 
 export function docsHref(lang: Lang, page: DocPage, anchor = ""): string {
   return `/guide/${lang}/${page}.html${anchor ? `#${anchor}` : ""}`;
+}
+
+export function docsRoute(lang: Lang, page: DocPage, anchor = ""): string {
+  return buildHash(["documentazione", "guide", page], { lingua: lang, ancora: anchor });
+}
+
+export function manualRoute(page: string, anchor = "", lang: Lang = "it"): string {
+  return buildHash(["manuale", page], { lingua: lang, ancora: anchor });
 }
 
 /** The guide anchor of a configuration key: dots and underscores become dashes (`infra.qdrant.port` is `infra-qdrant-port`). */
@@ -27,11 +36,12 @@ export const checkAnchor = (id: string): string => CHECK_ANCHORS[id] ?? "diagnos
 const VIEW_GUIDE: Record<Page, [DocPage, string]> = {
   home: ["dashboard", "home"], nuovo: ["dashboard", "nuovo"], cerca: ["dashboard", "cerca"], artefatti: ["dashboard", "artefatti"],
   integrazioni: ["dashboard", "integrazioni"], altro: ["dashboard", "operazioni"], documentazione: ["dashboard", "documentazione"],
+  manuale: ["dashboard", "documentazione"], playground: ["dashboard", "documentazione"],
   impostazioni: ["impostazioni", "generale"],
 };
 
 /** The guide entry of the current view; in Settings the tab picks the section. */
 export function viewHelp(lang: Lang, page: Page, tab = ""): string {
   const [doc, anchor] = VIEW_GUIDE[page];
-  return docsHref(lang, doc, page === "impostazioni" && tab ? tab : anchor);
+  return docsRoute(lang, doc, page === "impostazioni" && tab ? tab : anchor);
 }

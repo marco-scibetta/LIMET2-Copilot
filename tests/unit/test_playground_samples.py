@@ -104,6 +104,13 @@ def test_exercise_catalog_is_schema_valid_and_canonical():
                 assert all(value.startswith("uv run --no-project --quiet --python 3.12 ") for value in commands.values())
             if "dashboard_path" in step:
                 assert step["dashboard_path"].startswith("#/")
+        translated = exercise["i18n"]["en"]
+        assert translated["title"] and translated["summary"]
+        assert translated["prerequisites"]
+        assert len(translated["steps"]) == len(exercise["steps"])
+        assert translated["expected"]["summary"] and translated["expected"]["example"]
+        assert translated["verify"] and translated["restore"]
+        assert len(translated["common_errors"]) == len(exercise["common_errors"])
     assert catalog["exercises"][0]["steps"][-1]["copilot"] == "/limet2-copilot:limet-dashboard"
     assert '"points": 3' in catalog["exercises"][1]["expected"]["example"]
     docs = sorted((PLAYGROUND / "pg-shop" / "docs").glob("*.md"))
@@ -186,3 +193,23 @@ def test_sample_content_is_copied_not_replaced_during_reset(tmp_path):
         if relative.is_file()
     }
     assert after == before
+
+
+def test_tst28_report_is_schema_valid_and_all_exercises_passed():
+    report_path = (
+        Path(__file__).resolve().parents[2]
+        / "tests"
+        / "manual"
+        / "playground"
+        / "0.3.0.json"
+    )
+    report = read_json(report_path)
+    validator(PLAYGROUND / "report.schema.json").validate(report)
+    results = report["results"]
+    assert [item["exercise_id"] for item in results] == EXERCISE_IDS
+    assert all(item["status"] == "passed" for item in results)
+    assert report["reset"]["performed"] is True
+    assert report["reset"]["same_as_baseline"] is True
+    assert report["reset"]["consecutive_resets"] >= 2
+    assert report["isolation"]["external_collections_unchanged"] is True
+    assert report["isolation"]["before"] == report["isolation"]["after"]

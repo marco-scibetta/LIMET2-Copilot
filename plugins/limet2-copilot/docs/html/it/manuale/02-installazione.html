@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installazione e setup · LIMET2 Manuale</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="it" data-page="02-installazione" data-other="en">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manuale</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nel manuale" aria-label="Cerca nel manuale" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../en/manuale/02-installazione.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manuale"><p class="side-title">Manuale</p><ul><li><a href="index.html">Manuale d&#x27;uso</a></li><li><a href="01-concetti.html">Concetti e glossario</a></li><li><a href="02-installazione.html" aria-current="page">Installazione e setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">Ciclo LIMET</a></li><li><a href="05-cerebro-graphify.html">CEREBRO e Graphify</a></li><li><a href="06-db-mcp.html">Database MCP</a></li><li><a href="07-hook-guardrail.html">Hook e guardrail</a></li><li><a href="08-repository-remoti.html">Repository remoti GitHub e GitLab</a></li><li><a href="09-vscode.html">Uso da Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Risoluzione dei problemi</a></li><li><a href="11-comandi.html">Riferimento rapido dei comandi</a></li><li><a href="scenari.html">Scenari e copertura</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manuale</a> › <span>Installazione e setup</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Versioni collaudate</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Installazione e setup</h1>
+<h2 id="cap-02-installazione">Percorso supportato</h2>
+<p>Il plugin si installa dal marketplace git del repository. La procedura completa,
+con verifica e aggiornamento, resta nella
+<a href="../installazione.html#percorso-a">guida Installazione</a>.</p>
+<p>Per installazione manuale e setup usa la stessa root della copia installata:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copiato">Copia</button><pre><code class="language-text">uv run <span class="t-f">--no-project</span> <span class="t-f">--no-config</span> <span class="t-f">--managed-python</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;&lt;plugin&gt;/scripts/setup.py&quot;</span>
+</code></pre></div>
+<p>La root è data dalla sessione o dal percorso installato; non derivarla dalla
+directory corrente del progetto.</p>
+<h2 id="cap-02-prerequisiti">Prerequisiti</h2>
+<ul>
+<li>Windows o Ubuntu supportati per il ciclo 0009;</li>
+<li>GitHub Copilot CLI autenticata;</li>
+<li>Git e <code>uv</code>;</li>
+<li>Ollama solo quando si usano embedding e ricerca;</li>
+<li>accesso al marketplace configurato.</li>
+</ul>
+<p>macOS non fa parte del perimetro supportato/testato di questo ciclo.</p>
+<h2 id="cap-02-setup">Setup e ripetibilità</h2>
+<p>Il setup crea il venv Python 3.12, verifica Graphify, installa Qdrant nativo e
+scrive la configurazione iniziale. È ripetibile: un secondo avvio senza modifiche
+deve terminare senza installare o riscrivere tutto.</p>
+<p>Modalità:</p>
+<table>
+<thead>
+<tr>
+<th>Modalità</th>
+<th>Effetto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>default</td>
+<td>completa i passi mancanti</td>
+</tr>
+<tr>
+<td><code>--check</code></td>
+<td>sola lettura</td>
+</tr>
+<tr>
+<td><code>--sync</code></td>
+<td>riallinea l'ambiente</td>
+</tr>
+<tr>
+<td><code>--repair</code></td>
+<td>ricrea componenti non validi</td>
+</tr>
+<tr>
+<td><code>--uninstall</code></td>
+<td>conserva dati e rimuove componenti installati</td>
+</tr>
+<tr>
+<td><code>--uninstall --purge</code></td>
+<td>doppia conferma, poi rimuove anche la home</td>
+</tr>
+</tbody>
+</table>
+<p>Il download del modello Ollama richiede un consenso distinto nel Playground.</p>
+<h2 id="cap-02-aggiornamento">Aggiornamento e stato</h2>
+<p><code>copilot plugin update</code> aggiorna la copia del plugin; lo stato resta in
+<code>LIMET2_HOME</code>. Prima di aggiornare salva il versionamento se richiesto dal tuo
+processo, poi usa <code>/limet2-copilot:limet-doctor</code> per verificare venv, Qdrant e
+configurazione.</p>
+<p>Non copiare il vecchio <code>LIMET2_HOME</code> nella cartella plugin e non collocare stato
+dentro la repository installata.</p>
+<h2 id="cap-02-verifica">Verifica</h2>
+<ol>
+<li>Esegui il doctor.</li>
+<li>Apri la dashboard.</li>
+<li>Controlla versione plugin e Copilot CLI.</li>
+<li>Verifica Qdrant, Ollama e venv.</li>
+<li>Registra un progetto con almeno una cartella docs.</li>
+</ol>
+<aside class="box box-danger"><p class="box-title">Pericolo</p>
+<p>Il comando <code>--purge</code> è distruttivo. Usalo solo con conferma esplicita e dopo aver
+verificato <code>LIMET2_HOME</code>.</p>
+</aside>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="01-concetti.html"><small>Precedente</small>Concetti e glossario</a><a class="next" rel="next" href="03-dashboard.html"><small>Successivo</small>Dashboard</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#cap-02-installazione">Percorso supportato</a></li><li class="l2"><a href="#cap-02-prerequisiti">Prerequisiti</a></li><li class="l2"><a href="#cap-02-setup">Setup e ripetibilità</a></li><li class="l2"><a href="#cap-02-aggiornamento">Aggiornamento e stato</a></li><li class="l2"><a href="#cap-02-verifica">Verifica</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

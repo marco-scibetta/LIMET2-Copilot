@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command quick reference · LIMET2 Manual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="en" data-page="11-comandi" data-other="it">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manual</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../it/manuale/11-comandi.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manual"><p class="side-title">Manual</p><ul><li><a href="index.html">User Manual</a></li><li><a href="01-concetti.html">Concepts and glossary</a></li><li><a href="02-installazione.html">Installation and setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">LIMET cycle</a></li><li><a href="05-cerebro-graphify.html">CEREBRO and Graphify</a></li><li><a href="06-db-mcp.html">MCP database</a></li><li><a href="07-hook-guardrail.html">Hooks and guardrails</a></li><li><a href="08-repository-remoti.html">Remote GitHub and GitLab repositories</a></li><li><a href="09-vscode.html">Using Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li><li><a href="11-comandi.html" aria-current="page">Command quick reference</a></li><li><a href="scenari.html">Scenarios and coverage</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manual</a> › <span>Command quick reference</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Tested versions</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Command quick reference</h1>
+<h2 id="cap-11-entry">Entry point</h2>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;&lt;plugin&gt;/scripts/limet.py&quot;</span> &lt;comando&gt;
+</code></pre></div>
+<p>This form avoids paths relative to the cwd and uses the installed plugin root.</p>
+<h2 id="cap-11-limet">LIMET CLI</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run-tests &lt;command&gt;</code></td>
+<td>runs the command with compact logs; FAIL retains the output</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>shows the cycle, tasks, and next step</td>
+</tr>
+<tr>
+<td><code>pr</code></td>
+<td>prepares PR_DESCRIPTION without a network</td>
+</tr>
+<tr>
+<td>`instructions --project &lt;slug&gt; --target copilot</td>
+<td>agents`</td>
+</tr>
+<tr>
+<td><code>doctor</code></td>
+<td>read-only checks</td>
+</tr>
+<tr>
+<td><code>init</code></td>
+<td>registers a project</td>
+</tr>
+<tr>
+<td>`reindex --project &lt;slug&gt; --mode incremental</td>
+<td>force</td>
+</tr>
+<tr>
+<td><code>graphify --project &lt;slug&gt;</code></td>
+<td>updates the graph</td>
+</tr>
+<tr>
+<td><code>ollama-pull</code></td>
+<td>requests the model download</td>
+</tr>
+<tr>
+<td><code>dashboard</code> / <code>dashboard --stop</code></td>
+<td>starts or stops the dashboard</td>
+</tr>
+<tr>
+<td><code>vcs &lt;operazione&gt;</code> / <code>vcs apply --yes &lt;id&gt;</code></td>
+<td>VCS preview/apply</td>
+</tr>
+<tr>
+<td>`playground init</td>
+<td>reset</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cap-11-cerebro">CEREBRO CLI</h2>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;&lt;plugin&gt;/scripts/cerebro.py&quot;</span> search pg_shop <span class="t-s">&quot;ritorno&quot;</span> <span class="t-f">--limit</span> <span class="t-n">5</span>
+uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;&lt;plugin&gt;/scripts/cerebro.py&quot;</span> count pg_shop <span class="t-f">--json</span>
+uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;&lt;plugin&gt;/scripts/cerebro.py&quot;</span> sources pg_shop <span class="t-f">--json</span>
+</code></pre></div>
+<h2 id="cap-11-skill">Skills and agents</h2>
+<p>The main skills are:</p>
+<ul>
+<li><code>limet-new</code>, <code>limet-task</code>, <code>limet-test</code>, <code>limet-bug</code>;</li>
+<li><code>limet-archive</code>, <code>limet-analyze</code>, <code>limet-cerebro</code>;</li>
+<li><code>limet-doctor</code>, <code>limet-status</code>, <code>limet-pr</code>;</li>
+<li><code>limet-setup</code>, <code>limet-dashboard</code>.</li>
+</ul>
+<p>Writer, gate, and analyzer agents are invoked by skills or by an explicit
+request; the gate is read-only.</p>
+<h2 id="cap-11-playground">Playground commands</h2>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\limet.py&quot;</span> playground init
+&amp; <span class="t-s">&quot;$HOME\.limet2-copilot-playground\start-playground.ps1&quot;</span>
+</code></pre></div>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py&quot;</span> playground init
+<span class="t-s">&quot;$HOME/.limet2-copilot-playground/start-playground.sh&quot;</span>
+</code></pre></div>
+<p>The <a href="../riferimento-comandi.html#cli">Command reference guide</a> remains the
+extended reference; this chapter is the operational summary.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="10-risoluzione-problemi.html"><small>Previous</small>Troubleshooting</a><a class="next" rel="next" href="scenari.html"><small>Next</small>Scenarios and coverage</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#cap-11-entry">Entry point</a></li><li class="l2"><a href="#cap-11-limet">LIMET CLI</a></li><li class="l2"><a href="#cap-11-cerebro">CEREBRO CLI</a></li><li class="l2"><a href="#cap-11-skill">Skills and agents</a></li><li class="l2"><a href="#cap-11-playground">Playground commands</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

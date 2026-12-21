@@ -1,6 +1,6 @@
 ---
 name: limet-status
-description: Show the state of the active LIMET cycle: tasks, last test outcome and next step. Use when the user asks where the work stands.
+description: "Show the state of the active LIMET cycle: tasks, last test outcome and next step. Use when the user asks where the work stands."
 ---
 
 Report the cycle state. Documents are written in the language configured for the project (R9).

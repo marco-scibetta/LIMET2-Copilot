@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenarios and coverage · LIMET2 Manual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="en" data-page="scenari" data-other="it">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manual</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../it/manuale/scenari.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manual"><p class="side-title">Manual</p><ul><li><a href="index.html">User Manual</a></li><li><a href="01-concetti.html">Concepts and glossary</a></li><li><a href="02-installazione.html">Installation and setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">LIMET cycle</a></li><li><a href="05-cerebro-graphify.html">CEREBRO and Graphify</a></li><li><a href="06-db-mcp.html">MCP database</a></li><li><a href="07-hook-guardrail.html">Hooks and guardrails</a></li><li><a href="08-repository-remoti.html">Remote GitHub and GitLab repositories</a></li><li><a href="09-vscode.html">Using Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li><li><a href="11-comandi.html">Command quick reference</a></li><li><a href="scenari.html" aria-current="page">Scenarios and coverage</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manual</a> › <span>Scenarios and coverage</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Tested versions</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Scenarios and coverage</h1>
+<h2 id="scenari-metodo">Method</h2>
+<p>Every scenario has a type:</p>
+<ul>
+<li><strong>N</strong> normal;</li>
+<li><strong>E</strong> error or rejected input/permission;</li>
+<li><strong>R</strong> recovery of a service, job, or state;</li>
+<li><strong>T</strong> cross-cutting: installation, update, multi-project, or integration.</li>
+</ul>
+<p>The matrix comes from approved sources, tests, and VCS operations. A row
+can group multiple requirements when it describes a single observable procedure.</p>
+<h2 id="scenari-matrice">Coverage matrix</h2>
+<table>
+<thead>
+<tr>
+<th>SCN</th>
+<th>type</th>
+<th>UC</th>
+<th>RF</th>
+<th>TST</th>
+<th>PG</th>
+<th>status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SCN-001</td>
+<td>N</td>
+<td>UC-22</td>
+<td>RF-52</td>
+<td>TST-27, TST-28</td>
+<td>PG-01</td>
+<td>implemented in the Playground</td>
+</tr>
+<tr>
+<td>SCN-002</td>
+<td>N</td>
+<td>UC-10, UC-22</td>
+<td>RF-50, RF-52</td>
+<td>TST-21, TST-27</td>
+<td>PG-02</td>
+<td>implemented in the Playground</td>
+</tr>
+<tr>
+<td>SCN-003</td>
+<td>T</td>
+<td>UC-10, UC-11, UC-22</td>
+<td>RF-27, RF-50, RF-52</td>
+<td>TST-02, TST-21</td>
+<td>PG-03</td>
+<td>implemented in the Playground</td>
+</tr>
+<tr>
+<td>SCN-004</td>
+<td>R</td>
+<td>UC-22</td>
+<td>RF-52</td>
+<td>TST-27, TST-28</td>
+<td>PG-04</td>
+<td>repeatable reset</td>
+</tr>
+<tr>
+<td>SCN-005</td>
+<td>E</td>
+<td>UC-09, UC-22</td>
+<td>RF-47, RF-52</td>
+<td>TST-27</td>
+<td>PG-05</td>
+<td>redirect rejected</td>
+</tr>
+<tr>
+<td>SCN-006</td>
+<td>R</td>
+<td>UC-22</td>
+<td>RF-52</td>
+<td>TST-28</td>
+<td>PG-06</td>
+<td>remove/tombstone</td>
+</tr>
+<tr>
+<td>SCN-007</td>
+<td>N</td>
+<td>UC-13, UC-20</td>
+<td>RF-01, RF-30, RF-33, RF-34, RF-36, RF-47, RF-48</td>
+<td>TST-12, TST-13, TST-18</td>
+<td>—</td>
+<td>installation verified</td>
+</tr>
+<tr>
+<td>SCN-008</td>
+<td>E</td>
+<td>UC-13, UC-20</td>
+<td>RF-02, RF-30, RF-36, RF-37, RF-48</td>
+<td>TST-11, TST-12</td>
+<td>—</td>
+<td>prerequisite/configuration rejected</td>
+</tr>
+<tr>
+<td>SCN-009</td>
+<td>R</td>
+<td>UC-13, UC-20</td>
+<td>RF-02, RF-16, RF-34, RF-36, RF-48</td>
+<td>TST-12, TST-18</td>
+<td>—</td>
+<td>sync/repair/uninstall</td>
+</tr>
+<tr>
+<td>SCN-010</td>
+<td>N</td>
+<td>UC-02, UC-03, UC-04, UC-06, UC-17, UC-18</td>
+<td>RF-03, RF-04, RF-13, RF-14, RF-17, RF-19, RF-21, RF-23, RF-28, RF-44, RF-45</td>
+<td>TST-17, TST-19</td>
+<td>—</td>
+<td>normal cycle</td>
+</tr>
+<tr>
+<td>SCN-011</td>
+<td>E</td>
+<td>UC-02, UC-03, UC-05</td>
+<td>RF-05, RF-06, RF-07, RF-12, RF-25, RF-28</td>
+<td>TST-03, TST-17</td>
+<td>—</td>
+<td>guardrail/approval</td>
+</tr>
+<tr>
+<td>SCN-012</td>
+<td>R</td>
+<td>UC-04, UC-05, UC-06, UC-07, UC-17, UC-18</td>
+<td>RF-08, RF-09, RF-10, RF-11, RF-12, RF-23, RF-44, RF-45</td>
+<td>TST-17, TST-19</td>
+<td>—</td>
+<td>recovery after an error or pause</td>
+</tr>
+<tr>
+<td>SCN-013</td>
+<td>N</td>
+<td>UC-08, UC-09, UC-12, UC-15, UC-16</td>
+<td>RF-18, RF-19, RF-20, RF-39, RF-40, RF-41, RF-42, RF-43</td>
+<td>TST-09, TST-17</td>
+<td>—</td>
+<td>UI-01…UI-20; CFG-01…CFG-08</td>
+</tr>
+<tr>
+<td>SCN-014</td>
+<td>E</td>
+<td>UC-08, UC-09, UC-12, UC-15, UC-16</td>
+<td>RF-18, RF-20, RF-39, RF-40, RF-42, RF-43</td>
+<td>TST-09, TST-17</td>
+<td>—</td>
+<td>invalid input/token/path</td>
+</tr>
+<tr>
+<td>SCN-015</td>
+<td>R</td>
+<td>UC-08, UC-15</td>
+<td>RF-16, RF-18, RF-39, RF-41, RF-42</td>
+<td>TST-09, TST-17</td>
+<td>—</td>
+<td>interrupted job, recovered state</td>
+</tr>
+<tr>
+<td>SCN-016</td>
+<td>N</td>
+<td>UC-10, UC-11, UC-12, UC-15</td>
+<td>RF-15, RF-22, RF-27, RF-31, RF-32, RF-50, RF-51</td>
+<td>TST-02, TST-08, TST-21</td>
+<td>—</td>
+<td>ingest, search, linked</td>
+</tr>
+<tr>
+<td>SCN-017</td>
+<td>E</td>
+<td>UC-10, UC-11, UC-12, UC-15</td>
+<td>RF-15, RF-27, RF-47, RF-50</td>
+<td>TST-02, TST-08</td>
+<td>—</td>
+<td>wrong collection/service/model</td>
+</tr>
+<tr>
+<td>SCN-018</td>
+<td>R</td>
+<td>UC-10, UC-15</td>
+<td>RF-16, RF-31, RF-32, RF-36, RF-50, RF-51</td>
+<td>TST-08, TST-21</td>
+<td>—</td>
+<td>Re-index and stale manifest</td>
+</tr>
+<tr>
+<td>SCN-019</td>
+<td>N</td>
+<td>UC-16</td>
+<td>RF-15, RF-20, RF-40</td>
+<td>TST-06, TST-17</td>
+<td>—</td>
+<td>read-only DB connection</td>
+</tr>
+<tr>
+<td>SCN-020</td>
+<td>E</td>
+<td>UC-16</td>
+<td>RF-20, RF-27, RF-40, RF-42</td>
+<td>TST-06, TST-17</td>
+<td>—</td>
+<td>SQL/secret/timeout rejected</td>
+</tr>
+<tr>
+<td>SCN-021</td>
+<td>R</td>
+<td>UC-16</td>
+<td>RF-16, RF-20, RF-36, RF-40</td>
+<td>TST-06</td>
+<td>—</td>
+<td>password or database restored</td>
+</tr>
+<tr>
+<td>SCN-022</td>
+<td>N</td>
+<td>UC-19</td>
+<td>RF-38</td>
+<td>TST-24</td>
+<td>—</td>
+<td>VCS-01, VCS-02, VCS-07</td>
+</tr>
+<tr>
+<td>SCN-023</td>
+<td>E</td>
+<td>UC-19</td>
+<td>RF-38</td>
+<td>TST-24</td>
+<td>—</td>
+<td>VCS off/token/permissions/plan</td>
+</tr>
+<tr>
+<td>SCN-024</td>
+<td>R</td>
+<td>UC-19</td>
+<td>RF-38</td>
+<td>TST-24</td>
+<td>—</td>
+<td>VCS-03…VCS-06, VCS-08 preview</td>
+</tr>
+<tr>
+<td>SCN-025</td>
+<td>N</td>
+<td>UC-14</td>
+<td>RF-37, RF-50, RF-51</td>
+<td>TST-17, TST-21</td>
+<td>—</td>
+<td>doctor: uv/data-dir/venv/config/qdrant/ollama/graphify/plugin/project/db/vcs/search/instructions</td>
+</tr>
+<tr>
+<td>SCN-026</td>
+<td>R</td>
+<td>UC-14</td>
+<td>RF-37, RF-50, RF-51</td>
+<td>TST-17, TST-21</td>
+<td>—</td>
+<td>doctor: coexistence/foreign-graphify/foreign-qdrant/foreign-dotenv/foreign-env-qdrant_url/foreign-env-ollama_url/foreign-env-embedding_model/foreign-env-project/home</td>
+</tr>
+<tr>
+<td>SCN-027</td>
+<td>N</td>
+<td>UC-12</td>
+<td>RF-05, RF-06, RF-07, RF-08, RF-09, RF-10, RF-11, RF-12, RF-24, RF-25, RF-29</td>
+<td>TST-03, TST-17</td>
+<td>—</td>
+<td>correct hooks and guardrails</td>
+</tr>
+<tr>
+<td>SCN-028</td>
+<td>E</td>
+<td>UC-12</td>
+<td>RF-05, RF-06, RF-07, RF-24, RF-25</td>
+<td>TST-03</td>
+<td>—</td>
+<td>malformed input/duplicate edit</td>
+</tr>
+<tr>
+<td>SCN-029</td>
+<td>R</td>
+<td>UC-12</td>
+<td>RF-08, RF-11, RF-12, RF-25, RF-29</td>
+<td>TST-03, TST-17</td>
+<td>—</td>
+<td>change-log queue/compaction</td>
+</tr>
+<tr>
+<td>SCN-030</td>
+<td>N</td>
+<td>UC-13</td>
+<td>RF-05, RF-15, RF-35, RF-44</td>
+<td>TST-23</td>
+<td>—</td>
+<td>UI-19, UI-20; VS Code agent mode</td>
+</tr>
+<tr>
+<td>SCN-031</td>
+<td>E</td>
+<td>UC-13</td>
+<td>RF-05, RF-24, RF-35</td>
+<td>TST-23</td>
+<td>—</td>
+<td>missing hook or MCP in VS Code</td>
+</tr>
+<tr>
+<td>SCN-032</td>
+<td>T</td>
+<td>UC-09, UC-10, UC-11, UC-13, UC-15</td>
+<td>RF-26, RF-27, RF-30, RF-31, RF-32, RF-35</td>
+<td>TST-19, TST-23</td>
+<td>—</td>
+<td>multi-project/workspace/target</td>
+</tr>
+<tr>
+<td>SCN-033</td>
+<td>T</td>
+<td>UC-13, UC-20</td>
+<td>RF-16, RF-20, RF-33, RF-34, RF-36, RF-47</td>
+<td>TST-13, TST-18</td>
+<td>—</td>
+<td>update, home, integrated components</td>
+</tr>
+<tr>
+<td>SCN-034</td>
+<td>T</td>
+<td>UC-08, UC-15</td>
+<td>RF-18, RF-39, RF-40, RF-41, RF-42, RF-43</td>
+<td>TST-09, TST-15</td>
+<td>—</td>
+<td>documents/jobs/UI and security</td>
+</tr>
+<tr>
+<td>SCN-035</td>
+<td>N</td>
+<td>UC-14</td>
+<td>RF-37, RF-44, RF-45</td>
+<td>TST-17</td>
+<td>—</td>
+<td>offline status/doctor/PR</td>
+</tr>
+<tr>
+<td>SCN-036</td>
+<td>T</td>
+<td>UC-10, UC-15</td>
+<td>RF-50, RF-51</td>
+<td>TST-02, TST-21</td>
+<td>—</td>
+<td>performance and Re-index estimate</td>
+</tr>
+<tr>
+<td>SCN-037</td>
+<td>T</td>
+<td>UC-19</td>
+<td>RF-38</td>
+<td>TST-24</td>
+<td>—</td>
+<td>GHES/self-managed GitLab: not reproducible locally, remains documented</td>
+</tr>
+<tr>
+<td>SCN-038</td>
+<td>T</td>
+<td>UC-13, UC-20</td>
+<td>RF-01, RF-02, RF-30, RF-48</td>
+<td>TST-12, TST-18</td>
+<td>—</td>
+<td>actual installation/clean machine: run in CI</td>
+</tr>
+</tbody>
+</table>
+<h2 id="scenari-dettagli">Observable details</h2>
+<h3 id="scn-001">SCN-001 — Isolated Playground</h3>
+<p>N. Prerequisite: ports and setup ready. Check: manifest ready, 6434/8788, two projects.</p>
+<h3 id="scn-002">SCN-002 — PG Shop indexing</h3>
+<p>N. Prerequisite: PG-01. Check: three sources and three chunks in the baseline.</p>
+<h3 id="scn-003">SCN-003 — Linked search</h3>
+<p>T. Prerequisite: <code>pg_shop</code> and <code>pg_lib</code> indexed. Check: at least one result per project.</p>
+<h3 id="scn-004">SCN-004 — Reset after a change</h3>
+<p>R. Prerequisite: PG file changed. Check: tree, registry, and launcher return to the baseline.</p>
+<h3 id="scn-005">SCN-005 — Protected config</h3>
+<p>E. Prerequisite: Playground dashboard. Check: <code>infra.qdrant.url</code> remains 6434 and the field is read-only.</p>
+<h3 id="scn-006">SCN-006 — Remove</h3>
+<p>R. Prerequisite: services stopped. Check: target, lock, and marker removed without changing the main home.</p>
+<h3 id="scn-007">SCN-007 — Installation</h3>
+<p>N. Prerequisite: Copilot, Git, and uv. Check: plugin listed, setup completed, doctor consistent.</p>
+<h3 id="scn-008">SCN-008 — Invalid prerequisite</h3>
+<p>E. Prerequisite: invalid tool/port/config. Check: cause, remedy, and no write.</p>
+<h3 id="scn-009">SCN-009 — Update/repair</h3>
+<p>R. Prerequisite: unaligned environment marker. Check: sync/repair restores the component and preserves data.</p>
+<h3 id="scn-010">SCN-010 — Normal cycle</h3>
+<p>N. Prerequisite: approved change. Check: task, diff, evidence, and registry consistent.</p>
+<h3 id="scn-011">SCN-011 — Guardrail</h3>
+<p>E. Prerequisite: persistent/destructive command. Check: explicit deny or stop with no side effect.</p>
+<h3 id="scn-012">SCN-012 — Cycle recovery</h3>
+<p>R. Prerequisite: task in progress or compaction. Check: state, decisions, and next step reconstructed.</p>
+<h3 id="scn-013">SCN-013 — Dashboard</h3>
+<p>N. Prerequisite: valid home. Check: UI-01…UI-20 and CFG-01…CFG-08 accessible and consistent.</p>
+<h3 id="scn-014">SCN-014 — Dashboard input</h3>
+<p>E. Prerequisite: invalid token/path/field. Check: 400/401/422 with no write.</p>
+<h3 id="scn-015">SCN-015 — Recoverable job</h3>
+<p>R. Prerequisite: interrupted job. Check: reconcile or cancel and an unambiguous state.</p>
+<h3 id="scn-016">SCN-016 — Linked search</h3>
+<p>N. Prerequisite: multiple projects indexed. Check: project and source in every result.</p>
+<h3 id="scn-017">SCN-017 — Degraded CEREBRO</h3>
+<p>E. Prerequisite: wrong collection, Ollama, or Qdrant. Check: separate error and no external fallback.</p>
+<h3 id="scn-018">SCN-018 — Re-index resumed</h3>
+<p>R. Prerequisite: file changed. Check: reuse of unchanged chunks and updated manifest.</p>
+<h3 id="scn-019">SCN-019 — Read-only DB</h3>
+<p>N. Prerequisite: active DB and valid secret. Check: <code>SELECT 1</code> and row limit.</p>
+<h3 id="scn-020">SCN-020 — DB rejected</h3>
+<p>E. Prerequisite: DDL/DML or missing secret. Check: rejection before execution.</p>
+<h3 id="scn-021">SCN-021 — DB recovery</h3>
+<p>R. Prerequisite: correct credential or host. Check: test returns OK without changing the schema.</p>
+<h3 id="scn-022">SCN-022 — Read-only VCS</h3>
+<p>N. Prerequisite: VCS active with R token. Check: VCS-01/02/07 return data.</p>
+<h3 id="scn-023">SCN-023 — VCS rejects permissions</h3>
+<p>E. Prerequisite: VCS off, insufficient token, or missing branch. Check: no network/write.</p>
+<h3 id="scn-024">SCN-024 — VCS preview</h3>
+<p>R. Prerequisite: valid preview. Check: single-use, fingerprint, and explicit apply for VCS-03…08.</p>
+<h3 id="scn-025">SCN-025 — Full doctor</h3>
+<p>N. Prerequisite: reachable services. Check: expected checks report a cause or OK.</p>
+<h3 id="scn-026">SCN-026 — Degraded doctor</h3>
+<p>R. Prerequisite: a stopped service. Check: correct remedy and no change.</p>
+<h3 id="scn-027">SCN-027 — Normal hook</h3>
+<p>N. Prerequisite: active project. Check: context, reminder, and one change-log row.</p>
+<h3 id="scn-028">SCN-028 — Invalid hook payload</h3>
+<p>E. Prerequisite: invalid JSON or command. Check: fail-safe on error, deny only by rule.</p>
+<h3 id="scn-029">SCN-029 — Hook recovery</h3>
+<p>R. Prerequisite: queued edit or compact. Check: queue applied and checkpoint readable.</p>
+<h3 id="scn-030">SCN-030 — VS Code</h3>
+<p>N. Prerequisite: detected plugin. Check: skills, agents, MCP, and active root.</p>
+<h3 id="scn-031">SCN-031 — Degraded VS Code</h3>
+<p>E. Prerequisite: unsupported event. Check: declared limit, no false confirmation.</p>
+<h3 id="scn-032">SCN-032 — Multi-project</h3>
+<p>T. Prerequisite: linked projects/workspace. Check: correct slug and root, no ambiguous relative path.</p>
+<h3 id="scn-033">SCN-033 — Home and update</h3>
+<p>T. Prerequisite: updated plugin and <code>LIMET2_HOME</code> set. Check: intact state and integrated components.</p>
+<h3 id="scn-034">SCN-034 — Secure dashboard</h3>
+<p>T. Prerequisite: local/hostile request. Check: token, Host, CORS, and path confinement.</p>
+<h3 id="scn-035">SCN-035 — Offline status and PR</h3>
+<p>N. Prerequisite: complete cycle. Check: percentage, next task, and PR_DESCRIPTION without a network.</p>
+<h3 id="scn-036">SCN-036 — Re-index cost</h3>
+<p>T. Prerequisite: known estimate. Check: confirmation above the threshold and no confirmation below it.</p>
+<h3 id="scn-037">SCN-037 — Non-reproducible provider</h3>
+<p>T. Actual GHES and self-managed GitLab require corporate instances/tokens; the case is retained, but verification is not invented.</p>
+<h3 id="scn-038">SCN-038 — Clean machine</h3>
+<p>T. The complete setup is verified on a clean CI machine; actual Ollama or a complete plugin installation remains in the TST-28 report.</p>
+<h2 id="scenari-esclusioni">Justified exclusions</h2>
+<ul>
+<li><strong>UC-01</strong>: installation of the previous version, not applicable to LIMET2-Copilot.</li>
+<li><strong>UC-21</strong>: project development, not a plugin user scenario.</li>
+<li><strong>RF-46</strong>: internal optimizations do not form a distinct visible requirement; they are covered by technical tests TST-01…TST-26.</li>
+<li><strong>RF-49</strong>: development environment AMB-02; it is not a user installation flow.</li>
+</ul>
+<p>Actual GHES, self-managed GitLab, Ollama download, Copilot login, and
+installed-plugin scenarios are recorded in TST-28 when performed; until then, the
+status remains “documented”, not “passed”.</p>
+<h2 id="scenari-casi-uso">Use cases linked to the Playground</h2>
+<h3 id="uc-09">UC-09 — Link two projects</h3>
+<p>The active project can include a linked project and use search results with
+an explicit origin.</p>
+<h3 id="uc-10">UC-10 — Re-index documentation</h3>
+<p>The user starts Re-index and checks status, sources, chunks, and manifest
+changes.</p>
+<h3 id="uc-22">UC-22 — Practice in the Playground</h3>
+<p>The launcher opens an isolated session; init/reset/remove and PG-xx exercises
+operate only in the dedicated folder.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="11-comandi.html"><small>Previous</small>Command quick reference</a><a class="next" rel="next" href="playground.html"><small>Next</small>Playground</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#scenari-metodo">Method</a></li><li class="l2"><a href="#scenari-matrice">Coverage matrix</a></li><li class="l2"><a href="#scenari-dettagli">Observable details</a></li><li class="l3"><a href="#scn-001">SCN-001 — Isolated Playground</a></li><li class="l3"><a href="#scn-002">SCN-002 — PG Shop indexing</a></li><li class="l3"><a href="#scn-003">SCN-003 — Linked search</a></li><li class="l3"><a href="#scn-004">SCN-004 — Reset after a change</a></li><li class="l3"><a href="#scn-005">SCN-005 — Protected config</a></li><li class="l3"><a href="#scn-006">SCN-006 — Remove</a></li><li class="l3"><a href="#scn-007">SCN-007 — Installation</a></li><li class="l3"><a href="#scn-008">SCN-008 — Invalid prerequisite</a></li><li class="l3"><a href="#scn-009">SCN-009 — Update/repair</a></li><li class="l3"><a href="#scn-010">SCN-010 — Normal cycle</a></li><li class="l3"><a href="#scn-011">SCN-011 — Guardrail</a></li><li class="l3"><a href="#scn-012">SCN-012 — Cycle recovery</a></li><li class="l3"><a href="#scn-013">SCN-013 — Dashboard</a></li><li class="l3"><a href="#scn-014">SCN-014 — Dashboard input</a></li><li class="l3"><a href="#scn-015">SCN-015 — Recoverable job</a></li><li class="l3"><a href="#scn-016">SCN-016 — Linked search</a></li><li class="l3"><a href="#scn-017">SCN-017 — Degraded CEREBRO</a></li><li class="l3"><a href="#scn-018">SCN-018 — Re-index resumed</a></li><li class="l3"><a href="#scn-019">SCN-019 — Read-only DB</a></li><li class="l3"><a href="#scn-020">SCN-020 — DB rejected</a></li><li class="l3"><a href="#scn-021">SCN-021 — DB recovery</a></li><li class="l3"><a href="#scn-022">SCN-022 — Read-only VCS</a></li><li class="l3"><a href="#scn-023">SCN-023 — VCS rejects permissions</a></li><li class="l3"><a href="#scn-024">SCN-024 — VCS preview</a></li><li class="l3"><a href="#scn-025">SCN-025 — Full doctor</a></li><li class="l3"><a href="#scn-026">SCN-026 — Degraded doctor</a></li><li class="l3"><a href="#scn-027">SCN-027 — Normal hook</a></li><li class="l3"><a href="#scn-028">SCN-028 — Invalid hook payload</a></li><li class="l3"><a href="#scn-029">SCN-029 — Hook recovery</a></li><li class="l3"><a href="#scn-030">SCN-030 — VS Code</a></li><li class="l3"><a href="#scn-031">SCN-031 — Degraded VS Code</a></li><li class="l3"><a href="#scn-032">SCN-032 — Multi-project</a></li><li class="l3"><a href="#scn-033">SCN-033 — Home and update</a></li><li class="l3"><a href="#scn-034">SCN-034 — Secure dashboard</a></li><li class="l3"><a href="#scn-035">SCN-035 — Offline status and PR</a></li><li class="l3"><a href="#scn-036">SCN-036 — Re-index cost</a></li><li class="l3"><a href="#scn-037">SCN-037 — Non-reproducible provider</a></li><li class="l3"><a href="#scn-038">SCN-038 — Clean machine</a></li><li class="l2"><a href="#scenari-esclusioni">Justified exclusions</a></li><li class="l2"><a href="#scenari-casi-uso">Use cases linked to the Playground</a></li><li class="l3"><a href="#uc-09">UC-09 — Link two projects</a></li><li class="l3"><a href="#uc-10">UC-10 — Re-index documentation</a></li><li class="l3"><a href="#uc-22">UC-22 — Practice in the Playground</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -134,6 +134,26 @@ def test_annullamento_termina_anche_i_figli(store, tmp_path):
         store.cancel("20200101-000000-abcdef")
 
 
+def test_playground_mutation_barrier_prevents_cancel_after_lock(store):
+    job = store.start("playground", "_playground", SLEEP)
+    folder = store.root / job["id"]
+    assert jobs.claim_playground_mutation(
+        {jobs.ENV_JOB_DIR: str(folder)}
+    ) is True
+    with pytest.raises(jobs.JobError, match="non è cancellabile"):
+        store.cancel(job["id"])
+    assert store.get(job["id"])["stato"] == jobs.RUNNING
+
+
+def test_playground_cancel_barrier_wins_before_mutation(store):
+    job = store.start("playground", "_playground", SLEEP)
+    folder = store.root / job["id"]
+    cancelled = store.cancel(job["id"])
+    assert cancelled["stato"] == jobs.CANCELLED
+    with pytest.raises(jobs.JobCancellationWon, match="prima della mutazione"):
+        jobs.claim_playground_mutation({jobs.ENV_JOB_DIR: str(folder)})
+
+
 def test_reconcile_segna_interrotto_solo_se_il_processo_e_morto(store):
     live = store.start("test", "viva", SLEEP)
     dead = subprocess.Popen([PY, "-c", "pass"])

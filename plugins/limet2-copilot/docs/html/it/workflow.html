@@ -25,59 +25,157 @@
     <article>
 <h1 id="top">Workflow</h1>
 <h2 id="ciclo">Il ciclo</h2>
-<p>Ogni modifica vive in una cartella <code>limet/changes/NNNN-nome/</code> con questi documenti: proposta, specifica, progetto, piano di test e lista dei task. A modifica conclusa la cartella passa in <code>limet/archive/</code>.</p>
+<p>Ogni modifica vive in una sola cartella attiva, <code>limet/changes/NNNN-nome/</code>. Il ciclo non avanza per intuizione: ogni fase produce un artefatto leggibile, un punto di approvazione e un criterio osservabile per proseguire. A lavoro concluso la cartella passa in <code>limet/archive/</code>.</p>
 <table>
 <thead>
 <tr>
-<th>Passo</th>
+<th>Fase</th>
 <th>Comando</th>
-<th>Cosa succede</th>
+<th>Chi decide</th>
+<th>Artefatto</th>
+<th>Stop point</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Proporre</td>
 <td><code>limet-new</code></td>
-<td>Nascono i documenti; l'agente ti chiede l'approvazione prima di toccare altro.</td>
+<td>SUPERVISORE</td>
+<td>proposta, SPEC, DESIGN, TEST_PLAN, TASK_LIST</td>
+<td>nessun codice prima dell'OK</td>
 </tr>
 <tr>
 <td>Costruire</td>
-<td><code>limet-task &lt;n&gt;</code></td>
-<td>Un task alla volta, con le modifiche registrate.</td>
+<td><code>limet-task &lt;id&gt;</code></td>
+<td>SUPERVISORE approva il brief, agente implementa</td>
+<td>file modificati e registro aggiornato</td>
+<td>una task sola alla volta</td>
+</tr>
+<tr>
+<td>Collaudare</td>
+<td><code>limet-test</code></td>
+<td>agente prepara; utente esegue</td>
+<td>comando, output, esito e autorevisione</td>
+<td>nessuna task <code>done</code> senza prova</td>
 </tr>
 <tr>
 <td>Verificare</td>
 <td><code>limet-gate</code></td>
-<td>Un agente in sola lettura controlla il lavoro; senza il suo esito il task non è <code>done</code>.</td>
-</tr>
-<tr>
-<td>Testare</td>
-<td><code>limet-test</code></td>
-<td>Prepara i test; li lanci tu.</td>
+<td>agente read-only indipendente</td>
+<td><code>VERDICT: pass</code> o motivi di fail</td>
+<td>fail obbliga alla correzione</td>
 </tr>
 <tr>
 <td>Archiviare</td>
 <td><code>limet-archive</code></td>
-<td>Chiude il ciclo e lo sposta in archivio.</td>
+<td>SUPERVISORE conferma la chiusura</td>
+<td>esito, entry di archivio, cartella spostata</td>
+<td>non archiviare task aperte</td>
 </tr>
 </tbody>
 </table>
 <aside class="box box-note"><p class="box-title">Nota</p>
-<p>Un task è <code>done</code> solo dopo la verifica di <code>limet-gate</code> (R6) e con una strategia di test. Le ambiguità diventano domande scritte nel documento, con risposta e data.</p>
+<p><code>limet-gate</code> arriva <strong>dopo</strong> i test: un controllo della logica non sostituisce l'esecuzione della prova. Viceversa, test verdi non autorizzano il passaggio a <code>done</code> senza il gate.</p>
 </aside>
+<h3 id="ciclo-preparazione">Prima di iniziare</h3>
+<ol>
+<li>Verifica con <code>limet-status</code> quale cartella è attiva e quale task è <code>pending</code> o <code>in_progress</code>.</li>
+<li>Leggi <code>TASK_LIST.md</code>: dipendenze, requisito, prova richiesta e file da toccare.</li>
+<li>Cerca le informazioni mancanti in CEREBRO; per il codice usa Graphify e poi conferma nel file.</li>
+<li>Se una scelta ha più interpretazioni valide, registrala nel documento come domanda con risposta, autore e data. Non assumerla.</li>
+</ol>
+<p><strong>Output atteso:</strong> sai esattamente quale task eseguire, quale requisito copre, quali file toccherai e quale prova potrà dimostrare il risultato.</p>
+<h3 id="ciclo-proporre">1 — Proporre</h3>
+<p>Apri <code>limet-new</code> descrivendo il problema, non una soluzione già decisa. Il piano deve indicare:</p>
+<ul>
+<li>i documenti <code>CHANGE_PROPOSAL.md</code>, <code>SPEC.md</code>, <code>DESIGN.md</code>, <code>TEST_PLAN.md</code> e <code>TASK_LIST.md</code>;</li>
+<li>perché la modifica serve e cosa resta fuori perimetro;</li>
+<li>capability, moduli, contratti e dipendenze coinvolti;</li>
+<li>domande contestuali e decisioni;</li>
+<li>task, dipendenze e strategia di verifica;</li>
+<li>rischio, rollback o pulizia necessaria.</li>
+</ul>
+<p>Il punto di arresto è deliberato: l'agente mostra il piano e attende un <strong>OK esplicito</strong>. La presenza di un task nella roadmap non autorizza modifiche al codice.</p>
+<h3 id="ciclo-costruire">2 — Costruire</h3>
+<p><code>limet-task &lt;id&gt;</code> parte dal brief, non dal desiderio generico di &quot;finire la feature&quot;. Prima dell'implementazione controlla:</p>
+<ol>
+<li>task e dipendenze;</li>
+<li>file previsti e convenzioni esistenti;</li>
+<li>test che fallirebbe senza la modifica;</li>
+<li>effetti persistenti o remoti da lasciare all'utente.</li>
+</ol>
+<p>Ogni file entra subito nel <strong>Registro modifiche</strong> di <code>TASK_LIST.md</code>: task, percorso, tipo, cosa è cambiato, perché e verifica collegata. Se emerge una deviazione dal piano, il documento viene aggiornato prima di continuare.</p>
+<h3 id="ciclo-testare">3 — Collaudare</h3>
+<p><code>limet-test</code> definisce il comando, gli attesi e il perché ogni assert fallirebbe su una regressione plausibile. L'agente non lancia build o test: mostra il comando e attende il tuo output.</p>
+<p>Registra almeno:</p>
+<ul>
+<li>data, ambiente e comando esatto;</li>
+<li>esito con conteggi e durata;</li>
+<li>skip e motivazione;</li>
+<li>osservazione RED/GREEN o sabotaggio;</li>
+<li>problemi residui, senza trasformarli in avvisi invisibili.</li>
+</ul>
+<h3 id="ciclo-gate">4 — Verificare</h3>
+<p>Il gate confronta il diff reale con brief, SPEC, TEST_PLAN e registro. Controlla in particolare:</p>
+<ul>
+<li>file inattesi o mancanti;</li>
+<li>errori silenziati, fallback success-shaped o guardie aggirate;</li>
+<li>test che verificano davvero il contratto;</li>
+<li>documentazione e packaging;</li>
+<li>cleanup di processi, plugin, risorse o dati temporanei.</li>
+</ul>
+<p>Solo <code>VERDICT: pass</code> permette <code>done YYYY-MM-DD HH:MM</code>. Un fail torna al task come lista concreta di correzioni; non è un suggerimento facoltativo.</p>
+<h3 id="ciclo-archiviare">5 — Archiviare</h3>
+<p><code>limet-archive</code> è l'ultima task. Compila l'esito della proposta, crea <code>ARCHIVE_ENTRY.md</code>, mantiene i collegamenti ai documenti e sposta la cartella da <code>changes/</code> ad <code>archive/</code>. Dopo il lavoro:</p>
+<ol>
+<li>re-index incrementale: <strong>Dashboard → Operazioni → Re-index</strong>;</li>
+<li>aggiorna Graphify come previsto dalla tua procedura;</li>
+<li>esegui tu add/commit/push;</li>
+<li>controlla tu le GitHub Actions; una modifica non è pronta se la CI fallisce.</li>
+</ol>
 <h2 id="bug">Correggere un difetto</h2>
-<p><code>limet-bug</code> apre un ciclo dedicato: causa, correzione, test che falliva prima e passa dopo. Per un difetto piccolo il ciclo è più corto, ma i passi di approvazione e verifica restano.</p>
+<p><code>limet-bug</code> usa lo stesso ciclo con una prova più stretta.</p>
+<h3 id="bug-classifica">Classificazione e causa</h3>
+<ol>
+<li>Raccogli sintomo, passo riproducibile, atteso e osservato.</li>
+<li>Classifica bug, uso errato o misunderstanding.</li>
+<li>Se è un bug, identifica la causa nel codice o nel contratto prima di scegliere il fix.</li>
+</ol>
+<h3 id="bug-riproduci">Fix e prova RED/GREEN</h3>
+<p>Scrivi una prova che fallisce sul difetto originario, applica la correzione minima e registra il verde. La prova manuale deve includere precondizioni, passi, stato atteso, cleanup e rollback.</p>
 <h2 id="stato">Dopo una pausa</h2>
-<p><code>limet-status</code> ricostruisce a che punto sei, anche dopo una compattazione della conversazione (R7): ciclo attivo, task fatti e prossimo passo.</p>
+<p><code>limet-status</code> ricostruisce ciclo, task fatti, task attiva e prossimo passo. Se il contesto è stato compattato, ricomincia dai documenti persistenti, non dalla memoria della chat.</p>
+<h3 id="stato-ripresa">Ripresa sicura</h3>
+<p>Controlla in questo ordine:</p>
+<ol>
+<li><code>TASK_LIST.md</code> e TEST_EXECUTION;</li>
+<li>processi o dashboard lasciati attivi;</li>
+<li>file registrati ma non ancora verificati;</li>
+<li>output dell'ultimo test/gate;</li>
+<li>dipendenze bloccanti o domande senza risposta.</li>
+</ol>
+<p>Se il criterio di accettazione è cambiato, aggiorna SPEC e piano prima di riprendere.</p>
 <h2 id="pr">Pull request</h2>
-<p><code>limet-pr</code> prepara la descrizione dal ciclo e dai task. Vedi <a href="repository-remoti.html#anteprima">Repository remoti</a>.</p>
+<p><code>limet-pr</code> prepara il riassunto da proposta, task e prove. Non pubblica nulla senza autorizzazione.</p>
+<h3 id="pr-passaggi">Contenuto della PR</h3>
+<ul>
+<li>scopo e requisito;</li>
+<li>file principali e motivo;</li>
+<li>test eseguiti con esito;</li>
+<li>limiti o prove manuali;</li>
+<li>comandi Git che l'utente deve lanciare;</li>
+<li>nota CI e re-index.</li>
+</ul>
+<p>Vedi <a href="repository-remoti.html#anteprima">Repository remoti</a>.</p>
 <h2 id="regole-sintesi">Le regole R1…R9</h2>
-<p>L'elenco completo è in <a href="riferimento-comandi.html#regole">Riferimento comandi</a>. In sintesi: l'agente propone e tu approvi, non lancia test né build, non fa il Re-index, non scrive sul remoto senza anteprima.</p>
+<p>L'elenco completo è in <a href="riferimento-comandi.html#regole">Riferimento comandi</a>. In breve: proposta e brief richiedono approvazione, i file sono registrati subito, build/test/re-index/resti remoti non vengono eseguiti dall'agente senza l'autorizzazione prevista e nessun errore viene nascosto.</p>
+<h3 id="regole-gate">Regola di arresto</h3>
+<p>Se manca una risposta, una prova obbligatoria o una guardia fallisce, lo stato corretto è <code>blocked</code> o <code>pending</code>, non <code>done</code>. La pressione di tempo non sostituisce il criterio di accettazione.</p>
 
     </article>
     <div class="pager"><a class="prev" rel="prev" href="project-init.html"><small>Precedente</small>Project init</a><a class="next" rel="next" href="riferimento-comandi.html"><small>Successivo</small>Riferimento comandi</a></div>
   </main>
-  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#ciclo">Il ciclo</a></li><li class="l2"><a href="#bug">Correggere un difetto</a></li><li class="l2"><a href="#stato">Dopo una pausa</a></li><li class="l2"><a href="#pr">Pull request</a></li><li class="l2"><a href="#regole-sintesi">Le regole R1…R9</a></li></ul></aside>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#ciclo">Il ciclo</a></li><li class="l3"><a href="#ciclo-preparazione">Prima di iniziare</a></li><li class="l3"><a href="#ciclo-proporre">1 — Proporre</a></li><li class="l3"><a href="#ciclo-costruire">2 — Costruire</a></li><li class="l3"><a href="#ciclo-testare">3 — Collaudare</a></li><li class="l3"><a href="#ciclo-gate">4 — Verificare</a></li><li class="l3"><a href="#ciclo-archiviare">5 — Archiviare</a></li><li class="l2"><a href="#bug">Correggere un difetto</a></li><li class="l3"><a href="#bug-classifica">Classificazione e causa</a></li><li class="l3"><a href="#bug-riproduci">Fix e prova RED/GREEN</a></li><li class="l2"><a href="#stato">Dopo una pausa</a></li><li class="l3"><a href="#stato-ripresa">Ripresa sicura</a></li><li class="l2"><a href="#pr">Pull request</a></li><li class="l3"><a href="#pr-passaggi">Contenuto della PR</a></li><li class="l2"><a href="#regole-sintesi">Le regole R1…R9</a></li><li class="l3"><a href="#regole-gate">Regola di arresto</a></li></ul></aside>
 </div>
 <script src="search-index.js"></script>
 <script src="../assets/docs.js"></script>

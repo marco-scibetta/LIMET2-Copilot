@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using Visual Studio Code · LIMET2 Manual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="en" data-page="09-vscode" data-other="it">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manual</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../it/manuale/09-vscode.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manual"><p class="side-title">Manual</p><ul><li><a href="index.html">User Manual</a></li><li><a href="01-concetti.html">Concepts and glossary</a></li><li><a href="02-installazione.html">Installation and setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">LIMET cycle</a></li><li><a href="05-cerebro-graphify.html">CEREBRO and Graphify</a></li><li><a href="06-db-mcp.html">MCP database</a></li><li><a href="07-hook-guardrail.html">Hooks and guardrails</a></li><li><a href="08-repository-remoti.html">Remote GitHub and GitLab repositories</a></li><li><a href="09-vscode.html" aria-current="page">Using Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li><li><a href="11-comandi.html">Command quick reference</a></li><li><a href="scenari.html">Scenarios and coverage</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manual</a> › <span>Using Visual Studio Code</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Tested versions</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Using Visual Studio Code</h1>
+<h2 id="cap-09-agent-mode">Agent mode</h2>
+<p>A plugin installed through Copilot CLI can be detected by VS Code. Skills, agents,
+and MCP servers remain part of the plugin; the chat shows the entries available in
+the session.</p>
+<p>Open the project from the registered root and verify it with <code>/env</code>, <code>/skills list</code>,
+<code>/agent</code>, and <code>/mcp</code>.</p>
+<p>The <a href="../vscode.html#oggi">VS Code guide</a> keeps the outcomes specific to hook events
+and differences between the two clients.</p>
+<h2 id="cap-09-ambiente">Environment inheritance</h2>
+<p>Components must use the same <code>LIMET2_HOME</code>. If a session does not receive the
+Playground variable, the lifecycle command rejects the session and the hooks cannot
+use the isolated home.</p>
+<p>For the Playground, the recommended and verifiable channel is the launcher generated
+by the CLI, not a manual configuration copied into the chat.</p>
+<h2 id="cap-09-hook">Supported hooks</h2>
+<p>Hooks exposed by the host can have different names or semantics. The plugin
+adapts an event only when it preserves the expected cycle effect:</p>
+<ul>
+<li>session context;</li>
+<li>pre-tool guardrail;</li>
+<li>post-edit tracking;</li>
+<li>snapshot before compaction.</li>
+</ul>
+<p>An unsupported event must be clearly reported as unverified, never assumed to
+work.</p>
+<h2 id="cap-09-flusso">Recommended flow</h2>
+<ol>
+<li>Open the repository from the correct root.</li>
+<li>Verify the project, skills, and MCP with the doctor.</li>
+<li>Start the skill suited to the intent.</li>
+<li>Approve the plan.</li>
+<li>Let the agent work with the allowed tools.</li>
+<li>Run the checks and confirm persistent steps.</li>
+</ol>
+<h2 id="cap-09-limiti">Limits</h2>
+<ul>
+<li>Remote VS Code/GitHub cloud is outside the Playground verification scope.</li>
+<li>The CLI remains the authoritative source for the installed command.</li>
+<li>The manual uses verified shell paths, not GUI-dependent commands.</li>
+</ul>
+<aside class="box box-note"><p class="box-title">Note</p>
+<p>If a feature is verified in the CLI but not in VS Code, it is documented as a limit
+and not as a guarantee.</p>
+</aside>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="08-repository-remoti.html"><small>Previous</small>Remote GitHub and GitLab repositories</a><a class="next" rel="next" href="10-risoluzione-problemi.html"><small>Next</small>Troubleshooting</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#cap-09-agent-mode">Agent mode</a></li><li class="l2"><a href="#cap-09-ambiente">Environment inheritance</a></li><li class="l2"><a href="#cap-09-hook">Supported hooks</a></li><li class="l2"><a href="#cap-09-flusso">Recommended flow</a></li><li class="l2"><a href="#cap-09-limiti">Limits</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

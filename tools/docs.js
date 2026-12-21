@@ -49,14 +49,18 @@
 
   // Language switch keeps the section
   var sw = document.getElementById("lang-switch");
-  function keepHash() { sw.href = sw.href.split("#")[0] + location.hash; }
-  keepHash();
-  window.addEventListener("hashchange", keepHash);
+  if (sw) {
+    function keepHash() { sw.href = sw.href.split("#")[0] + location.hash; }
+    keepHash();
+    window.addEventListener("hashchange", keepHash);
+  }
 
   // "Back to the dashboard" only makes sense when served by the dashboard
-  if (location.protocol === "file:") document.getElementById("to-dashboard").hidden = true;
+  var back = document.getElementById("to-dashboard");
+  if (location.protocol === "file:" && back) back.hidden = true;
 
-  document.getElementById("print").addEventListener("click", function () { window.print(); });
+  var printButton = document.getElementById("print");
+  if (printButton) printButton.addEventListener("click", function () { window.print(); });
 
   // Full-text search over the in-page index
   var input = document.getElementById("q");

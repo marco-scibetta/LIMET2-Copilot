@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User Manual · LIMET2 Manual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="en" data-page="index" data-other="it">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manual</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../it/manuale/index.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manual"><p class="side-title">Manual</p><ul><li><a href="index.html" aria-current="page">User Manual</a></li><li><a href="01-concetti.html">Concepts and glossary</a></li><li><a href="02-installazione.html">Installation and setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">LIMET cycle</a></li><li><a href="05-cerebro-graphify.html">CEREBRO and Graphify</a></li><li><a href="06-db-mcp.html">MCP database</a></li><li><a href="07-hook-guardrail.html">Hooks and guardrails</a></li><li><a href="08-repository-remoti.html">Remote GitHub and GitLab repositories</a></li><li><a href="09-vscode.html">Using Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li><li><a href="11-comandi.html">Command quick reference</a></li><li><a href="scenari.html">Scenarios and coverage</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manual</a> › <span>User Manual</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Tested versions</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">User Manual</h1>
+<p>This manual describes the LIMET2-Copilot plugin in the version built from the
+repository. For visual details in the guides, use the internal links instead of
+duplicating procedures and tables.</p>
+<h2 id="indice-uso">How to use the manual</h2>
+<ol>
+<li>Start with <a href="01-concetti.html#cap-01-glossario">Concepts</a> if you have never used the LIMET cycle.</li>
+<li>Follow <a href="02-installazione.html#cap-02-installazione">Installation</a> and verify it with <code>limet-doctor</code>.</li>
+<li>Consult <a href="03-dashboard.html#cap-03-home">Dashboard</a> for configuration and jobs.</li>
+<li>Use <a href="04-ciclo-limet.html#cap-04-flusso">LIMET cycle</a> and <a href="05-cerebro-graphify.html#cap-05-cerebro">CEREBRO/Graphify</a> during your work.</li>
+<li>Open <a href="scenari.html#scenari-matrice">Scenarios</a> for normal, error, recovery, and cross-cutting cases.</li>
+<li>Use the <a href="playground.html#cap-pg-introduzione">Playground</a> to practice without touching the main environment.</li>
+</ol>
+<h2 id="indice-workflow">Quick path for a change</h2>
+<ol>
+<li>Open <a href="04-ciclo-limet.html#cap-04-flusso"><code>limet-new</code></a> and approve the plan.</li>
+<li>Run one task at a time with <a href="04-ciclo-limet.html#cap-04-flusso"><code>limet-task</code></a>.</li>
+<li>Ask <a href="04-ciclo-limet.html#cap-04-test"><code>limet-test</code></a> for the verification command; run it yourself and return the output.</li>
+<li>Request the gate; a task is <code>done</code> only with <code>VERDICT: pass</code>.</li>
+<li>Close with <a href="04-ciclo-limet.html#cap-04-flusso"><code>limet-archive</code></a> and perform Re-index and Graphify yourself.</li>
+</ol>
+<p>The <a href="../workflow.html#ciclo">Workflow guide</a> shows the complete picture; this Manual adds the steps, documents, stop points, and outcomes to record.</p>
+<h2 id="indice-capitoli">Chapters</h2>
+<ul>
+<li><a href="01-concetti.html">Concepts and glossary</a></li>
+<li><a href="02-installazione.html">Installation and setup</a></li>
+<li><a href="03-dashboard.html">Dashboard</a></li>
+<li><a href="04-ciclo-limet.html">LIMET cycle</a></li>
+<li><a href="05-cerebro-graphify.html">CEREBRO and Graphify</a></li>
+<li><a href="06-db-mcp.html">MCP database</a></li>
+<li><a href="07-hook-guardrail.html">Hooks and guardrails</a></li>
+<li><a href="08-repository-remoti.html">Remote repositories</a></li>
+<li><a href="09-vscode.html">Using Visual Studio Code</a></li>
+<li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li>
+<li><a href="11-comandi.html">Command quick reference</a></li>
+<li><a href="scenari.html">Scenario catalog</a></li>
+<li><a href="playground.html">Playground</a></li>
+</ul>
+<h2 id="indice-regole">Rules to remember</h2>
+<ul>
+<li>Re-index is a user operation.</li>
+<li>Persistent commands require the approval defined by the skills.</li>
+<li>The Playground does not use the collections, Qdrant, or main data folder.</li>
+<li>Commands shown by the dashboard must be copied or run in the correct context.</li>
+<li>GitHub/GitLab features are opt-in and disabled by default.</li>
+</ul>
+<aside class="box box-warning"><p class="box-title">Warning</p>
+<p>This manual does not replace the contextual guides. When a page contains a
+“Guide” link, that destination is the detailed reference for
+settings, installation, or diagnostics.</p>
+</aside>
+
+    </article>
+    <div class="pager"><span></span><a class="next" rel="next" href="01-concetti.html"><small>Next</small>Concepts and glossary</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#indice-uso">How to use the manual</a></li><li class="l2"><a href="#indice-workflow">Quick path for a change</a></li><li class="l2"><a href="#indice-capitoli">Chapters</a></li><li class="l2"><a href="#indice-regole">Rules to remember</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

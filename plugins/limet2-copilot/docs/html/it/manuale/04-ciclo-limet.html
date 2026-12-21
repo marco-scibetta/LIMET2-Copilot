@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciclo LIMET · LIMET2 Manuale</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="it" data-page="04-ciclo-limet" data-other="en">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manuale</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nel manuale" aria-label="Cerca nel manuale" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../en/manuale/04-ciclo-limet.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manuale"><p class="side-title">Manuale</p><ul><li><a href="index.html">Manuale d&#x27;uso</a></li><li><a href="01-concetti.html">Concetti e glossario</a></li><li><a href="02-installazione.html">Installazione e setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html" aria-current="page">Ciclo LIMET</a></li><li><a href="05-cerebro-graphify.html">CEREBRO e Graphify</a></li><li><a href="06-db-mcp.html">Database MCP</a></li><li><a href="07-hook-guardrail.html">Hook e guardrail</a></li><li><a href="08-repository-remoti.html">Repository remoti GitHub e GitLab</a></li><li><a href="09-vscode.html">Uso da Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Risoluzione dei problemi</a></li><li><a href="11-comandi.html">Riferimento rapido dei comandi</a></li><li><a href="scenari.html">Scenari e copertura</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manuale</a> › <span>Ciclo LIMET</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Versioni collaudate</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Ciclo LIMET</h1>
+<h2 id="cap-04-flusso">Flusso completo</h2>
+<p>Il ciclo usa una sola modifica attiva in <code>limet/changes/</code>; l'ultima passa in <code>limet/archive/</code>. Ogni fase ha un artefatto e un punto di arresto esplicito.</p>
+<ol>
+<li><strong>Proponi — <code>limet-new</code></strong>: apri una modifica descrivendo il problema. Ottieni <code>CHANGE_PROPOSAL.md</code>, <code>SPEC.md</code>, <code>DESIGN.md</code>, <code>TEST_PLAN.md</code> e <code>TASK_LIST.md</code>. L'agente si ferma e chiede l'approvazione.</li>
+<li><strong>Implementa — <code>limet-task &lt;id&gt;</code></strong>: l'agente presenta il brief con requisito, file e prova, attende l'OK e lavora su una sola task. Dopo ogni file aggiorna il registro modifiche.</li>
+<li><strong>Prepara il collaudo — <code>limet-test</code></strong>: ricevi piano, attesi, comando e criterio di arresto. L'agente non lancia il test; tu esegui il comando e restituisci l'output.</li>
+<li><strong>Passa il gate — <code>limet-gate</code></strong>: un agente separato, in sola lettura, confronta brief, SPEC, TEST_PLAN, file modificati e prova. Solo <code>VERDICT: pass</code> consente il passaggio a <code>done</code>.</li>
+<li><strong>Archivia — <code>limet-archive</code></strong>: dopo l'ultima prova, compila esito e <code>ARCHIVE_ENTRY.md</code>, poi sposta la cartella. Tu esegui il re-index e, se richiesto, i comandi Git.</li>
+</ol>
+<h3 id="cap-04-esempio">Esempio operativo</h3>
+<p>Per il task T138 di questa modifica:</p>
+<ul>
+<li>il requisito è <code>RF-52</code> con <code>DOC-08</code>/<code>DOC-10</code>/<code>DOC-11</code>;</li>
+<li>il brief nomina Dashboard Manuale, Workflow e Playground;</li>
+<li>i test U987/U988 intercettano l'assenza delle due entry point e della lista esercizi;</li>
+<li>l'esito E2E richiede un clic reale su Manuale e la selezione di <code>PG-01…PG-06</code>;</li>
+<li>solo dopo il gate e il collaudo la task può avere data e ora <code>done</code>.</li>
+</ul>
+<p>Questo esempio mostra il contratto: una descrizione generica non basta; task, file, assert e prova manuale devono puntare allo stesso risultato.</p>
+<h2 id="cap-04-regole">Regole operative</h2>
+<p>Le regole R1…R9 hanno priorità sul desiderio di “finire in fretta”:</p>
+<ul>
+<li>R1: specifica e approvazione prima di implementare;</li>
+<li>R2: ogni file toccato entra nel registro;</li>
+<li>R3: nessun task <code>done</code> senza test o procedura E2E;</li>
+<li>R4: la lingua dei documenti segue la configurazione;</li>
+<li>R5: intenti e skill corretti, senza scorciatoie;</li>
+<li>R6: re-index e aggiornamenti Graphify restano all'utente;</li>
+<li>R7: commit/push/effetti persistenti solo con autorizzazione;</li>
+<li>R8: le scritture VCS richiedono anteprima e OK;</li>
+<li>R9: nessuna risposta success-shaped su errore o guardia.</li>
+</ul>
+<h3 id="cap-04-stop">Comandi che fermano il ciclo</h3>
+<table>
+<thead>
+<tr>
+<th>Situazione</th>
+<th>Azione corretta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>requisito ambiguo</td>
+<td>domanda nel documento, task <code>blocked</code>, nessuna implementazione inventata</td>
+</tr>
+<tr>
+<td>test rosso</td>
+<td>correggere o documentare il nuovo blocker; non dichiarare <code>done</code></td>
+</tr>
+<tr>
+<td>gate <code>fail</code></td>
+<td>applicare i rilievi e ripetere il gate</td>
+</tr>
+<tr>
+<td>comando persistente</td>
+<td>mostrare il comando e attendere autorizzazione</td>
+</tr>
+<tr>
+<td>re-index/Graphify</td>
+<td>consegnare il promemoria all'utente</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cap-04-stato">Stato e ripresa</h2>
+<p><code>limet-status</code> mostra ciclo, task, dipendenze e prossimo passo. Dopo una pausa controlla:</p>
+<ol>
+<li>documenti attivi e task <code>in_progress</code>;</li>
+<li>registro TEST_EXECUTION e ultimo esito;</li>
+<li>file modificati ma non ancora verificati;</li>
+<li>processi, plugin installati, Qdrant e dashboard rimasti;</li>
+<li>domande contestuali senza risposta.</li>
+</ol>
+<p><code>limet-analyze</code> serve quando la base di codice non è ancora documentata; <code>limet-doctor</code> verifica l'ambiente senza correggere i dati. Nessuno dei due sostituisce il gate della modifica.</p>
+<h2 id="cap-04-test">Test e gate</h2>
+<p>Ogni task ha unit test mirati oppure una guida E2E con passi verificabili. Il valore atteso deve essere indipendente dal codice sotto test.</p>
+<p>Il gate finale considera:</p>
+<ul>
+<li>file modificati coerenti col piano;</li>
+<li>registro completo;</li>
+<li>test con esito e motivazione degli skip;</li>
+<li>nessun errore nascosto o fallback silenzioso;</li>
+<li>documentazione e package aggiornati;</li>
+<li>CI dei commit coinvolti.</li>
+</ul>
+<aside class="box box-note"><p class="box-title">Nota</p>
+<p>Una singola alterazione plausibile del codice non deve passare inosservata. Se esiste un sabotaggio sensato che non fa fallire alcun test, la prova è incompleta.</p>
+</aside>
+<h2 id="cap-04-bug">Bug e recupero</h2>
+<p>Per un bug, <code>limet-bug</code> prima classifica il problema, poi riproduce il difetto e individua la causa. La fix minima include:</p>
+<ul>
+<li>un test RED sul comportamento originale;</li>
+<li>la correzione più piccola;</li>
+<li>il test GREEN;</li>
+<li>una prova manuale con rollback e cleanup;</li>
+<li>il registro e il reviewer finale.</li>
+</ul>
+<p>Non chiudere un difetto solo perché “funziona qui”: il report deve mostrare cosa è cambiato e quale regressione è ora intercettata.</p>
+<aside class="box box-warning"><p class="box-title">Attenzione</p>
+<p>Se manca una risposta essenziale o una guardia segnala un rischio, fermati. <code>blocked</code> è uno stato valido e onesto; non è un sinonimo di fallimento del progetto.</p>
+</aside>
+<h2 id="cap-04-pr">Pull request e comunicazione</h2>
+<p><code>limet-pr</code> costruisce la descrizione dalla proposta, dai task e dalle prove. Deve riportare:</p>
+<ul>
+<li>scopo, requisito e decisioni;</li>
+<li>file principali, cosa è cambiato e perché;</li>
+<li>esito dei test e delle prove manuali;</li>
+<li>limiti residui, senza nasconderli;</li>
+<li>comandi Git che l'utente decide se eseguire;</li>
+<li>promemoria re-index e verifica delle GitHub Actions.</li>
+</ul>
+<p>La skill prepara l'anteprima: non esegue commit, push o PR al posto dell'utente senza autorizzazione. Dopo un push, controlla l'esito della CI; una pipeline fallita riapre il lavoro.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="03-dashboard.html"><small>Precedente</small>Dashboard</a><a class="next" rel="next" href="05-cerebro-graphify.html"><small>Successivo</small>CEREBRO e Graphify</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#cap-04-flusso">Flusso completo</a></li><li class="l3"><a href="#cap-04-esempio">Esempio operativo</a></li><li class="l2"><a href="#cap-04-regole">Regole operative</a></li><li class="l3"><a href="#cap-04-stop">Comandi che fermano il ciclo</a></li><li class="l2"><a href="#cap-04-stato">Stato e ripresa</a></li><li class="l2"><a href="#cap-04-test">Test e gate</a></li><li class="l2"><a href="#cap-04-bug">Bug e recupero</a></li><li class="l2"><a href="#cap-04-pr">Pull request e comunicazione</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

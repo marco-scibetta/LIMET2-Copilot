@@ -5,8 +5,10 @@ import Artifacts from "./views/Artifacts";
 import Docs from "./views/Docs";
 import Integrations from "./views/Integrations";
 import Home from "./views/Home";
+import Manual from "./views/Manual";
 import New from "./views/New";
 import Other from "./views/Other";
+import Playground from "./views/Playground";
 import Settings from "./views/Settings";
 import Search from "./views/Search";
 
@@ -21,7 +23,7 @@ function Soon({ page }: { page: Page }) {
 }
 
 /** Views are plugged in here by the later frontend tasks. */
-export const VIEWS: Partial<Record<Page, () => ReactElement>> = { home: Home, nuovo: New, cerca: Search, artefatti: Artifacts, integrazioni: Integrations, altro: Other, documentazione: Docs, impostazioni: Settings };
+export const VIEWS: Partial<Record<Page, () => ReactElement>> = { home: Home, nuovo: New, cerca: Search, artefatti: Artifacts, integrazioni: Integrations, altro: Other, documentazione: Docs, manuale: Manual, playground: Playground, impostazioni: Settings };
 
 export function viewFor(page: Page): ReactElement {
   const View = VIEWS[page];

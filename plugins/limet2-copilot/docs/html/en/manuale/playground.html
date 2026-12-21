@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground · LIMET2 Manual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="en" data-page="playground" data-other="it">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manual</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../it/manuale/playground.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manual"><p class="side-title">Manual</p><ul><li><a href="index.html">User Manual</a></li><li><a href="01-concetti.html">Concepts and glossary</a></li><li><a href="02-installazione.html">Installation and setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">LIMET cycle</a></li><li><a href="05-cerebro-graphify.html">CEREBRO and Graphify</a></li><li><a href="06-db-mcp.html">MCP database</a></li><li><a href="07-hook-guardrail.html">Hooks and guardrails</a></li><li><a href="08-repository-remoti.html">Remote GitHub and GitLab repositories</a></li><li><a href="09-vscode.html">Using Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li><li><a href="11-comandi.html">Command quick reference</a></li><li><a href="scenari.html">Scenarios and coverage</a></li><li><a href="playground.html" aria-current="page">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manual</a> › <span>Playground</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Tested versions</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Playground</h1>
+<h2 id="cap-pg-introduzione">Isolated environment</h2>
+<p>The Playground creates a separate home, Qdrant on port 6434, a dashboard on
+8788, and two documentation projects, <code>pg_shop</code>/<code>pg_lib</code>. VCS remains off. The launchers
+sanitize overrides and start Copilot from the <code>workspace/pg-shop</code> root.</p>
+<p>Run the exercises in order, PG-01…PG-06. The catalog below is generated
+from the canonical <code>plugins/limet2-copilot/playground/exercises.json</code> file; the manual
+does not maintain a second copy of the steps.</p>
+<h2 id="cap-pg-sicurezza">Safety and recovery</h2>
+<ul>
+<li>Reset/remove require the Playground manifest.</li>
+<li>No ports are opened during reset/remove.</li>
+<li>Services are stopped with a verified process identity.</li>
+<li>Reset recreates config, the registry, and samples from the baseline.</li>
+<li>Remove requires consent and completes the tombstone in a resumable way.</li>
+<li>The main Qdrant and external collections remain outside the target.</li>
+</ul>
+<h2 id="pg-01">PG-01 — Create the isolated environment</h2>
+<p>Initialize the playground and verify the manifest, ports, and registered projects.</p>
+<p><strong>Scenarios:</strong> <a href="scenari.html#scn-001">SCN-001 (N)</a></p>
+<p><strong>Use cases:</strong> <a href="scenari.html#uc-22">UC-22</a></p>
+<p><strong>Requirements:</strong> RF-52, DOC-10</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>Plugin installed and main setup completed.</li>
+<li>Ports 6434 and 8788 are free.</li>
+<li>The following commands use the standard Copilot installation path; if the plugin is installed from another source, replace only the installed prefix.</li>
+</ul>
+<h3 id="pg-01-passi">Steps PG-01</h3>
+<ol>
+<li>Run initialization from the main terminal.</li>
+</ol>
+<p><strong>PowerShell</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\limet.py&quot;</span> playground init
+</code></pre></div>
+<p><strong>bash</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py&quot;</span> playground init
+</code></pre></div>
+<ol start="2">
+<li>Open the generated launcher for an isolated Copilot session.</li>
+</ol>
+<p><strong>PowerShell</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">&amp; <span class="t-s">&quot;$HOME\.limet2-copilot-playground\start-playground.ps1&quot;</span>
+</code></pre></div>
+<p><strong>bash</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash"><span class="t-s">&quot;$HOME/.limet2-copilot-playground/start-playground.sh&quot;</span>
+</code></pre></div>
+<ol start="3">
+<li>In the playground Copilot session, start the dashboard on port 8788.</li>
+</ol>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">/limet2-copilot:limet-dashboard
+</code></pre></div>
+<p>Dashboard path: <code>#/</code>.</p>
+<h3 id="pg-01-atteso">Expected result PG-01</h3>
+<p>The manifest is ready and the registry contains only pg_shop and pg_lib.</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">Playground initialized: ~/.limet2-copilot-playground
+</code></pre></div>
+<h3 id="pg-01-verifica">Verify and restore PG-01</h3>
+<ul>
+<li>The manifest contains general state ready, Qdrant 6434, and dashboard 8788.</li>
+<li>The registry uses docs/ for both projects, VCS is off, and pg_shop is linked to pg_lib.</li>
+</ul>
+<p><strong>Restore</strong></p>
+<ul>
+<li>From the playground session terminal, run <code>uv run --no-project --quiet --python 3.12 &quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py&quot; playground reset</code>; PG-06 performs the final removal.</li>
+</ul>
+<p><strong>Common errors</strong></p>
+<ul>
+<li><strong>A port is occupied.</strong> — Stop the unrelated process; init does not stop and does not reuse a listener it does not own.</li>
+</ul>
+<p>Estimated time: <strong>8 minutes</strong>.</p>
+<h2 id="pg-02">PG-02 — Index and inspect PG Shop</h2>
+<p>Create the pg_shop index and verify the count and sources.</p>
+<p><strong>Scenarios:</strong> <a href="scenari.html#scn-002">SCN-002 (N)</a></p>
+<p><strong>Use cases:</strong> <a href="scenari.html#uc-10">UC-10</a>, <a href="scenari.html#uc-22">UC-22</a></p>
+<p><strong>Requirements:</strong> RF-52, DOC-10</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>PG-01 completed.</li>
+<li>Ollama is reachable with the configured model.</li>
+</ul>
+<h3 id="pg-02-passi">Steps PG-02</h3>
+<ol>
+<li>Index the project.</li>
+</ol>
+<p><strong>PowerShell</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\limet.py&quot;</span> reindex <span class="t-f">--project</span> pg_shop <span class="t-f">--mode</span> force
+</code></pre></div>
+<p><strong>bash</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py&quot;</span> reindex <span class="t-f">--project</span> pg_shop <span class="t-f">--mode</span> force
+</code></pre></div>
+<ol start="2">
+<li>Open project status in the dashboard.</li>
+</ol>
+<p>Dashboard path: <code>#/</code>.
+3. Count the chunks and open the sources.</p>
+<p><strong>PowerShell</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\cerebro.py&quot;</span> count pg_shop <span class="t-f">--json</span>
+</code></pre></div>
+<p><strong>bash</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/cerebro.py&quot;</span> count pg_shop <span class="t-f">--json</span>
+</code></pre></div>
+<p>Dashboard path: <code>#/integrazioni</code>.</p>
+<h3 id="pg-02-atteso">Expected result PG-02</h3>
+<p>The documents in docs/ appear in the sources and the count is greater than zero.</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">{ <span class="t-s">&quot;project&quot;</span>: <span class="t-s">&quot;pg_shop&quot;</span>, <span class="t-s">&quot;points&quot;</span>: <span class="t-n">3</span> }
+</code></pre></div>
+<h3 id="pg-02-verifica">Verify and restore PG-02</h3>
+<ul>
+<li>The sources include docs/catalogo.md, docs/overview.md, and docs/resi.md.</li>
+<li>A second incremental Re-index completes without recalculating unchanged files.</li>
+</ul>
+<p><strong>Restore</strong></p>
+<ul>
+<li>In the playground session, run the limet.py command documented in PG-04 to restore the baseline.</li>
+</ul>
+<p><strong>Common errors</strong></p>
+<ul>
+<li><strong>Ollama is unreachable.</strong> — Start Ollama; the playground uses the already configured model and does not use an external Qdrant service.</li>
+</ul>
+<p>Estimated time: <strong>10 minutes</strong>.</p>
+<h2 id="pg-03">PG-03 — Search across linked projects</h2>
+<p>Search from pg_shop while including pg_lib as a linked project.</p>
+<p><strong>Scenarios:</strong> <a href="scenari.html#scn-003">SCN-003 (T)</a></p>
+<p><strong>Use cases:</strong> <a href="scenari.html#uc-10">UC-10</a>, <a href="scenari.html#uc-22">UC-22</a></p>
+<p><strong>Requirements:</strong> RF-50, RF-52</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>PG-02 completed.</li>
+<li>pg_lib is also indexed with the same commands.</li>
+</ul>
+<h3 id="pg-03-passi">Steps PG-03</h3>
+<ol>
+<li>Index the linked project.</li>
+</ol>
+<p><strong>PowerShell</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\limet.py&quot;</span> reindex <span class="t-f">--project</span> pg_lib <span class="t-f">--mode</span> force
+</code></pre></div>
+<p><strong>bash</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py&quot;</span> reindex <span class="t-f">--project</span> pg_lib <span class="t-f">--mode</span> force
+</code></pre></div>
+<ol start="2">
+<li>Search for a common rule involving returns and loans.</li>
+</ol>
+<p><strong>PowerShell</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\cerebro.py&quot;</span> search pg_shop <span class="t-s">&quot;Come si gestisce la restituzione?&quot;</span> <span class="t-f">--limit</span> <span class="t-n">5</span>
+</code></pre></div>
+<p><strong>bash</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/cerebro.py&quot;</span> search pg_shop <span class="t-s">&quot;Come si gestisce la restituzione?&quot;</span> <span class="t-f">--limit</span> <span class="t-n">5</span>
+</code></pre></div>
+<p>Dashboard path: <code>#/cerca</code>.</p>
+<h3 id="pg-03-atteso">Expected result PG-03</h3>
+<p>The search returns results from pg_shop and pg_lib with the project and source.</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">[<span class="t-n">0</span>.<span class="t-n">8</span>] pg_lib: docs/prestiti.md
+</code></pre></div>
+<h3 id="pg-03-verifica">Verify and restore PG-03</h3>
+<ul>
+<li>The results include at least one source from pg_lib.</li>
+<li>--no-linked excludes results from the linked project.</li>
+</ul>
+<p><strong>Restore</strong></p>
+<ul>
+<li>In the playground session, run the reset command documented in PG-04.</li>
+</ul>
+<p><strong>Common errors</strong></p>
+<ul>
+<li><strong>Only pg_shop appears.</strong> — Verify that pg_shop has linked=pg_lib and that pg_lib has been indexed.</li>
+</ul>
+<p>Estimated time: <strong>12 minutes</strong>.</p>
+<h2 id="pg-04">PG-04 — Change a document and restore it</h2>
+<p>Observe an indexed change, then verify that reset restores the baseline and index.</p>
+<p><strong>Scenarios:</strong> <a href="scenari.html#scn-004">SCN-004 (R)</a></p>
+<p><strong>Use cases:</strong> <a href="scenari.html#uc-10">UC-10</a>, <a href="scenari.html#uc-22">UC-22</a></p>
+<p><strong>Requirements:</strong> DOC-11, RF-52</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>PG-02 completed.</li>
+</ul>
+<h3 id="pg-04-passi">Steps PG-04</h3>
+<ol>
+<li>Add a temporary line to docs/resi.md.</li>
+<li>Run an incremental Re-index.</li>
+</ol>
+<p><strong>PowerShell</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\limet.py&quot;</span> reindex <span class="t-f">--project</span> pg_shop <span class="t-f">--mode</span> incremental
+</code></pre></div>
+<p><strong>bash</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py&quot;</span> reindex <span class="t-f">--project</span> pg_shop <span class="t-f">--mode</span> incremental
+</code></pre></div>
+<ol start="3">
+<li>Restore the playground from the main terminal.</li>
+</ol>
+<p><strong>PowerShell</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\limet.py&quot;</span> playground reset
+</code></pre></div>
+<p><strong>bash</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py&quot;</span> playground reset
+</code></pre></div>
+<h3 id="pg-04-atteso">Expected result PG-04</h3>
+<p>The temporary line disappears, the project returns to the baseline, and Qdrant/dashboard remain stopped.</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">Playground restored: ~/.limet2-copilot-playground
+</code></pre></div>
+<h3 id="pg-04-verifica">Verify and restore PG-04</h3>
+<ul>
+<li>docs/resi.md once again matches the package content.</li>
+<li>The launcher uses a new generation.</li>
+<li>A second reset does not change sample files or the registry except for timestamps.</li>
+</ul>
+<p><strong>Restore</strong></p>
+<ul>
+<li>Reset is this exercise's recovery step.</li>
+</ul>
+<p><strong>Common errors</strong></p>
+<ul>
+<li><strong>Reset refuses the operation.</strong> — Close the session that is using the listener or stop the indicated job; do not force deletion.</li>
+</ul>
+<p>Estimated time: <strong>10 minutes</strong>.</p>
+<h2 id="pg-05">PG-05 — Test a protected setting</h2>
+<p>Verify that the dashboard cannot redirect Qdrant outside the playground.</p>
+<p><strong>Scenarios:</strong> <a href="scenari.html#scn-005">SCN-005 (E)</a></p>
+<p><strong>Use cases:</strong> <a href="scenari.html#uc-09">UC-09</a>, <a href="scenari.html#uc-22">UC-22</a></p>
+<p><strong>Requirements:</strong> RF-47, RF-52, SP-05</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>PG-01 completed.</li>
+<li>The playground dashboard is running on port 8788.</li>
+</ul>
+<h3 id="pg-05-passi">Steps PG-05</h3>
+<ol>
+<li>Open Settings &gt; Infrastructure.</li>
+</ol>
+<p>Dashboard path: <code>#/impostazioni/infrastruttura</code>.
+2. Try to change infra.qdrant.url to port 6433.</p>
+<p>Dashboard path: <code>#/impostazioni/infrastruttura</code>.</p>
+<h3 id="pg-05-atteso">Expected result PG-05</h3>
+<p>The field is read-only in the interface; the effective configuration remains on 6434.</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">infra.qdrant.url: read-only
+</code></pre></div>
+<h3 id="pg-05-verifica">Verify and restore PG-05</h3>
+<ul>
+<li>The effective configuration remains http://127.0.0.1:6434.</li>
+<li>The page neither offers nor saves a different value for infra.qdrant.url.</li>
+</ul>
+<p><strong>Restore</strong></p>
+<ul>
+<li>No authorized mutation is expected; if in doubt, run playground reset.</li>
+</ul>
+<p><strong>Common errors</strong></p>
+<ul>
+<li><strong>The field appears editable.</strong> — Verify that you started the dashboard through the playground launcher, not with the main LIMET2_HOME.</li>
+</ul>
+<p>Estimated time: <strong>5 minutes</strong>.</p>
+<h2 id="pg-06">PG-06 — Remove the playground</h2>
+<p>Confirm removal, verify tombstone recovery, and ensure no residual state remains.</p>
+<p><strong>Scenarios:</strong> <a href="scenari.html#scn-006">SCN-006 (R)</a></p>
+<p><strong>Use cases:</strong> <a href="scenari.html#uc-22">UC-22</a></p>
+<p><strong>Requirements:</strong> RF-52, DOC-11, SP-08</p>
+<p><strong>Prerequisites</strong></p>
+<ul>
+<li>PG-01 completed.</li>
+<li>The dashboard has been stopped and active jobs have been closed.</li>
+</ul>
+<h3 id="pg-06-passi">Steps PG-06</h3>
+<ol>
+<li>Remove the playground with explicit confirmation.</li>
+</ol>
+<p><strong>PowerShell</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-powershell">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME\.copilot\installed-plugins\limet2-marketplace\limet2-copilot\scripts\limet.py&quot;</span> playground remove
+</code></pre></div>
+<p><strong>bash</strong></p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-bash">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;$HOME/.copilot/installed-plugins/limet2-marketplace/limet2-copilot/scripts/limet.py&quot;</span> playground remove
+</code></pre></div>
+<ol start="2">
+<li>Verify that the target, tombstone, marker, and lock no longer exist.</li>
+</ol>
+<h3 id="pg-06-atteso">Expected result PG-06</h3>
+<p>The dedicated folder is deleted and the main installation is unchanged.</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">Playground removed: ~/.limet2-copilot-playground
+</code></pre></div>
+<h3 id="pg-06-verifica">Verify and restore PG-06</h3>
+<ul>
+<li>The ~/.limet2-copilot-playground folder does not exist.</li>
+<li>No removing/resetting markers or sibling locks exist.</li>
+<li>The main data folder has not changed.</li>
+</ul>
+<p><strong>Restore</strong></p>
+<ul>
+<li>To resume the exercises, run PG-01 again.</li>
+</ul>
+<p><strong>Common errors</strong></p>
+<ul>
+<li><strong>A port or job remains active.</strong> — Wait for the job or stop the playground dashboard; remove does not force unrelated processes.</li>
+</ul>
+<p>Estimated time: <strong>5 minutes</strong>.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="scenari.html"><small>Previous</small>Scenarios and coverage</a><span></span></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#cap-pg-introduzione">Isolated environment</a></li><li class="l2"><a href="#cap-pg-sicurezza">Safety and recovery</a></li><li class="l2"><a href="#pg-01">PG-01 — Create the isolated environment</a></li><li class="l3"><a href="#pg-01-passi">Steps PG-01</a></li><li class="l3"><a href="#pg-01-atteso">Expected result PG-01</a></li><li class="l3"><a href="#pg-01-verifica">Verify and restore PG-01</a></li><li class="l2"><a href="#pg-02">PG-02 — Index and inspect PG Shop</a></li><li class="l3"><a href="#pg-02-passi">Steps PG-02</a></li><li class="l3"><a href="#pg-02-atteso">Expected result PG-02</a></li><li class="l3"><a href="#pg-02-verifica">Verify and restore PG-02</a></li><li class="l2"><a href="#pg-03">PG-03 — Search across linked projects</a></li><li class="l3"><a href="#pg-03-passi">Steps PG-03</a></li><li class="l3"><a href="#pg-03-atteso">Expected result PG-03</a></li><li class="l3"><a href="#pg-03-verifica">Verify and restore PG-03</a></li><li class="l2"><a href="#pg-04">PG-04 — Change a document and restore it</a></li><li class="l3"><a href="#pg-04-passi">Steps PG-04</a></li><li class="l3"><a href="#pg-04-atteso">Expected result PG-04</a></li><li class="l3"><a href="#pg-04-verifica">Verify and restore PG-04</a></li><li class="l2"><a href="#pg-05">PG-05 — Test a protected setting</a></li><li class="l3"><a href="#pg-05-passi">Steps PG-05</a></li><li class="l3"><a href="#pg-05-atteso">Expected result PG-05</a></li><li class="l3"><a href="#pg-05-verifica">Verify and restore PG-05</a></li><li class="l2"><a href="#pg-06">PG-06 — Remove the playground</a></li><li class="l3"><a href="#pg-06-passi">Steps PG-06</a></li><li class="l3"><a href="#pg-06-atteso">Expected result PG-06</a></li><li class="l3"><a href="#pg-06-verifica">Verify and restore PG-06</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

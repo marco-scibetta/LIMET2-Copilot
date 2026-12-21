@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote GitHub and GitLab repositories · LIMET2 Manual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="en" data-page="08-repository-remoti" data-other="it">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manual</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../it/manuale/08-repository-remoti.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manual"><p class="side-title">Manual</p><ul><li><a href="index.html">User Manual</a></li><li><a href="01-concetti.html">Concepts and glossary</a></li><li><a href="02-installazione.html">Installation and setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">LIMET cycle</a></li><li><a href="05-cerebro-graphify.html">CEREBRO and Graphify</a></li><li><a href="06-db-mcp.html">MCP database</a></li><li><a href="07-hook-guardrail.html">Hooks and guardrails</a></li><li><a href="08-repository-remoti.html" aria-current="page">Remote GitHub and GitLab repositories</a></li><li><a href="09-vscode.html">Using Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li><li><a href="11-comandi.html">Command quick reference</a></li><li><a href="scenari.html">Scenarios and coverage</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manual</a> › <span>Remote GitHub and GitLab repositories</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Tested versions</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Remote GitHub and GitLab repositories</h1>
+<h2 id="cap-08-opt-in">Opt-in activation</h2>
+<p>VCS integration is off for every project. It is enabled only after choosing
+the provider, repository, branch, and minimum permissions. The token never enters
+the model context.</p>
+<p>Supported providers:</p>
+<ul>
+<li>GitHub.com and GitHub Enterprise Server;</li>
+<li>GitLab.com and self-managed GitLab with API v4.</li>
+</ul>
+<p>The <a href="../repository-remoti.html#configurazione">Remote repositories guide</a> describes
+fields, tokens, and tests.</p>
+<h2 id="cap-08-modalita">Modes</h2>
+<p><strong>Read-only</strong> exposes VCS-01, VCS-02, and the local VCS-07 report. The
+read/write mode adds operations VCS-03…VCS-08, but every write uses
+preview, confirmation, and <code>vcs apply --yes</code>.</p>
+<p><code>limet-task</code> and <code>limet-archive</code> do not make a remote call merely because the
+project is enabled: they must reach an explicit proposal.</p>
+<h2 id="cap-08-operazioni">Operations</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Operation</th>
+<th>R/W</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCS-01</td>
+<td>Read issue</td>
+<td>R</td>
+</tr>
+<tr>
+<td>VCS-02</td>
+<td>Start the cycle from an issue</td>
+<td>local R, no remote write</td>
+</tr>
+<tr>
+<td>VCS-03</td>
+<td>Create an issue from BUG_REPORT</td>
+<td>W</td>
+</tr>
+<tr>
+<td>VCS-04</td>
+<td>Comment on archiving</td>
+<td>W</td>
+</tr>
+<tr>
+<td>VCS-05</td>
+<td>Create draft PR/MR</td>
+<td>W</td>
+</tr>
+<tr>
+<td>VCS-06</td>
+<td>Update PR/MR description</td>
+<td>W</td>
+</tr>
+<tr>
+<td>VCS-07</td>
+<td>Review PR/MR; optional comment</td>
+<td>R report, W comment</td>
+</tr>
+<tr>
+<td>VCS-08</td>
+<td>Sync TASK_LIST → issue</td>
+<td>W, one direction</td>
+</tr>
+</tbody>
+</table>
+<p>Push, merge, issue closure, and MR merge are not part of the integration.</p>
+<h2 id="cap-08-anteprima">Preview and apply</h2>
+<p>Every write saves a preview with a fingerprint, project, expiry, endpoint, and
+differences. Applying it is single-use and recalculates the fingerprint; an altered
+or expired preview is not applied.</p>
+<h2 id="cap-08-errori">Common errors</h2>
+<ul>
+<li><strong>VCS off:</strong> no network request; enable the project only if it is really needed.</li>
+<li><strong>Insufficient token:</strong> use the minimum permissions indicated by the dashboard.</li>
+<li><strong>Non-remote branch:</strong> publish the branch separately; a PR does not force a push.</li>
+<li><strong>Draft PR unavailable:</strong> on a GitHub plan that rejects it, choose a normal PR with a new preview.</li>
+<li><strong>GHES/self-managed GitLab:</strong> verify API URL, TLS, and CA; do not disable TLS verification.</li>
+</ul>
+<aside class="box box-warning"><p class="box-title">Warning</p>
+<p>Do not put tokens in <code>projects.json</code>, logs, documents, or copied commands. Use
+dedicated secrets and variables.</p>
+</aside>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="07-hook-guardrail.html"><small>Previous</small>Hooks and guardrails</a><a class="next" rel="next" href="09-vscode.html"><small>Next</small>Using Visual Studio Code</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#cap-08-opt-in">Opt-in activation</a></li><li class="l2"><a href="#cap-08-modalita">Modes</a></li><li class="l2"><a href="#cap-08-operazioni">Operations</a></li><li class="l2"><a href="#cap-08-anteprima">Preview and apply</a></li><li class="l2"><a href="#cap-08-errori">Common errors</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

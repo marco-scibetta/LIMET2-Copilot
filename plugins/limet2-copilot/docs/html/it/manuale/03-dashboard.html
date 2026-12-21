@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · LIMET2 Manuale</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="it" data-page="03-dashboard" data-other="en">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manuale</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nel manuale" aria-label="Cerca nel manuale" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../en/manuale/03-dashboard.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manuale"><p class="side-title">Manuale</p><ul><li><a href="index.html">Manuale d&#x27;uso</a></li><li><a href="01-concetti.html">Concetti e glossario</a></li><li><a href="02-installazione.html">Installazione e setup</a></li><li><a href="03-dashboard.html" aria-current="page">Dashboard</a></li><li><a href="04-ciclo-limet.html">Ciclo LIMET</a></li><li><a href="05-cerebro-graphify.html">CEREBRO e Graphify</a></li><li><a href="06-db-mcp.html">Database MCP</a></li><li><a href="07-hook-guardrail.html">Hook e guardrail</a></li><li><a href="08-repository-remoti.html">Repository remoti GitHub e GitLab</a></li><li><a href="09-vscode.html">Uso da Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Risoluzione dei problemi</a></li><li><a href="11-comandi.html">Riferimento rapido dei comandi</a></li><li><a href="scenari.html">Scenari e copertura</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manuale</a> › <span>Dashboard</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Versioni collaudate</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Dashboard</h1>
+<h2 id="cap-03-avvio">Avvio e sessione</h2>
+<p>Avvia la dashboard dalla skill:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copiato">Copia</button><pre><code class="language-text">/limet2-copilot:limet-dashboard
+</code></pre></div>
+<p>La dashboard ascolta solo su loopback e usa un token di sessione. Il comando stampa
+la URL completa; non eseguire un secondo server diverso.</p>
+<p>La <a href="../dashboard.html#navigazione">guida Dashboard</a> contiene ogni vista e screenshot
+contestuale.</p>
+<h2 id="cap-03-home">Home, nuovo, cerca e artefatti</h2>
+<ul>
+<li><strong>Home</strong> mostra progetto attivo, servizi e prossimo passo.</li>
+<li><strong>Nuovo</strong> registra una root e le cartelle docs, poi prepara il job Init.</li>
+<li><strong>Cerca</strong> interroga la knowledge base e presenta risultato, progetto e source.</li>
+<li><strong>Artefatti</strong> naviga il ciclo LIMET, documenti e sessioni senza uscire dal progetto.</li>
+</ul>
+<h2 id="cap-03-integrazioni">Integrazioni e operazioni</h2>
+<p>Integrazioni controlla Qdrant, Ollama, Graphify, database, Copilot, MCP e repository
+remoti. Le operazioni che cambiano stato usano job e log osservabili; un job attivo
+non viene cancellato per errore nascosto.</p>
+<p>Per il re-index e Analyze la dashboard richiede conferma quando il costo stimato
+supera la soglia configurata.</p>
+<h2 id="cap-03-impostazioni">Impostazioni</h2>
+<p>La pagina espone CFG-01…CFG-08 con origine, validazione, anteprima delle differenze
+e backup. I segreti restano in sola scrittura: la dashboard restituisce solo lo
+stato “impostato”.</p>
+<p>Nel Playground le chiavi Qdrant e dashboard del manifest sono in sola lettura per
+impedire il redirect verso l'istanza principale.</p>
+<h2 id="cap-03-doctor">Diagnostica</h2>
+<p>Il doctor verifica almeno:</p>
+<ul>
+<li><code>uv</code>, cartella dati, venv e config;</li>
+<li>Qdrant e Ollama;</li>
+<li>Graphify e plugin Copilot;</li>
+<li>progetto, DB e VCS quando abilitati;</li>
+<li>ricerca CEREBRO e istruzioni target;</li>
+<li>coesistenza, installazioni esterne ignorate e file <code>.env</code>.</li>
+</ul>
+<p>Ogni check dà stato, causa, rimedio e talvolta comando copiabile. Consulta la
+<a href="../risoluzione-problemi.html#diagnostica">guida Risoluzione problemi</a>.</p>
+<h2 id="cap-03-sicurezza">Sicurezza</h2>
+<p>Una richiesta senza token riceve 401; un <code>Host</code> diverso dal loopback riceve 400.
+I percorsi file sono confinati e la dashboard non usa CORS permissivi.</p>
+<aside class="box box-tip"><p class="box-title">Suggerimento</p>
+<p>Se la SPA resta visibile ma mostra “Dashboard non raggiungibile”, controlla
+prima il processo sul loopback: il browser può conservare la pagina anche dopo
+lo stop del backend.</p>
+</aside>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="02-installazione.html"><small>Precedente</small>Installazione e setup</a><a class="next" rel="next" href="04-ciclo-limet.html"><small>Successivo</small>Ciclo LIMET</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#cap-03-avvio">Avvio e sessione</a></li><li class="l2"><a href="#cap-03-home">Home, nuovo, cerca e artefatti</a></li><li class="l2"><a href="#cap-03-integrazioni">Integrazioni e operazioni</a></li><li class="l2"><a href="#cap-03-impostazioni">Impostazioni</a></li><li class="l2"><a href="#cap-03-doctor">Diagnostica</a></li><li class="l2"><a href="#cap-03-sicurezza">Sicurezza</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

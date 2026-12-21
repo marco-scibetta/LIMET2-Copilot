@@ -2717,14 +2717,21 @@ def cli_main(args: Sequence[str], cwd: Path | None = None) -> int:
 
 
 def internal_main(args: Sequence[str]) -> int:
-    from limet2 import home as home_mod
+    from limet2 import home as home_mod, jobs
 
     try:
         parsed = _parse_args(args)
         main = canonical(home_mod.resolve())
         plugin = canonical(home_mod.PLUGIN_DIR)
         samples = default_sample_root(plugin)
+        jobs.report_progress("preparing")
+        try:
+            jobs.claim_playground_mutation()
+        except jobs.JobCancellationWon as e:
+            print(f"playground: {e}", file=sys.stderr)
+            return 1
         if parsed.command == "init":
+            jobs.report_progress("mutating")
             init_playground(
                 main,
                 plugin,
@@ -2734,12 +2741,19 @@ def internal_main(args: Sequence[str]) -> int:
             print(f"Playground inizializzato: {default_home()}")
             return 0
         if parsed.command == "reset":
+            jobs.report_progress("mutating")
             reset_playground(main, samples)
             print(f"Playground ripristinato: {default_home()}")
             return 0
         if parsed.command == "remove":
-            print("remove usa il trampolino locale, non --internal", file=sys.stderr)
-            return 2
+            if not parsed.yes:
+                raise PlaygroundError(
+                    "remove interno richiede la conferma esplicita --yes"
+                )
+            jobs.report_progress("mutating")
+            remove_playground(default_home(), main, confirmed=True)
+            print(f"Playground rimosso: {default_home()}")
+            return 0
     except PlaygroundError as e:
         print(f"playground: {e}", file=sys.stderr)
         return 1

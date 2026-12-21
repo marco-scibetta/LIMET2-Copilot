@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CEREBRO and Graphify · LIMET2 Manual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="en" data-page="05-cerebro-graphify" data-other="it">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manual</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../it/manuale/05-cerebro-graphify.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manual"><p class="side-title">Manual</p><ul><li><a href="index.html">User Manual</a></li><li><a href="01-concetti.html">Concepts and glossary</a></li><li><a href="02-installazione.html">Installation and setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">LIMET cycle</a></li><li><a href="05-cerebro-graphify.html" aria-current="page">CEREBRO and Graphify</a></li><li><a href="06-db-mcp.html">MCP database</a></li><li><a href="07-hook-guardrail.html">Hooks and guardrails</a></li><li><a href="08-repository-remoti.html">Remote GitHub and GitLab repositories</a></li><li><a href="09-vscode.html">Using Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li><li><a href="11-comandi.html">Command quick reference</a></li><li><a href="scenari.html">Scenarios and coverage</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manual</a> › <span>CEREBRO and Graphify</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Tested versions</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">CEREBRO and Graphify</h1>
+<h2 id="cap-05-progetti">Register a project</h2>
+<p>The <code>root</code> folder and <code>docs</code> sources are registered in <code>projects.json</code>. The slug
+is derived from the name; it is not changed as a free-form path. Linked projects
+are searched together only when the relationship is present.</p>
+<p>The <a href="../project-init.html#da-dashboard">Project init guide</a> shows Init from the dashboard
+and from the CLI.</p>
+<h2 id="cap-05-cerebro">Indexing</h2>
+<p>CEREBRO converts files, splits text into chunks, creates embeddings with Ollama, and
+writes to the project collection. The <code>cache/manifests/&lt;slug&gt;.json</code> file
+stores hashes and counts for incremental reuse.</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;&lt;plugin&gt;/scripts/cerebro.py&quot;</span> ingest &lt;slug&gt;
+</code></pre></div>
+<p>Re-index belongs to the user. The available modes are:</p>
+<ul>
+<li><code>incremental</code>: calculates only what changed;</li>
+<li><code>force</code>: recalculates the project after estimation/confirmation;</li>
+<li><code>clean</code>: also removes sources that are no longer present.</li>
+</ul>
+<p>The dashboard exposes the same operations as jobs, with progress and logs.</p>
+<h2 id="cap-05-ricerca">Search</h2>
+<p>The CLI and MCP server search the configured collections and return the project,
+source, and chunk. For linked projects, a result can include multiple collections;
+errors from one collection remain separate instead of cancelling the others.</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;&lt;plugin&gt;/scripts/cerebro.py&quot;</span> search &lt;slug&gt; <span class="t-s">&quot;domanda&quot;</span> <span class="t-f">--limit</span> <span class="t-n">5</span>
+</code></pre></div>
+<h2 id="cap-05-graphify">Graphify</h2>
+<p>Graphify builds a graph of symbols and is used to answer “where”,
+“who uses,” and “how does it flow” questions. In the development flow, a graph query precedes
+targeted confirmation with text search.</p>
+<p>Updating the graph remains with the user:</p>
+<div class="code"><button type="button" class="copy" data-copied="Copied">Copy</button><pre><code class="language-text">uv run <span class="t-f">--no-project</span> <span class="t-f">--quiet</span> <span class="t-f">--python</span> <span class="t-n">3</span>.<span class="t-n">12</span> <span class="t-s">&quot;&lt;plugin&gt;/scripts/limet.py&quot;</span> graphify <span class="t-f">--project</span> &lt;slug&gt;
+</code></pre></div>
+<h2 id="cap-05-limiti">Errors and limits</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No index</td>
+<td>The project has not been indexed</td>
+<td>run Re-index</td>
+</tr>
+<tr>
+<td>Different model</td>
+<td>The manifest uses a non-comparable embedding</td>
+<td>full/force Re-index</td>
+</tr>
+<tr>
+<td>Linked collection missing</td>
+<td>The slug is not indexed</td>
+<td>report the error separately or index the linked project</td>
+</tr>
+<tr>
+<td>External Qdrant changed</td>
+<td>Configuration differs from the Playground manifest</td>
+<td>restore the baseline and use the dedicated instance</td>
+</tr>
+<tr>
+<td>Many chunks</td>
+<td>A large document or noisy conversion</td>
+<td>use minimal sources and inspect conversion output</td>
+</tr>
+</tbody>
+</table>
+<aside class="box box-note"><p class="box-title">Note</p>
+<p>The Playground always uses its own Qdrant on <code>127.0.0.1:6434</code>. An external URL
+cannot override the manifest.</p>
+</aside>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="04-ciclo-limet.html"><small>Previous</small>LIMET cycle</a><a class="next" rel="next" href="06-db-mcp.html"><small>Next</small>MCP database</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#cap-05-progetti">Register a project</a></li><li class="l2"><a href="#cap-05-cerebro">Indexing</a></li><li class="l2"><a href="#cap-05-ricerca">Search</a></li><li class="l2"><a href="#cap-05-graphify">Graphify</a></li><li class="l2"><a href="#cap-05-limiti">Errors and limits</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

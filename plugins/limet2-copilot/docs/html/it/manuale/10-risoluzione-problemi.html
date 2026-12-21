@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risoluzione dei problemi · LIMET2 Manuale</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="it" data-page="10-risoluzione-problemi" data-other="en">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manuale</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nel manuale" aria-label="Cerca nel manuale" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../en/manuale/10-risoluzione-problemi.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manuale"><p class="side-title">Manuale</p><ul><li><a href="index.html">Manuale d&#x27;uso</a></li><li><a href="01-concetti.html">Concetti e glossario</a></li><li><a href="02-installazione.html">Installazione e setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">Ciclo LIMET</a></li><li><a href="05-cerebro-graphify.html">CEREBRO e Graphify</a></li><li><a href="06-db-mcp.html">Database MCP</a></li><li><a href="07-hook-guardrail.html">Hook e guardrail</a></li><li><a href="08-repository-remoti.html">Repository remoti GitHub e GitLab</a></li><li><a href="09-vscode.html">Uso da Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html" aria-current="page">Risoluzione dei problemi</a></li><li><a href="11-comandi.html">Riferimento rapido dei comandi</a></li><li><a href="scenari.html">Scenari e copertura</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manuale</a> › <span>Risoluzione dei problemi</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Versioni collaudate</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Risoluzione dei problemi</h1>
+<h2 id="cap-10-metodo">Metodo</h2>
+<ol>
+<li>Esegui <code>limet-doctor</code>.</li>
+<li>Leggi causa e rimedio, non solo lo stato.</li>
+<li>Controlla il log del componente nominato.</li>
+<li>Riproduci su una root e home note.</li>
+<li>Non cambiare più componenti insieme.</li>
+</ol>
+<p>La <a href="../risoluzione-problemi.html#frequenti">guida Risoluzione problemi</a> conserva il
+catalogo approfondito dei guasti.</p>
+<h2 id="cap-10-servizi">Servizi locali</h2>
+<table>
+<thead>
+<tr>
+<th>Sintomo</th>
+<th>Causa probabile</th>
+<th>Rimedio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard <code>Failed to fetch</code></td>
+<td>backend fermo, porta diversa o token scaduto</td>
+<td>avvia <code>limet-dashboard</code> e usa la URL stampata</td>
+</tr>
+<tr>
+<td>Qdrant non risponde</td>
+<td>processo fermo o porta estranea</td>
+<td>doctor, <code>qdrant.log</code>, libera il processo estraneo</td>
+</tr>
+<tr>
+<td>Ollama non risponde</td>
+<td>servizio o modello assente</td>
+<td>avvia Ollama, poi scarica il modello con consenso</td>
+</tr>
+<tr>
+<td>MCP mancante</td>
+<td>venv allineato ma server non avviato</td>
+<td>controlla launcher e <code>mcp.json</code></td>
+</tr>
+<tr>
+<td>Ricerca vuota</td>
+<td>indice non creato o progetto errato</td>
+<td>count/sources, poi Re-index utente</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cap-10-config">Configurazione</h2>
+<p>Una variabile <code>LIMET2_*</code> prevale sul file. Nel Playground i launcher eliminano gli
+override prima di impostare <code>LIMET2_HOME</code>. Un errore di configurazione non viene
+corretto con un default silenzioso.</p>
+<p>Se il config è malformato, correggi il file indicato o ripristina un backup valido.
+Se una chiave è protetta dal Playground, usa reset invece di un import forzato.</p>
+<h2 id="cap-10-processi">Processi e file</h2>
+<p>Il lifecycle non termina un PID basandosi solo sul numero. Verifica eseguibile,
+istante di avvio e cartella di lavoro. Se una porta resta occupata:</p>
+<ol>
+<li>non cancellare state o storage;</li>
+<li>identifica il processo;</li>
+<li>ferma il processo proprio;</li>
+<li>verifica il rilascio della porta;</li>
+<li>riprova l'operazione.</li>
+</ol>
+<h2 id="cap-10-documentazione">Documentazione</h2>
+<p>Se la SPA documenti resta vuota, controlla prima il backend. I fragment serviti
+sono JSON generati; un 404 può indicare una pagina fuori allow-list o output non
+costruito.</p>
+<p>Se appare la guida vecchia, verifica che il fragment e la route SPA siano coerenti
+con la build e con <code>tools/build_docs.py --check</code>.</p>
+<h2 id="cap-10-escalation">Escalation</h2>
+<p>Conserva:</p>
+<ul>
+<li>messaggio completo;</li>
+<li>versione plugin e Copilot CLI;</li>
+<li>home e progetto (senza segreti);</li>
+<li>comando, exit code e log;</li>
+<li>passaggi di riproduzione.</li>
+</ul>
+<p>Non allegare token, password, path privati non necessari o output completi di DB.</p>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="09-vscode.html"><small>Precedente</small>Uso da Visual Studio Code</a><a class="next" rel="next" href="11-comandi.html"><small>Successivo</small>Riferimento rapido dei comandi</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#cap-10-metodo">Metodo</a></li><li class="l2"><a href="#cap-10-servizi">Servizi locali</a></li><li class="l2"><a href="#cap-10-config">Configurazione</a></li><li class="l2"><a href="#cap-10-processi">Processi e file</a></li><li class="l2"><a href="#cap-10-documentazione">Documentazione</a></li><li class="l2"><a href="#cap-10-escalation">Escalation</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -31,6 +31,7 @@ KEEP = 20
 ENV_JOB_DIR = "LIMET2_JOB_DIR"
 _ID = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{6}$")
 _PROGRESS = "@@progress"
+_BARRIER = "barrier.json"
 
 
 class JobError(Exception):
@@ -39,6 +40,10 @@ class JobError(Exception):
 
 class JobNotFound(JobError):
     pass
+
+
+class JobCancellationWon(JobError):
+    """The lifecycle job learned that cancellation won before mutation."""
 
 
 class JobBusy(JobError):
@@ -63,6 +68,43 @@ def _read_json(path: Path) -> dict[str, Any] | None:
 
 def _write_json(path: Path, data: Mapping[str, Any]) -> None:
     atomic_write_text(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def claim_playground_mutation(environ: Mapping[str, str] | None = None) -> bool:
+    """Atomically decide whether a lifecycle job may mutate; False outside a job."""
+    folder_value = (os.environ if environ is None else environ).get(ENV_JOB_DIR)
+    if not folder_value:
+        return False
+    path = Path(folder_value) / _BARRIER
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        existing = _read_json(path) or {}
+        if existing.get("state") == "cancelled":
+            raise JobCancellationWon("cancel del job acquisito prima della mutazione")
+        if existing.get("state") != "mutating":
+            raise JobError("barriera lifecycle non valida")
+        return True
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        json.dump({"state": "mutating", "pid": os.getpid()}, stream)
+    return True
+
+
+def claim_playground_cancel(folder: Path) -> None:
+    """Win cancellation before mutation, or reject it once mutation owns the barrier."""
+    path = Path(folder) / _BARRIER
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        owner = (_read_json(path) or {}).get("state")
+        if owner == "mutating":
+            raise JobError("mutazione playground già avviata: il job non è cancellabile")
+        if owner == "cancelled":
+            raise JobError("richiesta di cancel già acquisita")
+        raise JobError("barriera lifecycle non valida")
+    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+        json.dump({"state": "cancelled", "pid": os.getpid()}, stream)
 
 
 def report_progress(phase: str, n: int | None = None, total: int | None = None, *, environ: Mapping[str, str] | None = None) -> None:
@@ -257,6 +299,13 @@ class JobStore:
             job = _read_json(folder / "job.json")
             if job is None or job.get("stato") not in ACTIVE:
                 raise JobError(f"il job {job_id} è già concluso")
+            if job.get("tipo") == "playground":
+                claim_playground_cancel(folder)
+                progress = _read_json(folder / "progress.json") or {}
+                if progress.get("phase") == "mutating":
+                    raise JobError(
+                        f"il job {job_id} non è cancellabile: mutazione playground già avviata"
+                    )
             job.update(stato=CANCELLED, fine=_now())
             self._save(folder, job)  # first the state, so the watcher cannot report an error
             if isinstance(job.get("pid"), int):

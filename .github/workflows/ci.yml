@@ -62,7 +62,7 @@ jobs:
           git diff --ignore-all-space --exit-code -- ../dist
           test -z "$(git ls-files --others --exclude-standard -- ../dist)" || { git ls-files --others --exclude-standard -- ../dist; exit 1; }
       - name: HTML guides match docs-src
-        run: uv run --project plugins/limet2-copilot --frozen python tools/build_docs.py --check
+        run: uv run --project plugins/limet2-copilot --frozen python tools/build_docs.py --book all --check
 
       - name: Unit, packaging and secrets tests
         run: uv run --project plugins/limet2-copilot --frozen pytest -p no:cacheprovider -rs -m "not qdrant and not postgres and not ollama and not copilot and not slow" tests

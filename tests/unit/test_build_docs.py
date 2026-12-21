@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,6 +17,23 @@ import build_docs as bd  # noqa: E402
 
 PAGES = ("uno", "due", "tre")
 MERMAID = "graph LR\n  A --> B"
+MANUAL = ("index", "uno")
+MANUAL_PAGES = (
+    "index",
+    "01-concetti",
+    "02-installazione",
+    "03-dashboard",
+    "04-ciclo-limet",
+    "05-cerebro-graphify",
+    "06-db-mcp",
+    "07-hook-guardrail",
+    "08-repository-remoti",
+    "09-vscode",
+    "10-risoluzione-problemi",
+    "11-comandi",
+    "scenari",
+    "playground",
+)
 
 
 def page(title: str, extra: str = "") -> str:
@@ -230,3 +249,183 @@ def test_u924_la_write_non_lascia_file_vecchi(src, tmp_path):
     bd.write(make(src), out)
     assert not (out / "it" / "vecchia.html").exists()
     assert (out / "it" / "uno.html").is_file() and (out / "assets" / "docs.css").is_file()
+
+
+def manual_fixture(tmp_path: Path):
+    src = tmp_path / "src"
+    folder = src / "it" / "manuale"
+    folder.mkdir(parents=True)
+    (folder / "index.md").write_text(
+        "# Manuale\n\n## Intro {#intro}\n\n"
+        "Vai a [uno](uno.md#uno-a) e alla [guida](../installazione.md#guida-a).\n"
+        "![shot](assets/shot.png)\n![nested](assets/nested/mark.png)\n",
+        encoding="utf-8",
+    )
+    (folder / "uno.md").write_text(
+        "# Uno\n\n## Parte {#uno-a}\n\nContenuto.\n",
+        encoding="utf-8",
+    )
+    (src / "it").mkdir(exist_ok=True)
+    (src / "it" / "installazione.md").write_text(
+        "# Installazione\n\n## Guida {#guida-a}\n\nContenuto guida.\n",
+        encoding="utf-8",
+    )
+    (folder / "assets").mkdir()
+    (folder / "assets" / "shot.png").write_bytes(b"\x89PNG")
+    (folder / "assets" / "nested").mkdir()
+    (folder / "assets" / "nested" / "mark.png").write_bytes(b"\x89MARK")
+    return src
+
+
+def manual_book() -> bd.Book:
+    return bd.Book("manuale", ("it",), MANUAL, "index", "manuale")
+
+
+def test_u964_book_manuale_genera_html_statico_e_fragment_spa(tmp_path):
+    assert bd.MANUAL_PAGES == MANUAL_PAGES
+    assert bd.MANUAL_BOOK.source_dir == "manuale"
+    assert bd.MANUAL_BOOK.langs == bd.LANGS
+    assert bd.MANUAL_BOOK.page_dir(Path("/docs-src"), "it") == Path("/docs-src/it/manuale")
+    files = bd.build_book(manual_book(), manual_fixture(tmp_path))
+
+    html = files["it/manuale/index.html"]
+    fragment = json.loads(files["fragments/manuale/it/index.json"])
+    assert '<link rel="stylesheet" href="../../assets/docs.css">' in html
+    assert '<script src="../../assets/docs.js"></script>' in html
+    assert 'href="index.html">LIMET2 <span>Manuale</span>' in html
+    assert 'id="lang-switch"' not in html
+    assert 'href="uno.html#uno-a"' in html
+    assert 'href="../installazione.html#guida-a"' in html
+    assert 'src="../../assets/manuale/img/shot.png"' in html
+    assert files["assets/manuale/img/shot.png"] == b"\x89PNG"
+    assert 'src="../../assets/manuale/img/nested/mark.png"' in html
+    assert files["assets/manuale/img/nested/mark.png"] == b"\x89MARK"
+
+    assert fragment["title"] == "Manuale"
+    assert fragment["anchors"] == ["intro", "top"]
+    assert fragment["toc"][0] == {"level": 2, "anchor": "intro", "title": "Intro"}
+    assert "#/manuale/uno?lingua=it&amp;ancora=uno-a" in fragment["html"]
+    assert "#/documentazione/guide/installazione?lingua=it&amp;ancora=guida-a" in fragment["html"]
+    assert "/guide/assets/manuale/img/shot.png" in fragment["html"]
+    assert "/guide/assets/manuale/img/nested/mark.png" in fragment["html"]
+    assert "lang-switch" not in fragment["html"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node non disponibile")
+def test_u964b_script_condiviso_si_avvia_senza_lang_switch(tmp_path):
+    files = bd.build_book(manual_book(), manual_fixture(tmp_path))
+    assert 'id="lang-switch"' not in files["it/manuale/index.html"]
+    script = (
+        "const fs=require('fs'),vm=require('vm');"
+        "const noop=()=>{};"
+        "const input={value:'',dataset:{empty:'none'},addEventListener:noop};"
+        "const list={hidden:false,textContent:'',style:{},appendChild:noop};"
+        "const print={addEventListener:noop};"
+        "const back={hidden:false};"
+        "const document={body:{dataset:{lang:'it'}},documentElement:{},"
+        "querySelectorAll:()=>[],addEventListener:noop,"
+        "getElementById:(id)=>({q:input,results:list,print, 'to-dashboard':back}[id]||null),"
+        "createElement:()=>({})};"
+        "const context={document,window:{LIMET_INDEX:[],location:{protocol:'http:',hash:''},"
+        "addEventListener:noop,print:noop,isSecureContext:false},location:{protocol:'http:',hash:''},"
+        "navigator:{},localStorage:{getItem:()=>null,setItem:noop},setTimeout:noop,console};"
+        "vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8'),context);"
+        "console.log('ok');"
+    )
+    result = subprocess.run(
+        ["node", "-e", script, str(bd.TOOLS / "docs.js")],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert result.returncode == 0 and result.stdout.strip() == "ok", result.stderr
+
+
+def test_u965_write_e_diff_manuale_non_cancellano_o_denunciano_le_guide(tmp_path):
+    files = bd.build_book(manual_book(), manual_fixture(tmp_path))
+    out = tmp_path / "out"
+    (out / "it").mkdir(parents=True)
+    (out / "assets").mkdir()
+    (out / "fragments" / "guide" / "it").mkdir(parents=True)
+    guide_html = out / "it" / "panoramica.html"
+    guide_css = out / "assets" / "docs.css"
+    guide_fragment = out / "fragments" / "guide" / "it" / "panoramica.json"
+    guide_html.write_text("GUIDE", encoding="utf-8")
+    guide_css.write_text("CSS", encoding="utf-8")
+    guide_fragment.write_text("FRAGMENT", encoding="utf-8")
+    stale = out / "it" / "manuale" / "stale.html"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("STALE", encoding="utf-8")
+
+    bd.write(files, out, books=(manual_book(),))
+    assert guide_html.read_text(encoding="utf-8") == "GUIDE"
+    assert guide_css.read_text(encoding="utf-8") == "CSS"
+    assert guide_fragment.read_text(encoding="utf-8") == "FRAGMENT"
+    assert not stale.exists()
+    assert bd.diff(files, out, books=(manual_book(),)) == []
+
+    extra = out / "it" / "manuale" / "extra.html"
+    extra.write_text("EXTRA", encoding="utf-8")
+    guide_extra = out / "it" / "extra.html"
+    guide_extra.write_text("GUIDE EXTRA", encoding="utf-8")
+    assert bd.diff(files, out, books=(manual_book(),)) == [
+        "in più: it/manuale/extra.html"
+    ]
+    assert bd._book_owns("en/manuale/index.html", bd.MANUAL_BOOK)
+    assert bd._book_owns("fragments/manuale/en/index.json", bd.MANUAL_BOOK)
+
+    # Check the reverse ownership direction with a small custom guide book.
+    guide_book = bd.Book("guide", ("it",), PAGES, "uno")
+    guide_src = tmp_path / "guide-src"
+    (guide_src / "it").mkdir(parents=True)
+    for slug in PAGES:
+        (guide_src / "it" / f"{slug}.md").write_text(page(f"{slug} IT"), encoding="utf-8")
+    guide_files = bd.build_book(guide_book, guide_src)
+    manual_sentinel = out / "it" / "manuale" / "sentinel.json"
+    manual_sentinel.write_text("MANUAL", encoding="utf-8")
+    bd.write(guide_files, out, books=(guide_book,))
+    assert manual_sentinel.read_text(encoding="utf-8") == "MANUAL"
+    assert bd.diff(guide_files, out, books=(guide_book,)) == []
+
+
+def test_u966_fragment_blocca_event_handler_e_url_non_ammessa(tmp_path):
+    src = manual_fixture(tmp_path)
+    index = src / "it" / "manuale" / "index.md"
+    index.write_text("# Manuale\n\n[bad](download.exe)\n", encoding="utf-8")
+    with pytest.raises(bd.DocError, match="link relativo non ammesso"):
+        bd.build_book(manual_book(), src)
+
+    unsafe = bd.Page(
+        "index",
+        "Manuale",
+        '<p><a href="javascript:alert(1)">bad</a></p>',
+        [],
+        [],
+        set(),
+        [],
+        [],
+    )
+    with pytest.raises(bd.DocError, match="URL non ammessa"):
+        bd._fragment(unsafe)
+
+    svg = "<svg onload=\"alert(1)\"><path /></svg>"
+    digest = hashlib.sha1(MERMAID.encode()).hexdigest()[:12]
+    diagrams = src / "_diagrams"
+    diagrams.mkdir()
+    (diagrams / f"{digest}.svg").write_text(svg, encoding="utf-8")
+    index.write_text(f"# Manuale\n\n```mermaid\n{MERMAID}\n```\n", encoding="utf-8")
+    with pytest.raises(bd.DocError, match="HTML fragment non ammesso"):
+        bd.build_book(manual_book(), src)
+
+
+def test_u967_link_e_ancora_rotti_bloccano_il_book(tmp_path):
+    src = manual_fixture(tmp_path)
+    index = src / "it" / "manuale" / "index.md"
+    index.write_text("# Manuale\n\n[bad](manca.md)\n", encoding="utf-8")
+    with pytest.raises(bd.DocError, match="pagina o libro sconosciuto"):
+        bd.build_book(manual_book(), src)
+
+    index.write_text("# Manuale\n\n[bad](uno.md#non-esiste)\n", encoding="utf-8")
+    with pytest.raises(bd.DocError, match="ancora mancante"):
+        bd.build_book(manual_book(), src)

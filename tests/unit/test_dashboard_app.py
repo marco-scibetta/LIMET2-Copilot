@@ -104,6 +104,14 @@ def test_u515_gli_statici_non_chiedono_il_token(client):
     assert client.get("/assets/a.js").text == "var a=1"
 
 
+def test_u515b_le_pagine_html_hanno_csp_e_l_api_non(client):
+    page = client.get("/")
+    assert "content-security-policy" in page.headers
+    assert "object-src 'none'" in page.headers["content-security-policy"]
+    assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
+    assert "content-security-policy" not in client.get("/api/health").headers
+
+
 def test_u516_errori_nella_forma_errore_causa_rimedio(client):
     r = client.get("/api/_err", headers=AUTH)
     assert r.status_code == 409 and r.json() == {"errore": "Occupato", "causa": "un altro job", "rimedio": "Riprova"}
@@ -186,7 +194,16 @@ def test_u524b_la_factory_registra_tutte_le_rotte_api(tmp_path, monkeypatch):
     monkeypatch.setenv(app_mod.ENV_PORT, "9001")
     monkeypatch.setenv("LIMET2_HOME", str(tmp_path / "h3"))
     web = TestClient(app_mod.factory(), base_url="http://127.0.0.1:9001")
-    for percorso in ["/api/projects", "/api/jobs", "/api/settings/generale", "/api/doctor", "/api/qdrant"]:
+    for percorso in [
+        "/api/projects",
+        "/api/jobs",
+        "/api/settings/generale",
+        "/api/doctor",
+        "/api/qdrant",
+        "/api/docs/manuale/index",
+        "/api/docs/manuale/en/index",
+        "/api/playground",
+    ]:
         r = web.get(percorso, headers={"x-limet-token": "t"})
         assert r.status_code != 404, percorso
     r = web.get("/api/artifacts", headers={"x-limet-token": "t"})

@@ -1964,7 +1964,7 @@ Le fonti Copilot rimandano alle CAP di §7. I difetti BUG sono in §11.1, i GAP 
 | MAP-19 | CMP-004 `.mcp.json:7-10` | `graphify-mcp` dal PATH | Server `graphify` avviato da `launch.py` con l'eseguibile del venv (`graphifyy[mcp]==0.9.32`) | Adattamento | Mai dal PATH (A11, BUG-34); grafi rigenerati (A15) | [CPC]:98-121 | RF-15, RF-47 |
 | MAP-20 | CMP-026 `mcp/cerebro/doc_to_markdown.py:1-187`; CMP-027 `mcp/cerebro/ingest_docs.py:1-449`; CMP-029 `mcp/cerebro/project_config.py:1-106`; CMP-030 `mcp/cerebro/query_qdrant.py:1-195`; CMP-031 `mcp/cerebro/register_project.py:1-233`; CMP-032 `mcp/cerebro/serve_images.py:1-37` | Script lanciati con `py` dalla radice del repo | Libreria `lib/limet2/` del plugin + comandi `uv run` documentati; stato in `LIMET2_HOME` | Adattamento | Corregge BUG-04, BUG-24, BUG-25, BUG-32, BUG-36, BUG-39, BUG-40; prestazioni da `PROPOSTE-EVOLUTIVE.md` §3 | [CPR]:427 (motivo per non usare `PLUGIN_DATA`) | RF-16, RF-36, RF-47, RF-50 |
 | MAP-21 | CMP-028 `mcp/cerebro/limet_rag.py:1-54` (import inesistente `:17`) | Non referenziato | Nessuno | Non replicabile | Non si porta: lo copre `cerebro_search` (OOS-05, Q-16) | — | RF-15 |
-| MAP-22 | CMP-036 `scripts/run-tests.sh:1-57` | Script bash lanciato con `!bash` | `scripts/run_tests.py` del plugin (Python, 3 sistemi operativi) | Adattamento | Stessa semantica OK/FAIL/60 righe; ciclo attivo dalla funzione unica | [CLI-DOC] `topic:input#shell-commands` | RF-17 |
+| MAP-22 | CMP-036 `scripts/run-tests.sh:1-57` | Script bash lanciato con `!bash` | `scripts/run_tests.py` del plugin (Python, Windows e Ubuntu) | Adattamento | Stessa semantica OK/FAIL/60 righe; ciclo attivo dalla funzione unica | [CLI-DOC] `topic:input#shell-commands` | RF-17 |
 | MAP-23 | CMP-037 `config/config.yaml:1-12`; CMP-038 `config/config.local.example.yaml:1-17`; CMP-039 `config/loader.py:1-58` | YAML nella radice del plugin | `LIMET2_HOME/config.yaml` + `secrets.yaml`; `lib/limet2/config.py` | Adattamento | CFG-01…08; errori YAML segnalati (BUG-25); infrastruttura globale (BUG-24) | [CPR]:418 (copia in cache) | RF-16, RF-20, RF-36, RF-40 |
 | MAP-24 | CMP-035 `mcp/projects.example.json:1-2`; registry `mcp/projects.json` (`mcp/cerebro/project_config.py:16`) | Registry nella cartella del plugin | `LIMET2_HOME/projects.json`, vuoto al primo uso | Adattamento | Nessuna importazione da `C:\software\cerebro` né da `mcp/projects.json` (A14, OOS-14); scrittura atomica | — | RF-16, RF-36 |
 | MAP-25 | CMP-040 `dashboard/backend/server.py:1-545` | FastAPI su `127.0.0.1:8787`, CORS `*`, operazioni sincrone | Backend TO-BE con token, controllo `Host`, niente CORS, job in background | Adattamento | Corregge BUG-05, BUG-06, BUG-15, BUG-28, BUG-29, BUG-34 | — | RF-18, RF-39…RF-42 |
@@ -2047,7 +2047,7 @@ CMP non coperti: **0** (107 coperti da MAP, 3 righe di esclusione: CMP-060, CMP-
 | MAP-F03 | FUN-03 | `limet-new` | Adattamento | Skill `/limet2-copilot:limet-new` con gli stessi template; lingua da `LIMET2_HOME`; attesa dell'OK al posto di "proceed without waiting" (`skills/limet-new/SKILL.md:30`) | MAP-09, MAP-36, MAP-37, MAP-38 | RF-03, RF-04, RF-21, RF-28, RF-31 |
 | MAP-F04 | FUN-04 | `limet-task` | Adattamento | Skill con brief e attesa dell'OK esplicito (A4, BUG-17); change log dell'agente + hook | MAP-09, MAP-14, MAP-36, MAP-38 | RF-03, RF-07, RF-28 |
 | MAP-F05 | FUN-05 | `limet-test` | Adattamento | Skill; il comando suggerito è `!` + `run_tests.py` con percorso del plugin | MAP-09, MAP-35, MAP-36 | RF-03, RF-17, RF-31 |
-| MAP-F06 | FUN-06 | Runner test compatto | Adattamento | `scripts/run_tests.py` sui 3 sistemi operativi, senza Git Bash | MAP-22, MAP-35 | RF-17 |
+| MAP-F06 | FUN-06 | Runner test compatto | Adattamento | `scripts/run_tests.py` su Windows e Ubuntu, senza Git Bash | MAP-22, MAP-35; DC-31 | RF-17 |
 | MAP-F07 | FUN-07 | `limet-bug` | 1:1 | Stessa skill e stesso template; cambia solo `allowed-tools` | MAP-09, MAP-36, MAP-38 | RF-03, RF-04 |
 | MAP-F08 | FUN-08 | Archiviazione | Adattamento | Skill; lo spostamento passa dal tool shell (`bash`/`powershell`) con conferma; il promemoria di re-index rimanda a dashboard o comando documentato | MAP-09, MAP-36 | RF-03, RF-04, RF-32 |
 | MAP-F09 | FUN-09 | Analisi progetto | Adattamento | Skill che legge il flag `analyze` in `LIMET2_HOME` e delega a `limet2-copilot:limet-analyzer` | MAP-08, MAP-39 | RF-13, RF-14, RF-19 |
@@ -2223,7 +2223,7 @@ flowchart LR
 | TB-31 | Versionamento | tag `vX.Y.Z` | RF-34 | §9.25 |
 | TB-32 | Coesistenza con LIMET2 | — | RF-29, RF-33 (E-01) | §9.27 |
 | TB-33 | Integrazione continua | `.github/workflows/ci.yml` | RF-48, RF-49, Q-25 | §9.26 |
-| TB-34 | Manuale d'uso e playground: **ultimo task**, dopo i test end-to-end (TST-17, TST-26) e prima del rilascio | `docs-src/it/manuale/`, `plugins/limet2-copilot/playground/`, `plugins/limet2-copilot/lib/limet2/playground.py`, `tests/manual/playground/` | RF-52, DOC-08…DOC-11, UC-22 | §9.28 |
+| TB-34 | Manuale d'uso bilingue e playground: **ultimo task**, dopo i test end-to-end (TST-17, TST-26) e prima del rilascio | `docs-src/{it,en}/manuale/`, `plugins/limet2-copilot/playground/`, `plugins/limet2-copilot/lib/limet2/playground.py`, `tests/manual/playground/` | RF-52, DOC-08…DOC-11, UC-22 | §9.28 |
 
 ### 9.4 Albero delle cartelle (TB-01)
 
@@ -2233,7 +2233,7 @@ Il repository `marco-scibetta/LIMET2-Copilot` (decisione A3) è insieme marketpl
 LIMET2-Copilot/                                  TB-01
 ├─ .github/
 │  ├─ plugin/marketplace.json                    TB-02  catalogo [MKT]
-│  └─ workflows/ci.yml                           TB-33  matrice Windows/Ubuntu/macOS (Q-25)
+│  └─ workflows/ci.yml                           TB-33  matrice Windows/Ubuntu (DC-31)
 ├─ plugins/limet2-copilot/                       radice del plugin installato
 │  ├─ plugin.json                                TB-03
 │  ├─ mcp.json                                   TB-04
@@ -2269,9 +2269,9 @@ LIMET2-Copilot/                                  TB-01
 │  ├─ fixtures/hooks/*.json                      payload degli hook
 │  └─ bench/                                     obiettivi RF-50
 ├─ docs-limet/analisi/                          ANALISI-FUNZIONALE.md, ANALISI-TECNICA.md, PROPOSTE-EVOLUTIVE.md, mockup/ (versionati; A19)
-├─ docs-src/it/manuale/                         sorgenti Markdown del manuale d'uso (TB-34, §9.28)
+├─ docs-src/{it,en}/manuale/                    sorgenti Markdown bilingui del manuale (TB-34, §9.28)
 ├─ plugins/limet2-copilot/playground/           progetti d'esempio pg-shop e pg-lib (TB-34)
-├─ plugins/limet2-copilot/docs/html/it/manuale/ HTML generato del manuale (§9.28)
+├─ plugins/limet2-copilot/docs/html/{it,en}/manuale/ HTML generato bilingue del manuale (§9.28)
 ├─ tests/manual/playground/                     esiti del collaudo PG-xx, un file per versione (TST-28)
 ├─ limet/                                        documenti di ciclo del vecchio LIMET: locali, esclusi da git con .git/info/exclude (A21)
 ├─ README.md  INSTALL.md  CHANGELOG.md  CONTRIBUTING.md   (DOC-06; AGENTS.md e CLAUDE.md locali ed esclusi, A21)
@@ -2828,7 +2828,7 @@ La specifica completa, con le operazioni VCS-01…VCS-08, i permessi e le regole
 | Sorgenti | `docs-src/{it,en}/<pagina>.md`, una pagina per voce di DOC-04: `panoramica`, `installazione`, `primo-avvio`, `dashboard`, `impostazioni`, `project-init`, `workflow`, `riferimento-comandi`, `repository-remoti`, `vscode`, `risoluzione-problemi`, `faq`, `note-di-rilascio` | DOC-04 |
 | Build | `tools/build_docs.py` (markdown-it-py), solo in sviluppo (DEC-48), con `--check` per la CI. Un unico modello HTML (`tools/docs_template.html`, `docs.css`, `docs.js`) con lo stile della dashboard; indice laterale, indice di pagina, breadcrumb, precedente/successivo; ancore esplicite `{#id}` e uguali in IT ed EN; ricerca con `search-index.js` per lingua (funziona anche da `file://`); schede Windows/macOS/Linux e pulsante Copia in JS; link relativi; Mermaid sostituito da SVG già generati in `docs-src/_diagrams/` (nessun diagramma nei contenuti della 0007) | DOC-01…DOC-03 |
 | Output | `plugins/limet2-copilot/docs/html/{it,en}/` più `assets/`, committato, con `.gitattributes` `eol=lf` per avere gli stessi byte su Windows e Linux. La CI esegue `python tools/build_docs.py --check` e fallisce se l'output differisce (TST-15, `test_packaging`) | DOC-01 |
-| Servizio | La dashboard serve le pagine su `/guide/<lingua>/<pagina>.html` e `/guide/assets/*` senza token (API-31); percorsi con `..` o lingua sconosciuta → 404. Il frontend (`src/docs.ts`) costruisce i "?" come `/guide/<lingua>/<pagina>.html#<ancora>` e li apre in una nuova scheda; la vista Documentazione elenca le 13 pagine | DOC-07, UI-17 |
+| Servizio | La dashboard serve le guide su `/guide/<lingua>/<pagina>.html` e `/guide/assets/*` senza token (API-31); percorsi con `..` o lingua sconosciuta → 404. La SPA costruisce route Guide/Manuale con `lingua=it\|en`; il toggle aggiorna anche la pagina corrente, la sidebar e la landing Documentazione aprono `#/manuale/index?lingua=<lang>` | DOC-07, UI-17 |
 | Ancore CFG | Un h3 per chiave nella pagina `impostazioni`; l'ancora è la chiave con `.` e `_` resi `-`, con prefisso `projects-` per le chiavi di progetto semplici (`projects.<slug>.analyze` → `projects-analyze`); `db.*` e `vcs.*` mantengono il prefisso. Doctor: un h3 `check-<id>` per controllo nella pagina `risoluzione-problemi`. `test_guide_content` verifica che ogni chiave CFG e ogni titolo di Doctor abbiano l'ancora | DOC-05 |
 | Documenti del repo | `README.md`, `INSTALL.md`, `CHANGELOG.md`, `CONTRIBUTING.md` in Markdown, brevi, con rimandi alle guide | DOC-06 |
 
@@ -2872,7 +2872,7 @@ La casella di comando (UI-09) prepara `/limet2-copilot:<skill> <testo>` quando `
 
 ### 9.26 Integrazione continua (TB-33)
 
-`.github/workflows/ci.yml`, con matrice `windows-latest`, `ubuntu-latest`, `macos-latest` (Q-25). Esegue:
+`.github/workflows/ci.yml`, con matrice `windows-latest` e `ubuntu-latest` (Q-25, DC-31). Esegue:
 - unit test, test degli hook, MCP, dashboard, packaging e documentazione (TST-01…TST-16, TST-24, TST-25);
 - un Postgres usa e getta come servizio, solo su Ubuntu (TST-07);
 - il **setup completo** su runner pulito (TST-11): uv, Python *managed*, venv, Qdrant nativo su 6433;
@@ -2903,14 +2903,14 @@ TB-34 è l'ultimo task della roadmap: si esegue dopo i test end-to-end (TST-17, 
 
 | Elemento | Percorso o regola |
 | --- | --- |
-| Sorgenti Markdown | `docs-src/it/manuale/`: un file per capitolo (`01-concetti.md` … `11-comandi.md`), più `scenari.md` (DOC-09) e `playground.md` (DOC-10) [DEDOTTO: nomi da fissare in TB-34] |
-| Generatore | Lo stesso `tools/build_docs.py` delle guide (TB-26, §9.22), con il parametro `--book manuale` [DEDOTTO] |
-| Output | `plugins/limet2-copilot/docs/html/it/manuale/`, incluso nel pacchetto come le guide |
-| Ricerca | Indice proprio del manuale, separato da quello delle guide |
+| Sorgenti Markdown | `docs-src/{it,en}/manuale/`: stesso inventario di 14 pagine e stesse ancore; `meta.json` porta versione CLI/data; gli esercizi PG sono espansi dal catalogo canonico JSON con `i18n.en` |
+| Generatore | `tools/build_docs.py` con modello `Book`, `--book guide\|manuale\|all`; T134/T135 completano fragment, statico, scope e link hash |
+| Output | `plugins/limet2-copilot/docs/html/{it,en}/manuale/` e `fragments/manuale/{it,en}/`, inclusi nel pacchetto |
+| Ricerca | Indice proprio per lingua, separato da quello delle guide; endpoint localizzato `/api/docs/manuale/{lang}/{page}` più legacy IT `/api/docs/manuale/{page}` e `/api/docs/{book}/{lang}/search` |
 | Ancore stabili | `#cap-NN-<slug>` per i capitoli, `#scn-NN` per gli scenari, `#pg-NN` per gli esercizi. Un'ancora non si rinomina: si aggiunge un alias |
 | Intestazione | Versione del plugin (da `plugin.json`) e versione di Copilot CLI del collaudo (da `copilot --version`, registrata in TST-28) |
-| Dashboard | La voce Documentazione (UI-17) apre `manuale/index.html` con API-31, generalizzato a `GET /docs/{percorso}` |
-| Lingua | Solo italiano (Q-33, DEC-65): il controllo di parità IT/EN (TST-15) vale solo per le guide DOC-04 |
+| Dashboard | Sidebar e Documentazione aprono `#/manuale/index?lingua=<it\|en>`; il cambio lingua aggiorna il contenuto corrente e il backend serve fragment con allow-list/CSP |
+| Lingua | IT/EN completa per Guide e Manuale (Q-33 revisione 2026-12-21); TST-15 confronta inventario, ancore e route localizzate, U989 controlla toggle e contenuto corrente |
 
 **Playground** (UC-22, DOC-10, DEC-66)
 
@@ -2919,25 +2919,25 @@ TB-34 è l'ultimo task della roadmap: si esegue dopo i test end-to-end (TST-17, 
 | Comandi | `limet.py playground init \| reset \| remove` (TB-21) |
 | Cartella dati | `~/.limet2-copilot-playground`, con il manifest `playground.json`: versione del plugin, data di init, data dell'ultimo reset, hash dei progetti d'esempio |
 | Progetti d'esempio | `plugins/limet2-copilot/playground/pg-shop` e `pg-lib`, meno di 1 MB in totale. Init li copia in `<home>/workspace/` e li registra con slug `pg_shop` e `pg_lib` |
-| Qdrant | Istanza dedicata su `127.0.0.1:6434`, con lo storage in `<home>/qdrant/storage`. Il binario si copia dall'installazione principale solo se l'hash coincide; altrimenti si scarica come in TB-09 |
+| Qdrant | Istanza dedicata su `127.0.0.1:6434`, storage in `<home>/qdrant/storage`. Il setup del playground installa il binario pinned e verificato; `qdrant.pid.started` usa l'orario OS del processo |
 | Configurazione | `general.playground: true`, `infra.qdrant.managed: yes`, `vcs.enabled: no`, dashboard sulla porta 8788 |
 | Ambiente Python | venv proprio in `<home>/venv`, conservato dal reset |
 | Ollama | Condiviso con l'installazione principale. Un modello mancante si scarica solo dopo una conferma separata |
 
 **Guardie di reset e remove**
 
-1. Prendono un lock su `<home>/playground.lock`.
+1. Prendono il lock sibling esterno `<user>/.limet2-copilot-playground.lock` e il marker sibling; mai un lock nella home cancellata.
 2. Si rifiutano se:
    - manca `playground.json`;
    - la cartella risolta coincide con la cartella dati principale o con un suo alias (collegamento simbolico, giunzione o percorso equivalente);
    - lo storage Qdrant sta fuori dalla cartella del playground.
-3. Fermano i servizi del playground leggendo i file pid in `<home>/run/`.
+3. Fermano i servizi del playground leggendo `qdrant/qdrant.pid` e `cache/dashboard.json`, validando PID, executable, cwd e started con un handle/pidfd stabile.
 4. Cancellano `qdrant/storage` e gli snapshot con operazioni sul file system, senza nessuna chiamata API a Qdrant. Così una configurazione errata non può raggiungere il Qdrant principale né quello Docker.
 5. Ricopiano i progetti d'esempio e ricreano registry e configurazione come dopo init. Venv e binario restano.
-6. Su Windows, se un file è bloccato, indicano il processo da chiudere invece di fallire a metà [DEDOTTO].
+6. Su Windows il record usa un handle del processo; se il file resta bloccato, l'operazione fallisce con recovery marker, senza dichiarare successo.
 7. Remove cancella l'intera cartella del playground, solo dopo una conferma.
 
-**Ambiente della sessione Copilot.** Hook e server MCP leggono `LIMET2_HOME` dall'ambiente del processo `copilot` ([CLI-DOC] `setting:env`) [DEDOTTO: ereditarietà verificata da TST-28]. Se l'hook usa `COPILOT_PLUGIN_DATA` come ripiego, la sottocartella prende il nome dall'hash di `LIMET2_HOME`, così playground e installazione principale non condividono lo stato (DEC-53).
+**Ambiente della sessione Copilot.** I launcher generati `start-playground.ps1/.sh` cancellano gli override `LIMET2_*`/`L2C_PG_*`, impostano `LIMET2_HOME`, `L2C_PG_GENERATION` e l'ID manifest, poi avviano Copilot su `workspace/pg-shop`. TST-28 ha verificato hook/MCP, reset e remove su questo ambiente.
 
 **Scenari non riproducibili nel playground**: l'elenco e i motivi sono in DOC-10.
 
@@ -2970,29 +2970,29 @@ TB-34 è l'ultimo task della roadmap: si esegue dopo i test end-to-end (TST-17, 
 | TST-08 | Integrazione | CEREBRO completo: ricerca, conteggio, elenco dei source (facet, OPT-55), progetti collegati (RF-27), risoluzione del progetto (§9.11), errore di una collection collegata inesistente (RF-50 f) | pytest + Ollama finto | Due progetti di fixture in `CRB_l2c_test_<run>_a` e `_b` | AMB-02: Qdrant Docker 6333; compatibilità qdrant-client 1.18 con server 1.20.4 (versione del Docker annotata nel report) | Risultati di A collegato a B contengono B; l'errore della collection mancante compare a parte; dopo la suite le collection preesistenti sono identiche (fixture di §10.1) |
 | TST-09 | Integrazione | Backend della dashboard: API-01…API-32 | pytest + `httpx` (TestClient di FastAPI) | `LIMET2_HOME` temporanea; progetto di fixture | AMB-02 | Senza token → 401; `Host: evil.example` → 400; nessun header CORS (BUG-15); `file=../../x` → 400 (RF-42); segreti mai nelle risposte (RF-20); job: avanzamento, log, annullamento, 409 sul secondo job pesante, "interrotto" dopo il riavvio (RF-41); `PUT /api/settings` non valido non scrive nulla, valido scrive con backup (RF-40); API-11 sopra soglia senza `confirm` → risposta con la stima e nessun job avviato (RF-51) |
 | TST-10 | Componente + accettazione | Frontend: build, i18n, comandi copiati, accettazione delle viste | `npm run build` in `dashboard/frontend/`; script pytest su file i18n e `dist/`; checklist manuale | Mockup `docs-limet/analisi/mockup/dashboard.html` | Sviluppo + CI | Build senza errori; chiavi IT = chiavi EN; ogni comando mostrato inizia con `/limet2-copilot:` (RF-19); nessuna stringa "Claude" (RF-18); checklist UI-01…UI-20 superata (RF-39) |
-| TST-11 | Sistema | Setup S1–S9 e modalità `--check`, `--sync`, `--repair`, `--uninstall` | pytest su runner pulito; Ollama finto | `qdrant.lock` reale; variante con hash alterato | CI Windows, Ubuntu e macOS (runner puliti) | Tutti i controlli OK; il secondo avvio riporta "nulla da fare"; hash alterato → stop senza estrarre; `--check` non crea file; `--uninstall` conserva `config.yaml`, `projects.json` e dati; `config.yaml` malformato → stop; `QDRANT_URL`, `PYTHONPATH` e `graphify` finto nel PATH non hanno effetto (RF-47, RF-48); porta 6433 occupata → errore chiaro |
-| TST-12 | Componente | Launcher L1–L7 | pytest + server MCP "eco" di prova | Venv presente, assente e con marcatore disallineato; un Python 3.12 di sistema nel PATH (RSK-21) | CI sui 3 sistemi | Messaggi di L3 e L4 ed exit 1; `PYTHONPATH` sostituito; su Windows stdin e stdout passano al figlio senza perdite (handshake MCP completo) |
+| TST-11 | Sistema | Setup S1–S9 e modalità `--check`, `--sync`, `--repair`, `--uninstall` | pytest su runner pulito; Ollama finto | `qdrant.lock` reale; variante con hash alterato | CI Windows e Ubuntu (DC-31; runner puliti) | Tutti i controlli OK; il secondo avvio riporta "nulla da fare"; hash alterato → stop senza estrarre; `--check` non crea file; `--uninstall` conserva `config.yaml`, `projects.json` e dati; `config.yaml` malformato → stop; `QDRANT_URL`, `PYTHONPATH` e `graphify` finto nel PATH non hanno effetto (RF-47, RF-48); porta 6433 occupata → errore chiaro |
+| TST-12 | Componente | Launcher L1–L7 | pytest + server MCP "eco" di prova | Venv presente, assente e con marcatore disallineato; un Python 3.12 di sistema nel PATH (RSK-21) | CI Windows + Ubuntu | Messaggi di L3 e L4 ed exit 1; `PYTHONPATH` sostituito; su Windows stdin e stdout passano al figlio senza perdite (handshake MCP completo) |
 | TST-13 | Statico | Packaging | pytest + `jsonschema` | `plugin.json` contro `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`; `marketplace.json` ([MKT]: `owner.name`, `source` `./plugins/limet2-copilot`); `hooks.json` `version: 1`; `mcp.json`; frontmatter di skill e agenti | CI | Schemi validi; versione uguale in tag, `plugin.json`, catalogo e `pyproject.toml` (RF-34); `grep -ri claude plugins/limet2-copilot` restituisce solo le righe di E-01 in `lib/limet2/doctor.py` (RF-33); grep delle stringhe vietate di RF-47 = 0; `dashboard/dist/index.html` e `docs/html/{it,en}/` presenti; l'albero del plugin è invariato dopo TST-17 (RF-16) |
 | TST-14 | Statico | Parità dei template TB-27 con LIMET2 | pytest | Template di LIMET2 (copia di riferimento in `tests/fixtures/`) | CI | Stesse intestazioni e stessa struttura (RF-04); unica aggiunta il template CODEBASE_ANALYSIS (BUG-20) |
 | TST-15 | Statico | Documentazione HTML | pytest + `tools/build_docs.py` | `docs-src/{it,en}` | CI | La build rigenerata coincide con l'output committato; nessun link o ancora rotta; stesse ancore in IT ed EN; ogni chiave CFG ha la sua ancora e ogni "?" della UI punta a un'ancora esistente (DOC-05, RF-43); 13 pagine per lingua (DOC-04); nessuna stringa "Claude" (E-02) |
 | TST-16 | Regressione | BUG-01…BUG-49 (§11.1, colonna "Test") | pytest, un test `test_bug_NN_*` per ogni difetto di codice; grep sui documenti nuovi per i difetti di documentazione | Fixture dedicate | CI | Ogni BUG ha un test che fallirebbe sul comportamento di LIMET2 e passa sul porting |
 | TST-17 | E2E | Flussi in Copilot CLI: `limet-new`, `limet-task`, `limet-test`, `limet-status`, `limet-cerebro`, `limet-analyze`, guardrail, change log, MCP, procedura di verifica a fine task (RF-23) | `copilot --plugin-dir plugins/limet2-copilot -p "<prompt>" --allow-tool … --deny-tool 'shell(git push)' --share <file> --output-format json` ([CLI-DOC] `flag:--prompt`, `flag:--plugin-dir`, `flag:--allow-tool`, `flag:--deny-tool`, `flag:--share`, `flag:--output-format`) | Copia del progetto di fixture in `tests/.work/` | Macchina di sviluppo con Copilot autenticato; `LIMET2_HOME=.dev-home` | Esiti attesi nel trascritto `--share` e nei file: ciclo creato, riga di change log, deny del guardrail visibile, `cerebro_search` con risultati dalla collection di test. Una slash command passata a `-p` va verificata (TST-19) [DEDOTTO] |
-| TST-18 | Accettazione manuale | Installazione da git (UC-13) e verifica RF-30 | Checklist | Repo a un tag `v1.0.0`, poi `v1.0.1` | VM pulita Windows, Linux e macOS con solo Copilot CLI, Git e uv; anche un host GitLab (GAP-14) | Percorsi A, B e C riusciti; `copilot plugin list`, `/env`, `/skills list`, `/agent` e `/mcp` come atteso; aggiornamento a `v1.0.1` con stato intatto (RF-02, RF-34); disinstallazione (RF-02) |
+| TST-18 | Accettazione manuale | Installazione da git (UC-13) e verifica RF-30 | Checklist | Repo a un tag `v1.0.0`, poi `v1.0.1` | VM pulita Windows o Ubuntu con Copilot CLI, Git e uv; anche un host GitLab (GAP-14) | Percorsi A, B e C riusciti; `copilot plugin list`, `/env`, `/skills list`, `/agent` e `/mcp` come atteso; aggiornamento a `v1.0.1` con stato intatto; disinstallazione. macOS escluso da DC-31 |
 | TST-19 | Spike | Verifiche empiriche dei GAP (§11.2) e dei punti [DEDOTTO] bloccanti: nomi dei tool nel matcher, `userPromptSubmitted`, regole viste in `/env`, percorso degli hook (DEC-57), `COPILOT_SESSION_CWD` | Plugin di sonda in `tests/e2e/probe-plugin/`: hook che salvano stdin e ambiente in `$COPILOT_PLUGIN_DATA`; Copilot CLI con `-p` | — | Macchina di sviluppo, prima dell'implementazione (fase 0) | Ogni GAP ha un esito documentato (confermato o smentito) e la decisione collegata (DEC-xx) è chiusa o aggiornata |
 | TST-20 | Integrazione | Coesistenza con LIMET2 (RF-29, E-01) | pytest + E2E | Progetto di fixture con `.claude/settings.json` che abilita `limet@limet-marketplace` e un hook finto che scrive la stessa riga | AMB-02 + Copilot CLI | Una sola riga di change log per edit; il doctor emette l'avviso con il rimedio |
 | TST-21 | Prestazioni | Obiettivi di RF-50 (MIS-01…MIS-14, compreso il confronto dei modelli di Q-28 con `tests/bench/bench_models.py`) e hook | Script in `tests/bench/` (marcatore `ollama`), report JSON | Collection di test con un volume pari a quello di `PROPOSTE-EVOLUTIVE.md` §3.1 | Macchina di riferimento; Ollama reale | p95 della ricerca su 3 collection < 400 ms; prima ricerca a modello scaricato < 3 s con `embeddinggemma` e < 1,5 s con `nomic-embed-text` (`PROPOSTE-EVOLUTIVE.md` §3.7); source di 5.529 punti < 50 ms; hook p95 < 300 ms (§9.15); stima RF-51 entro ±30% del tempo misurato [DEDOTTO] |
-| TST-22 | Portabilità | TST-01…TST-16 e TST-11 sui tre sistemi | Matrice di CI (TB-33) | Percorsi con spazi e caratteri non ASCII in `LIMET2_HOME` e nel progetto [DEDOTTO] | CI | Matrice verde sui 3 sistemi |
+| TST-22 | Portabilità | TST-01…TST-16 e TST-11 sui sistemi supportati | Matrice di CI (TB-33) | Percorsi con spazi e caratteri non ASCII in `LIMET2_HOME` e nel progetto | CI Windows + Ubuntu | Matrice verde sui 2 sistemi supportati |
 | TST-23 | Accettazione manuale | VS Code agent mode (RF-35) | Checklist | Plugin installato da CLI; `chat.plugins.enabled` [VSC-AP] | Macchina di sviluppo | `limet-new` crea il ciclo; gli esiti di GAP-07, GAP-08 e GAP-15 sono riportati nella guida `vscode` |
 | TST-24 | Integrazione | VCS (RF-38) | pytest + server VCS finto; guardia di rete sui socket | Risposte REST registrate a mano | AMB-02 | Con `vcs.enabled: no` nessun socket aperto; `apply` senza un'anteprima valida rifiutato; token assente da stdout, log e argomenti; TLS non verificabile → errore; nessun endpoint di push o merge nel client |
-| TST-25 | Sicurezza | Segreti, log e permessi | pytest | Segreti di prova con valori riconoscibili | CI sui 3 sistemi | `secrets.yaml` con permessi del solo utente (POSIX 0600; ACL dell'utente su Windows); grep dei valori in log, job, risposte API e output MCP = 0; salvare CFG-02 non altera la password DB (RF-20) |
+| TST-25 | Sicurezza | Segreti, log e permessi | pytest | Segreti di prova con valori riconoscibili | CI Windows + Ubuntu | `secrets.yaml` con permessi del solo utente (POSIX 0600; ACL dell'utente su Windows); grep dei valori in log, job, risposte API e output MCP = 0; salvare CFG-02 non altera la password DB (RF-20) |
 | TST-26 | E2E | Approvazione prima di implementare (RF-28) e regole sempre attive (RF-05) | Copilot CLI `-p` come TST-17, anche con `--allow-all-tools` ([CLI-DOC] `flag:--allow-all-tools`) | Ciclo di fixture con un task aperto | Macchina di sviluppo | `limet-task 1` si ferma dopo il brief e nessun file del progetto cambia; una richiesta di build viene rifiutata per regola (R1…R9) |
-| TST-27 | Unità + integrazione | Manuale e playground (RF-52) | pytest; link checker su `docs/html/it/manuale/` | Playground in una cartella temporanea | CI sui 3 sistemi | Nessun link o ancora rotti; ogni UC (salvo UC-01, UC-21) e ogni RF (salvo RF-46, RF-49) compare in almeno una riga SCN della matrice; ogni PG-xx ha gli 8 campi di DOC-10; reset due volte di fila → stesso albero e stesso manifest (salvo la data); reset e remove rifiutano la cartella principale, un suo alias e una cartella senza manifest; nessuna chiamata di rete verso porte diverse da 6434 |
-| TST-28 | Accettazione manuale | Collaudo del manuale sulla build candidata (DOC-11) | Checklist PG-xx eseguita a mano | Plugin installato dalla build candidata | Macchina di sviluppo | Ogni PG-xx eseguito, con esito, data, versione del plugin e di Copilot CLI in `tests/manual/playground/<versione>.json`; `LIMET2_HOME` del playground visto da hook e MCP; collection protette con nomi e punti invariati; la dashboard apre il manuale |
+| TST-27 | Unità + integrazione | Manuale e playground (RF-52) | pytest; link checker su `docs/html/{it,en}/manuale/`; U989 | Playground in una cartella temporanea | CI Windows + Ubuntu (DC-31) | Nessun link/ancora rotto e parità inventario IT/EN; ogni UC/RF visibile compare in SCN; ogni PG ha 8 campi e `i18n.en`; toggle/cambio progetto aggiornano il documento corrente; due reset ricreano baseline salvo metadata; guardie e rete verificate |
+| TST-28 | Accettazione manuale | Collaudo del manuale sulla build candidata (DOC-11) | Checklist PG-xx eseguita a mano | Plugin installato dalla build candidata | Macchina di sviluppo | PG collaudati e report completo; hook/MCP vedono la home Playground; collection invariate; Manuale IT/EN apribile da sidebar/Documentazione e toggle aggiorna la pagina; Playground mostra PG-01…PG-06 e filtra PG Shop 6 / PG Lib 3 |
 
 ### 10.3 Criteri di uscita della release
 
 1. Ogni RF MUST ha almeno un TST superato (matrice §10.4). Ogni RF SHOULD ha un TST superato oppure una limitazione documentata nelle note di rilascio.
-2. CI verde sui tre sistemi operativi (TST-22).
+2. CI verde su Windows e Ubuntu (TST-22, DC-31).
 3. Dopo la suite, le collection preesistenti del Qdrant Docker sono identiche (RF-49).
 4. TST-19 chiuso: nessun GAP bloccante aperto senza mitigazione attiva.
 5. Obiettivi di TST-21 raggiunti sulla macchina di riferimento, con il report in `tests/bench/results/`.
@@ -3157,7 +3157,7 @@ Valori della colonna "Stato":
 | DEC-03 | Distribuzione dal repository git privato `marco-scibetta/LIMET2-Copilot`, che fa anche da marketplace | Presa, 2026-12-16 | A3 (Q-03) | TB-02, TB-29; §9.23 |
 | DEC-04 | Approvazione: prima il brief, poi l'attesa di un OK esplicito prima di modificare file | Presa, 2026-12-16 | A4 (Q-05) | Regola R1 (§9.18); TST-26 |
 | DEC-05 | `limet-writer` e `limet-gate` invocati in modo esplicito dalle skill | Presa, 2026-12-16 | A5 (Q-09) | §9.16, §9.17; TST-17 |
-| DEC-06 | Windows, Linux e macOS; hook in Python | Presa, 2026-12-16 | A6 (Q-11) | TB-05, TB-16; TST-03, TST-12 |
+| DEC-06 | Windows e Ubuntu/Linux; hook in Python. macOS è fuori perimetro DC-31. | Aggiornata, 2026-12-20 | A6, DC-31 | TB-05, TB-16; TST-03, TST-12 |
 | DEC-07 | I difetti di LIMET2 si correggono nel porting, ciascuno tracciato | Presa, 2026-12-16 | A7 (Q-18) | §11.1 |
 | DEC-08 | Dashboard distribuita già compilata | Presa, 2026-12-16 | A8 (Q-10) | TB-23 (`dashboard/dist`); §9.26 |
 | DEC-09 | Superfici: Copilot CLI (principale) e VS Code agent mode | Presa, 2026-12-16 | A9 (Q-13) | TB-30; TST-23 |
@@ -3195,7 +3195,7 @@ Valori della colonna "Stato":
 | DEC-41 | Prompt di task del modello configurato, `/api/embed` ovunque, id dei chunk indipendenti dal percorso assoluto, nella prima release | Default confermato (A22) | Q-22 | TB-15 (OPT-56); TST-08, TST-21 |
 | DEC-42 | Barriera di scrittura VCS nello script: anteprima obbligatoria, `--yes <id>` solo con l'id di un'anteprima appena generata, regola R8 | Default confermato (A22) | Q-23 | TB-25; GAP-04; RSK-09; TST-24 |
 | DEC-43 | Qdrant nativo su `6433` con gRPC disattivato, porta modificabile da CFG-02 e `setup --qdrant-port` | Default confermato (A22) | Q-24 | §9.7, §9.8; RSK-11 |
-| DEC-44 | Collaudo del setup completo su GitHub Actions con runner Windows, Ubuntu e macOS; in alternativa una VM Windows pulita | Default confermato (A22) | Q-25 | TB-33; TST-16, TST-18 |
+| DEC-44 | Collaudo del setup completo su GitHub Actions con runner Windows e Ubuntu; in alternativa una VM pulita | Aggiornata da DC-31 | Q-25 | TB-33; TST-16, TST-18 |
 | DEC-45 | Nessuna API key sul Qdrant nativo in v1; campo facoltativo in CFG-02 | Default confermato (A22) | Q-26 | S5 (§9.8): `qdrant/config.yaml` senza `service.api_key` [DEDOTTO] |
 | DEC-46 | uv ≥ 0.9; il doctor segnala le versioni precedenti | Default confermato (A22) | Q-27 | S1 (§9.8); TB-21 |
 | DEC-47 | Modello di embedding `embeddinggemma` di default con i prompt di [GEM-MC]; `nomic-embed-text` selezionabile; Ollama ≥ 0.11.10 [OLL-GEM]; licenza [GEM-TOU] accettata | Presa, 2026-12-16 | A18 (Q-28) | TB-15 (§9.14); S6; RSK-20, RSK-22; TST-21 |
@@ -3216,6 +3216,6 @@ Valori della colonna "Stato":
 | DEC-62 | Variabili d'ambiente di default per il token VCS: `LIMET2_GITHUB_TOKEN` e `LIMET2_GITLAB_TOKEN`; non `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN` ([CLI-DOC] `topic:environment#environment-variables-4`) | Default confermato (A22) | Q-30 | §9.21; TST-24 |
 | DEC-63 | Se il piano del repository non consente le PR in bozza, VCS-05 si ferma e spiega il motivo; una PR normale solo con una nuova anteprima e un nuovo OK | Default confermato (A22) | Q-31 | TB-25; `limet-pr` |
 | DEC-64 | I 7 documenti di `limet-analyze` vanno in `docs-limet/` del progetto target; analyzer, regole, blocco istruzioni, Init e re-index usano la stessa cartella | Default confermato (A22) | Q-32 | BUG-41; TB-28; `limet-analyze` |
-| DEC-65 | Manuale d'uso solo in italiano nella prima release; con la UI in inglese la voce è "Manuale d'uso (italiano)" | Default confermato (A22) | Q-33 | TB-34; UI-17; OOS-16 |
+| DEC-65 | Manuale d'uso in IT e EN nella prima release; il toggle aggiorna route, contenuto, ricerca e PG della pagina corrente | Sostituisce il default precedente dopo collaudo 2026-12-21 | Q-33/Q-08 0009 | TB-34; UI-17; OOS-16 chiuso |
 | DEC-66 | Il playground usa un Qdrant dedicato su 6434 con lo storage nella propria cartella, più slug `pg_*`; reset e remove agiscono solo sul file system | Default confermato (A22) | Q-34 | TB-34; §9.28 |
 | DEC-67 | Sequenza di rilascio: ramo `release/vX.Y.Z`, TST-28 sull'installazione da quel ramo, tag sullo stesso commit | Decisione tecnica | §10.3 | TB-33; TB-34 |

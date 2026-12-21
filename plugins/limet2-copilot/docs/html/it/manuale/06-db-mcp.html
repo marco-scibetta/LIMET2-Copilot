@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database MCP · LIMET2 Manuale</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="it" data-page="06-db-mcp" data-other="en">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manuale</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nel manuale" aria-label="Cerca nel manuale" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../en/manuale/06-db-mcp.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manuale"><p class="side-title">Manuale</p><ul><li><a href="index.html">Manuale d&#x27;uso</a></li><li><a href="01-concetti.html">Concetti e glossario</a></li><li><a href="02-installazione.html">Installazione e setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">Ciclo LIMET</a></li><li><a href="05-cerebro-graphify.html">CEREBRO e Graphify</a></li><li><a href="06-db-mcp.html" aria-current="page">Database MCP</a></li><li><a href="07-hook-guardrail.html">Hook e guardrail</a></li><li><a href="08-repository-remoti.html">Repository remoti GitHub e GitLab</a></li><li><a href="09-vscode.html">Uso da Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Risoluzione dei problemi</a></li><li><a href="11-comandi.html">Riferimento rapido dei comandi</a></li><li><a href="scenari.html">Scenari e copertura</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manuale</a> › <span>Database MCP</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Versioni collaudate</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Database MCP</h1>
+<h2 id="cap-06-scopo">Scopo</h2>
+<p>Il server MCP <code>db</code> esegue query SQL in sola lettura sul database di un progetto.
+Serve per rispondere a domande sui dati senza trasformare Copilot in un client
+amministrativo.</p>
+<h2 id="cap-06-configurazione">Configurazione</h2>
+<p>Imposta per progetto:</p>
+<ul>
+<li><code>db.enabled</code>;</li>
+<li>motore PostgreSQL, host e porta;</li>
+<li>database e utente;</li>
+<li>password come segreto;</li>
+<li><code>sslmode</code>;</li>
+<li>limite righe e timeout.</li>
+</ul>
+<p>I valori non segreti si gestiscono in Impostazioni; la password è in
+<code>secrets.yaml</code> o variabile dedicata ed è restituita solo come stato “impostato”.</p>
+<p>La <a href="../impostazioni.html#database">guida Impostazioni</a> è il riferimento dei campi.</p>
+<h2 id="cap-06-read-only">Sessione read-only</h2>
+<p>La connessione apre una transazione read-only. SQL fuori da <code>SELECT</code>/<code>WITH</code>,
+commenti multipli inattesi o statement concatenati sono rifiutati prima
+dell'esecuzione. Il limite righe e il timeout proteggono il database e la sessione.</p>
+<p>Il doctor prova connessione e <code>SELECT 1</code> senza modificare lo schema.</p>
+<h2 id="cap-06-procedura">Procedura sicura</h2>
+<ol>
+<li>Abilita DB solo sul progetto corretto.</li>
+<li>Imposta host, porta, database e utente.</li>
+<li>Scrivi il segreto dalla dashboard.</li>
+<li>Esegui il test connessione.</li>
+<li>Formula la query con limiti e colonne minime.</li>
+<li>Per alterazioni di schema o dati usa il canale DBA, non questo tool.</li>
+</ol>
+<h2 id="cap-06-errori">Errori comuni</h2>
+<table>
+<thead>
+<tr>
+<th>Sintomo</th>
+<th>Causa</th>
+<th>Rimedio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DB disabilitato</td>
+<td><code>db.enabled</code> falso</td>
+<td>abilitalo solo per il progetto corretto</td>
+</tr>
+<tr>
+<td>Password mancante</td>
+<td>segreto non impostato</td>
+<td>aggiorna il segreto in Impostazioni</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>rete o query costosa</td>
+<td>riduci colonne/righe e verifica il server</td>
+</tr>
+<tr>
+<td>Scrittura rifiutata</td>
+<td>la sessione è read-only</td>
+<td>non adattare la query; usa il processo DBA</td>
+</tr>
+<tr>
+<td>Host errato</td>
+<td>progetto o ambiente diverso</td>
+<td>confronta CFG-04 e la root attiva</td>
+</tr>
+</tbody>
+</table>
+<aside class="box box-danger"><p class="box-title">Pericolo</p>
+<p>Non aggiungere campi o tabelle “di comodo” al database. Il tool MCP serve per
+osservare e documentare, non per aggirare vincoli o autorizzazioni.</p>
+</aside>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="05-cerebro-graphify.html"><small>Precedente</small>CEREBRO e Graphify</a><a class="next" rel="next" href="07-hook-guardrail.html"><small>Successivo</small>Hook e guardrail</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#cap-06-scopo">Scopo</a></li><li class="l2"><a href="#cap-06-configurazione">Configurazione</a></li><li class="l2"><a href="#cap-06-read-only">Sessione read-only</a></li><li class="l2"><a href="#cap-06-procedura">Procedura sicura</a></li><li class="l2"><a href="#cap-06-errori">Errori comuni</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

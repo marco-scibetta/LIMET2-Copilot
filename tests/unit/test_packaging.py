@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 RADICE = Path(__file__).resolve().parents[2]
 CATALOGO = RADICE / ".github" / "plugin" / "marketplace.json"
@@ -53,6 +54,16 @@ FILE = [
     "plugins/limet2-copilot/pyproject.toml",
     "plugins/limet2-copilot/uv.lock",
     "plugins/limet2-copilot/qdrant.lock",
+    "plugins/limet2-copilot/docs/html/fragments/guide/it/panoramica.json",
+    "plugins/limet2-copilot/docs/html/fragments/guide/en/panoramica.json",
+    "plugins/limet2-copilot/docs/html/it/manuale/index.html",
+    "plugins/limet2-copilot/docs/html/it/manuale/playground.html",
+    "plugins/limet2-copilot/docs/html/fragments/manuale/it/index.json",
+    "plugins/limet2-copilot/docs/html/fragments/manuale/it/playground.json",
+    "plugins/limet2-copilot/docs/html/en/manuale/index.html",
+    "plugins/limet2-copilot/docs/html/en/manuale/playground.html",
+    "plugins/limet2-copilot/docs/html/fragments/manuale/en/index.json",
+    "plugins/limet2-copilot/docs/html/fragments/manuale/en/playground.json",
     "plugins/limet2-copilot/playground/README.md",
     "plugins/limet2-copilot/playground/exercises.json",
     "plugins/limet2-copilot/playground/exercises.schema.json",
@@ -211,7 +222,7 @@ def test_guide_html_nel_plugin_e_controllate_in_ci():
     assert not (RADICE / "plugins" / "limet2-copilot" / "docs-src").exists()
     assert not (RADICE / "plugins" / "limet2-copilot" / "tools").exists()
     ci = (RADICE / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    assert "tools/build_docs.py --check" in ci
+    assert "tools/build_docs.py --book all --check" in ci
     attributi = (RADICE / ".gitattributes").read_text(encoding="utf-8")
     assert "plugins/limet2-copilot/docs/html/** text eol=lf" in attributi
 
@@ -278,6 +289,17 @@ def test_plugin_json_schema():
     assert list(validatore.iter_errors(nome_errato)), "il pattern del nome non è applicato"
     senza_schema = {k: v for k, v in manifest.items() if k != "$schema"}
     assert list(validatore.iter_errors(senza_schema)), "$schema deve essere obbligatorio"
+
+
+def test_skill_frontmatter_is_valid_yaml():
+    for skill in SKILL:
+        path = RADICE / "plugins" / "limet2-copilot" / "skills" / skill / "SKILL.md"
+        text = path.read_text(encoding="utf-8")
+        match = re.match(r"---\n(.*?)\n---\n", text, re.S)
+        assert match, f"{skill}: frontmatter mancante"
+        data = yaml.safe_load(match.group(1))
+        assert data["name"] == skill
+        assert isinstance(data["description"], str) and data["description"]
 
 
 PLUGIN = RADICE / "plugins" / "limet2-copilot"

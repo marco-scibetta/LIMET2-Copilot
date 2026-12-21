@@ -215,6 +215,68 @@ def _process_exe(pid: int) -> str | None:
     return _process_exe_windows(pid) if os.name == "nt" else _process_exe_posix(pid)
 
 
+def _process_started_windows(pid: int) -> float | None:
+    import ctypes
+    from ctypes import wintypes
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    k32.OpenProcess.restype = wintypes.HANDLE
+    k32.GetProcessTimes.argtypes = [
+        wintypes.HANDLE,
+        ctypes.POINTER(wintypes.FILETIME),
+        ctypes.POINTER(wintypes.FILETIME),
+        ctypes.POINTER(wintypes.FILETIME),
+        ctypes.POINTER(wintypes.FILETIME),
+    ]
+    k32.GetProcessTimes.restype = wintypes.BOOL
+    handle = k32.OpenProcess(0x1000, False, pid)
+    if not handle:
+        return None
+    try:
+        created, exited, kernel, user = (
+            wintypes.FILETIME(),
+            wintypes.FILETIME(),
+            wintypes.FILETIME(),
+            wintypes.FILETIME(),
+        )
+        if not k32.GetProcessTimes(
+            handle,
+            ctypes.byref(created),
+            ctypes.byref(exited),
+            ctypes.byref(kernel),
+            ctypes.byref(user),
+        ):
+            return None
+        ticks = (created.dwHighDateTime << 32) | created.dwLowDateTime
+        return ticks / 10_000_000 - 11_644_473_600
+    finally:
+        k32.CloseHandle(handle)
+
+
+def _process_started_posix(pid: int) -> float | None:
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="ascii")
+        fields = stat[stat.rfind(")") + 2 :].split()
+        start_ticks = int(fields[19])
+        uptime = float(Path("/proc/uptime").read_text(encoding="ascii").split()[0])
+        hz = int(os.sysconf("SC_CLK_TCK"))
+        return time.time() - uptime + start_ticks / hz
+    except (OSError, ValueError, IndexError, AttributeError):
+        return None
+
+
+def process_started(pid: int) -> float | None:
+    """Unix timestamp at which a PID was created, or None when unknown."""
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+        return None
+    return (
+        _process_started_windows(pid)
+        if os.name == "nt"
+        else _process_started_posix(pid)
+    )
+
+
 def _proc_state(pid: int) -> str | None:
     """Linux process state from /proc, or None when the information is unavailable."""
     try:
@@ -362,9 +424,26 @@ def start(
             proc = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, **kwargs)
         except OSError as e:
             raise QdrantCtlError(f"avvio di Qdrant non riuscito: {type(e).__name__}: {e}") from None
+    started = process_started(proc.pid)
+    if started is None:
+        stop_error = None
+        if proc.poll() is None:
+            try:
+                _terminate(proc.pid, force=True)
+                proc.wait(5)
+            except (OSError, subprocess.SubprocessError):
+                stop_error = "e non è stato possibile fermarlo"
+        suffix = f" {stop_error}" if stop_error else ""
+        raise QdrantCtlError(
+            f"Qdrant pid {proc.pid}: istante di avvio non verificabile{suffix}"
+        )
     _write_record(
         qdir,
-        _Record(proc.pid, str(binary.resolve()), datetime.now().astimezone().isoformat(timespec="seconds")),
+        _Record(
+            proc.pid,
+            str(binary.resolve()),
+            datetime.fromtimestamp(started).astimezone().isoformat(timespec="seconds"),
+        ),
     )
     return _wait_ready(qdir, url, proc.pid, timeout, proc, log_path)
 

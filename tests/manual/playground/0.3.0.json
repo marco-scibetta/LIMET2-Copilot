@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "catalog_version": "0009.1",
+  "plugin_version": "0.3.0",
+  "copilot_cli_version": "1.0.129",
+  "generated_at": "2026-12-21T10:58:53+01:00",
+  "manifest_id": "9aa3def064d74c4d85d0c945dda57275",
+  "results": [
+    {
+      "exercise_id": "PG-01",
+      "status": "passed",
+      "started_at": "2026-12-20T22:31:47+01:00",
+      "completed_at": "2026-12-20T22:35:11+01:00",
+      "duration_seconds": 204,
+      "evidence": [
+        "manifest ready generation 1",
+        "projects pg_shop pg_lib",
+        "manifest qdrant http://127.0.0.1:6434 and dashboard 8788",
+        "registry invariant verified by U963; PG-03 real linked/no-linked results prove pg_shop -> pg_lib",
+        "ports 6434 and 8788 unbound after init",
+        "setup doctor 7 ok, 1 warning, 0 errors",
+        "local marketplace install loaded limet2-copilot 0.3.0",
+        "all 12 LIMET skills discovered after YAML frontmatter fix",
+        "plugin and local marketplace absent after cleanup",
+        "2026-12-21 isolated launcher hooks wrote sessionStart and userPromptSubmitted under .limet2-copilot-playground/logs/hooks.log",
+        "2026-12-21 MCP cerebro_search resolved pg_shop and returned docs/resi.md from the playground registry"
+      ],
+      "notes": "Il primo tentativo ha trovato started=clock post-spawn nel qdrant.pid; il fix OS start time è stato applicato e l'init è ripreso dal manifest initializing. L'install test ha trovato e corretto i frontmatter YAML di limet-bug e limet-status; discovery finale completa e cleanup eseguito."
+    },
+    {
+      "exercise_id": "PG-02",
+      "status": "passed",
+      "started_at": "2026-12-20T22:35:30+01:00",
+      "completed_at": "2026-12-20T22:35:33+01:00",
+      "duration_seconds": 3,
+      "evidence": [
+        "pg_shop: 3 file, 3 chunk, 0 skipped",
+        "sources docs/catalogo.md, docs/overview.md, docs/resi.md",
+        "count CRB_pg_shop = 3",
+        "PG-04 incremental re-index: 2 files skipped and 2 chunks reused, 1 new chunk for the changed file"
+      ],
+      "notes": "Re-index force completato con Ollama embeddinggemma."
+    },
+    {
+      "exercise_id": "PG-03",
+      "status": "passed",
+      "started_at": "2026-12-20T22:35:40+01:00",
+      "completed_at": "2026-12-20T22:35:43+01:00",
+      "duration_seconds": 3,
+      "evidence": [
+        "pg_lib: 3 file, 3 chunk",
+        "linked search returned pg_shop and pg_lib results",
+        "--no-linked returned only pg_shop"
+      ],
+      "notes": "La ricerca collegata e il filtro --no-linked hanno prodotto gli insiemi attesi."
+    },
+    {
+      "exercise_id": "PG-04",
+      "status": "passed",
+      "started_at": "2026-12-20T22:36:00+01:00",
+      "completed_at": "2026-12-20T22:37:02+01:00",
+      "duration_seconds": 62,
+      "evidence": [
+        "incremental ingest: 1 new chunk, 2 reused, 1 deleted",
+        "first reset generation 2 and source hash equal to package",
+        "second reset generation 3 and source hash equal to package",
+        "ports 6434 and 8788 closed after both resets"
+      ],
+      "notes": "Il file temporaneo è stato rimosso e il baseline è rimasto identico dopo due reset."
+    },
+    {
+      "exercise_id": "PG-05",
+      "status": "passed",
+      "started_at": "2026-12-20T22:37:10+01:00",
+      "completed_at": "2026-12-20T22:37:30+01:00",
+      "duration_seconds": 20,
+      "evidence": [
+        "infra.qdrant.url read-only=true",
+        "effective value http://127.0.0.1:6434",
+        "PUT redirect to 6433 returned 422",
+        "2026-12-21 guide route and content changed together IT to EN and EN to IT",
+        "2026-12-21 Manual opened from the sidebar in English and Italian with localized TOC and links",
+        "2026-12-21 Playground showed 6/6 English exercises for PG Shop and 3/6 for PG Lib after project route change"
+      ],
+      "notes": "La dashboard ha avviato l'istanza Playground e la settings API ha rifiutato il redirect."
+    },
+    {
+      "exercise_id": "PG-06",
+      "status": "passed",
+      "started_at": "2026-12-20T22:38:10+01:00",
+      "completed_at": "2026-12-20T22:38:20+01:00",
+      "duration_seconds": 10,
+      "evidence": [
+        "CLI: Playground rimosso",
+        "target, lock, remove/reset marker absent",
+        "guard sibling present as persistent empty lock file",
+        "ports 6434 and 8788 unbound",
+        "main .dev-home still present",
+        "2026-12-21 final bilingual acceptance cleanup removed the Playground again; ports 6434/8788 remained unbound",
+        "2026-12-21 final cleanup removed limet2-marketplace and limet2-copilot from Copilot registries"
+      ],
+      "notes": "Remove ha fermato i servizi propri, cancellato tombstone e pulito marker/lock; l'istanza esterna 6333 è invariata."
+    }
+  ],
+  "reset": {
+    "performed": true,
+    "same_as_baseline": true,
+    "consecutive_resets": 2,
+    "evidence": [
+      "resi.md SHA-256 equal to plugins/limet2-copilot/playground/pg-shop/docs/resi.md after reset 1 and 2",
+      "generation advanced 1 -> 2 -> 3",
+      "ports 6434/8788 unbound after each reset",
+      "same_as_baseline covers recreated data/config/registry; generation and last_reset_at are expected lifecycle metadata"
+    ]
+  },
+  "isolation": {
+    "external_collections_unchanged": true,
+    "before": {
+      "CRB_cosmo_bpmn_kit": 758,
+      "CRB_csi_cosmo": 5529,
+      "CRB_helios": 901,
+      "CRB_l2c_test_15d3bed1_d9b813b": 50,
+      "CRB_l2c_test_6f8bc894_1716c2a": 2000,
+      "CRB_l2c_test_85bce840_a05189a": 3,
+      "CRB_l2c_test_bdde5f0b_65d3f4a": 6,
+      "CRB_l2c_test_efb00f3a_reale": 3,
+      "CRB_limet2": 11,
+      "CRB_limet2_copilot": 2460,
+      "CRB_mudeopenbtcet": 1053,
+      "CRB_mudeopensrvet": 1168,
+      "CRB_mudeopensrvetsuap": 522,
+      "project_docs": 2424
+    },
+    "after": {
+      "CRB_cosmo_bpmn_kit": 758,
+      "CRB_csi_cosmo": 5529,
+      "CRB_helios": 901,
+      "CRB_l2c_test_15d3bed1_d9b813b": 50,
+      "CRB_l2c_test_6f8bc894_1716c2a": 2000,
+      "CRB_l2c_test_85bce840_a05189a": 3,
+      "CRB_l2c_test_bdde5f0b_65d3f4a": 6,
+      "CRB_l2c_test_efb00f3a_reale": 3,
+      "CRB_limet2": 11,
+      "CRB_limet2_copilot": 2460,
+      "CRB_mudeopenbtcet": 1053,
+      "CRB_mudeopensrvet": 1168,
+      "CRB_mudeopensrvetsuap": 522,
+      "project_docs": 2424
+    },
+    "evidence": [
+      "GET /collections + POST /collections/{name}/points/count before PG-01",
+      "same calls after PG-06",
+      "all collection names and exact point counts equal"
+    ]
+  }
+}

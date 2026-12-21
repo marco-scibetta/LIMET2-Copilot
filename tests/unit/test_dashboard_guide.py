@@ -23,6 +23,8 @@ def guide(tmp_path):
     (root / "assets" / "docs.css").write_text("body{}", encoding="utf-8")
     (root / "assets" / "docs.js").write_text("1", encoding="utf-8")
     (root / "assets" / "img" / "shot.png").write_bytes(b"\x89PNG")
+    (root / "assets" / "manuale" / "img" / "nested").mkdir(parents=True)
+    (root / "assets" / "manuale" / "img" / "nested" / "manual.svg").write_text("<svg/>", encoding="utf-8")
     (tmp_path / "segreto.html").write_text("SEGRETO", encoding="utf-8")
     (root / "extra.html").write_text("non in elenco", encoding="utf-8")
     (root / "it" / "nascosta.html").write_text("non in elenco", encoding="utf-8")
@@ -81,6 +83,8 @@ def test_u928_indice_di_ricerca_e_asset_con_il_tipo_giusto(client):
     assert client.get("/guide/assets/docs.css").headers["content-type"].startswith("text/css")
     assert client.get("/guide/assets/docs.js").status_code == 200
     assert client.get("/guide/assets/img/shot.png").content == b"\x89PNG"
+    manual = client.get("/guide/assets/manuale/img/nested/manual.svg")
+    assert manual.status_code == 200 and "image/svg+xml" in manual.headers["content-type"]
 
 
 def test_u929_asset_e_immagini_fuori_elenco_danno_404(client, guide):
@@ -89,6 +93,7 @@ def test_u929_asset_e_immagini_fuori_elenco_danno_404(client, guide):
     (guide / "assets" / "img" / ".nascosta.png").write_bytes(b"x")
     for path in ("/guide/assets/altro.txt", "/guide/assets/img/nota.txt", "/guide/assets/img/.nascosta.png", "/guide/assets/img/assente.png"):
         assert client.get(path).status_code == 404, path
+    assert client.get("/guide/assets/manuale/img/../secret.svg").status_code in (400, 404)
 
 
 def test_u930_guida_non_costruita_da_404_chiaro_e_non_500(tmp_path):

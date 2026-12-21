@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from fastapi import FastAPI
 from starlette.responses import FileResponse
@@ -47,6 +47,23 @@ def register(app: FastAPI, folder: Path) -> None:
             raise _missing()
         media = "image/svg+xml" if name.endswith(".svg") else None
         return _send(folder, f"assets/img/{name}", media or "application/octet-stream")
+
+    @app.get("/guide/assets/manuale/img/{path:path}")
+    async def manual_image(path: str):
+        name = PurePosixPath(path)
+        if (
+            not name.parts
+            or ".." in name.parts
+            or any(part.startswith(".") for part in name.parts)
+            or not _IMAGE.match(name.name)
+        ):
+            raise _missing()
+        media = "image/svg+xml" if name.name.endswith(".svg") else None
+        return _send(
+            folder,
+            f"assets/manuale/img/{name.as_posix()}",
+            media or "application/octet-stream",
+        )
 
     @app.get("/guide/{lang}/{name}")
     async def guide_file(lang: str, name: str):

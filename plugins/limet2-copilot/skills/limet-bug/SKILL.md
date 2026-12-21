@@ -1,6 +1,6 @@
 ---
 name: limet-bug
-description: Handle a bug in a LIMET cycle: report, reproduction by a failing test, fix and verification. Use when the user reports a defect.
+description: "Handle a bug in a LIMET cycle: report, reproduction by a failing test, fix and verification. Use when the user reports a defect."
 ---
 
 Fix a bug with a reproduction first. Documents are written in the language configured for the project (R9).

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP database · LIMET2 Manual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="en" data-page="06-db-mcp" data-other="it">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manual</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../it/manuale/06-db-mcp.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manual"><p class="side-title">Manual</p><ul><li><a href="index.html">User Manual</a></li><li><a href="01-concetti.html">Concepts and glossary</a></li><li><a href="02-installazione.html">Installation and setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">LIMET cycle</a></li><li><a href="05-cerebro-graphify.html">CEREBRO and Graphify</a></li><li><a href="06-db-mcp.html" aria-current="page">MCP database</a></li><li><a href="07-hook-guardrail.html">Hooks and guardrails</a></li><li><a href="08-repository-remoti.html">Remote GitHub and GitLab repositories</a></li><li><a href="09-vscode.html">Using Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li><li><a href="11-comandi.html">Command quick reference</a></li><li><a href="scenari.html">Scenarios and coverage</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manual</a> › <span>MCP database</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Tested versions</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">MCP database</h1>
+<h2 id="cap-06-scopo">Purpose</h2>
+<p>The <code>db</code> MCP server runs read-only SQL queries against a project database.
+It answers data questions without turning Copilot into an
+administrative client.</p>
+<h2 id="cap-06-configurazione">Configuration</h2>
+<p>Set per project:</p>
+<ul>
+<li><code>db.enabled</code>;</li>
+<li>PostgreSQL engine, host, and port;</li>
+<li>database and user;</li>
+<li>password as a secret;</li>
+<li><code>sslmode</code>;</li>
+<li>row limit and timeout.</li>
+</ul>
+<p>Non-secret values are managed in Settings; the password is in
+<code>secrets.yaml</code> or a dedicated variable and is returned only as a “set” status.</p>
+<p>The <a href="../impostazioni.html#database">Settings guide</a> is the field reference.</p>
+<h2 id="cap-06-read-only">Read-only session</h2>
+<p>The connection opens a read-only transaction. SQL outside <code>SELECT</code>/<code>WITH</code>,
+unexpected multiple comments, or concatenated statements are rejected before
+execution. The row limit and timeout protect the database and session.</p>
+<p>The doctor tests the connection and <code>SELECT 1</code> without changing the schema.</p>
+<h2 id="cap-06-procedura">Secure procedure</h2>
+<ol>
+<li>Enable DB only for the correct project.</li>
+<li>Set the host, port, database, and user.</li>
+<li>Write the secret from the dashboard.</li>
+<li>Run the connection test.</li>
+<li>Formulate the query with limits and minimal columns.</li>
+<li>For schema or data changes, use the DBA channel, not this tool.</li>
+</ol>
+<h2 id="cap-06-errori">Common errors</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Remedy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DB disabled</td>
+<td><code>db.enabled</code> is false</td>
+<td>enable it only for the correct project</td>
+</tr>
+<tr>
+<td>Missing password</td>
+<td>secret not set</td>
+<td>update the secret in Settings</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>network or expensive query</td>
+<td>reduce columns/rows and check the server</td>
+</tr>
+<tr>
+<td>Write rejected</td>
+<td>the session is read-only</td>
+<td>do not adapt the query; use the DBA process</td>
+</tr>
+<tr>
+<td>Wrong host</td>
+<td>different project or environment</td>
+<td>compare CFG-04 with the active root</td>
+</tr>
+</tbody>
+</table>
+<aside class="box box-danger"><p class="box-title">Danger</p>
+<p>Do not add convenience fields or tables to the database. The MCP tool is for
+observing and documenting, not for bypassing constraints or permissions.</p>
+</aside>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="05-cerebro-graphify.html"><small>Previous</small>CEREBRO and Graphify</a><a class="next" rel="next" href="07-hook-guardrail.html"><small>Next</small>Hooks and guardrails</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#cap-06-scopo">Purpose</a></li><li class="l2"><a href="#cap-06-configurazione">Configuration</a></li><li class="l2"><a href="#cap-06-read-only">Read-only session</a></li><li class="l2"><a href="#cap-06-procedura">Secure procedure</a></li><li class="l2"><a href="#cap-06-errori">Common errors</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repository remoti GitHub e GitLab · LIMET2 Manuale</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="it" data-page="08-repository-remoti" data-other="en">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manuale</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nel manuale" aria-label="Cerca nel manuale" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../en/manuale/08-repository-remoti.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manuale"><p class="side-title">Manuale</p><ul><li><a href="index.html">Manuale d&#x27;uso</a></li><li><a href="01-concetti.html">Concetti e glossario</a></li><li><a href="02-installazione.html">Installazione e setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">Ciclo LIMET</a></li><li><a href="05-cerebro-graphify.html">CEREBRO e Graphify</a></li><li><a href="06-db-mcp.html">Database MCP</a></li><li><a href="07-hook-guardrail.html">Hook e guardrail</a></li><li><a href="08-repository-remoti.html" aria-current="page">Repository remoti GitHub e GitLab</a></li><li><a href="09-vscode.html">Uso da Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Risoluzione dei problemi</a></li><li><a href="11-comandi.html">Riferimento rapido dei comandi</a></li><li><a href="scenari.html">Scenari e copertura</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manuale</a> › <span>Repository remoti GitHub e GitLab</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Versioni collaudate</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Repository remoti GitHub e GitLab</h1>
+<h2 id="cap-08-opt-in">Attivazione opt-in</h2>
+<p>L'integrazione VCS è spenta per ogni progetto. Si abilita solo dopo avere scelto
+provider, repository, branch e permessi minimi. Il token non entra mai nel
+contesto del modello.</p>
+<p>Provider supportati:</p>
+<ul>
+<li>GitHub.com e GitHub Enterprise Server;</li>
+<li>GitLab.com e GitLab self-managed con API v4.</li>
+</ul>
+<p>La <a href="../repository-remoti.html#configurazione">guida Repository remoti</a> descrive
+campi, token e test.</p>
+<h2 id="cap-08-modalita">Modalità</h2>
+<p><strong>Sola lettura</strong> espone VCS-01, VCS-02 e il report locale di VCS-07. La modalità
+lettura/scrittura aggiunge le operazioni VCS-03…VCS-08, ma ogni scrittura usa
+anteprima, conferma e <code>vcs apply --yes</code>.</p>
+<p><code>limet-task</code> e <code>limet-archive</code> non eseguono una chiamata remota solo perché il
+progetto è abilitato: devono arrivare a una proposta esplicita.</p>
+<h2 id="cap-08-operazioni">Operazioni</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Operazione</th>
+<th>S/L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCS-01</td>
+<td>Leggi issue</td>
+<td>L</td>
+</tr>
+<tr>
+<td>VCS-02</td>
+<td>Avvia il ciclo da issue</td>
+<td>L locale, nessuna scrittura remota</td>
+</tr>
+<tr>
+<td>VCS-03</td>
+<td>Crea issue da BUG_REPORT</td>
+<td>S</td>
+</tr>
+<tr>
+<td>VCS-04</td>
+<td>Commenta l'archiviazione</td>
+<td>S</td>
+</tr>
+<tr>
+<td>VCS-05</td>
+<td>Crea PR/MR bozza</td>
+<td>S</td>
+</tr>
+<tr>
+<td>VCS-06</td>
+<td>Aggiorna descrizione PR/MR</td>
+<td>S</td>
+</tr>
+<tr>
+<td>VCS-07</td>
+<td>Revisiona PR/MR; commento opzionale</td>
+<td>L report, S commento</td>
+</tr>
+<tr>
+<td>VCS-08</td>
+<td>Sincronizza TASK_LIST → issue</td>
+<td>S, una direzione</td>
+</tr>
+</tbody>
+</table>
+<p>Push, merge, close issue e merge MR non fanno parte dell'integrazione.</p>
+<h2 id="cap-08-anteprima">Anteprima e applicazione</h2>
+<p>Ogni scrittura salva una preview con impronta, progetto, scadenza, endpoint e
+differenze. L'applicazione è single-use e ricalcola l'impronta; una preview
+modificata o scaduta non viene applicata.</p>
+<h2 id="cap-08-errori">Errori comuni</h2>
+<ul>
+<li><strong>VCS spento:</strong> nessuna richiesta di rete, abilita il progetto se davvero serve.</li>
+<li><strong>Token insufficiente:</strong> usa i permessi minimi indicati dalla dashboard.</li>
+<li><strong>Branch non remoto:</strong> pubblica il branch separatamente; la PR non forza un push.</li>
+<li><strong>PR bozza non disponibile:</strong> su un piano GitHub che la nega, scegli una PR normale con nuova anteprima.</li>
+<li><strong>GHES/GitLab self-managed:</strong> verifica URL API, TLS e CA; non disabilitare la verifica TLS.</li>
+</ul>
+<aside class="box box-warning"><p class="box-title">Attenzione</p>
+<p>Non mettere token in <code>projects.json</code>, log, documenti o comandi copiati. Usa
+segreti e variabili dedicate.</p>
+</aside>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="07-hook-guardrail.html"><small>Precedente</small>Hook e guardrail</a><a class="next" rel="next" href="09-vscode.html"><small>Successivo</small>Uso da Visual Studio Code</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#cap-08-opt-in">Attivazione opt-in</a></li><li class="l2"><a href="#cap-08-modalita">Modalità</a></li><li class="l2"><a href="#cap-08-operazioni">Operazioni</a></li><li class="l2"><a href="#cap-08-anteprima">Anteprima e applicazione</a></li><li class="l2"><a href="#cap-08-errori">Errori comuni</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

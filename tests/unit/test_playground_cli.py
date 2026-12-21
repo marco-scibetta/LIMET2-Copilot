@@ -99,3 +99,30 @@ def test_internal_init_uses_main_home_plugin_and_samples(monkeypatch, tmp_path):
             {"confirm_model_download": True},
         )
     ]
+
+
+def test_internal_remove_is_available_only_with_explicit_job_consent(
+    monkeypatch, tmp_path
+):
+    main = tmp_path / "main"
+    main.mkdir()
+    plugin = tmp_path / "plugin"
+    plugin.mkdir()
+    from limet2 import home as home_mod
+
+    monkeypatch.setattr(home_mod, "resolve", lambda: main)
+    monkeypatch.setattr(home_mod, "PLUGIN_DIR", plugin)
+    monkeypatch.setattr(pg, "default_home", lambda: tmp_path / "playground")
+    calls = []
+    monkeypatch.setattr(
+        pg,
+        "remove_playground",
+        lambda home, main_home=None, confirmed=False: calls.append(
+            (home, main_home, confirmed)
+        )
+        or True,
+    )
+    assert pg.internal_main(["remove"]) == 1
+    assert calls == []
+    assert pg.internal_main(["remove", "--yes"]) == 0
+    assert calls == [(tmp_path / "playground", main, True)]

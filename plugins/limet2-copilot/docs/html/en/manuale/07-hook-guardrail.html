@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hooks and guardrails · LIMET2 Manual</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="en" data-page="07-hook-guardrail" data-other="it">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manual</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off" data-empty="No results">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../it/manuale/07-hook-guardrail.html" title="Language">IT</a>
+  <a class="pill" id="to-dashboard" href="/">Back to the dashboard</a>
+  <button type="button" class="pill" id="print">Print</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manual"><p class="side-title">Manual</p><ul><li><a href="index.html">User Manual</a></li><li><a href="01-concetti.html">Concepts and glossary</a></li><li><a href="02-installazione.html">Installation and setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">LIMET cycle</a></li><li><a href="05-cerebro-graphify.html">CEREBRO and Graphify</a></li><li><a href="06-db-mcp.html">MCP database</a></li><li><a href="07-hook-guardrail.html" aria-current="page">Hooks and guardrails</a></li><li><a href="08-repository-remoti.html">Remote GitHub and GitLab repositories</a></li><li><a href="09-vscode.html">Using Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Troubleshooting</a></li><li><a href="11-comandi.html">Command quick reference</a></li><li><a href="scenari.html">Scenarios and coverage</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manual</a> › <span>Hooks and guardrails</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Tested versions</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Hooks and guardrails</h1>
+<h2 id="cap-07-eventi">Hook events</h2>
+<p>Hooks receive Copilot events and produce context or reminders:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sessionStart</code></td>
+<td>loads the project, cycle, and reminders; probes Qdrant startup</td>
+</tr>
+<tr>
+<td><code>userPromptSubmitted</code></td>
+<td>suggests the intent and recalls the open task</td>
+</tr>
+<tr>
+<td><code>preToolUse</code></td>
+<td>applies guardrails before a command/tool</td>
+</tr>
+<tr>
+<td><code>postToolUse</code></td>
+<td>records changes and updates the change-log queue</td>
+</tr>
+<tr>
+<td><code>preCompact</code></td>
+<td>saves a readable checkpoint after compaction</td>
+</tr>
+</tbody>
+</table>
+<p>Configuration allows reminders, intent, and the change log to be disabled; the
+guardrail remains active.</p>
+<h2 id="cap-07-guardrail">Guardrail</h2>
+<p>The guardrail blocks:</p>
+<ul>
+<li>unauthorized builds or tests;</li>
+<li>commits, pushes, migrations, and deployments without consent;</li>
+<li>destructive deletions or dangerous recursive commands;</li>
+<li>VCS writes without preview/apply;</li>
+<li>escapes from <code>LIMET2_HOME</code> or the project.</li>
+</ul>
+<p>The block is explicit: it identifies the rule and the reason. An internal hook error
+must not become a session error.</p>
+<h2 id="cap-07-changelog">Change log</h2>
+<p>Every edit or create is recorded in the active TASK_LIST with task, path, type,
+what changed, and the linked verification. The hook queues the row if the file is
+temporarily unwritable; the next task applies it.</p>
+<p>The registry remains a traceability function; it does not replace the diff or
+human review.</p>
+<h2 id="cap-07-coesistenza">Coexistence</h2>
+<p>The doctor detects a previous LIMET2 installation or external configurations.
+Hooks must not apply the same effect twice. A project can therefore
+receive a warning without being changed automatically.</p>
+<p>The <a href="../risoluzione-problemi.html#frequenti">Troubleshooting guide</a> contains
+remedies for missing hooks.</p>
+<h2 id="cap-07-verifica">Testing hooks</h2>
+<ol>
+<li>Check the hook log in <code>LIMET2_HOME/logs</code> or in the cache.</li>
+<li>Submit a new prompt and edit a disposable file.</li>
+<li>Confirm that the same action produces only one row.</li>
+<li>Try a prohibited command and verify the reason.</li>
+<li>Compact only in a dedicated test; verify that context returns.</li>
+</ol>
+<aside class="box box-tip"><p class="box-title">Tip</p>
+<p>If the plugin reports that a command is blocked, do not rephrase it to
+bypass the barrier. Request authorization or correct the cause.</p>
+</aside>
+
+    </article>
+    <div class="pager"><a class="prev" rel="prev" href="06-db-mcp.html"><small>Previous</small>MCP database</a><a class="next" rel="next" href="08-repository-remoti.html"><small>Next</small>Remote GitHub and GitLab repositories</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">On this page</p><ul><li class="l2"><a href="#cap-07-eventi">Hook events</a></li><li class="l2"><a href="#cap-07-guardrail">Guardrail</a></li><li class="l2"><a href="#cap-07-changelog">Change log</a></li><li class="l2"><a href="#cap-07-coesistenza">Coexistence</a></li><li class="l2"><a href="#cap-07-verifica">Testing hooks</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

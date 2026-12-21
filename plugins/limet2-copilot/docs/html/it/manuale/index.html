@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuale d&#x27;uso · LIMET2 Manuale</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/docs.css">
+</head>
+<body data-lang="it" data-page="index" data-other="en">
+<header class="top">
+  <a class="brand" href="index.html">LIMET2 <span>Manuale</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cerca nel manuale" aria-label="Cerca nel manuale" autocomplete="off" data-empty="Nessun risultato">
+    <ul id="results" hidden></ul>
+  </div>
+  <a class="pill lang" id="lang-switch" href="../../en/manuale/index.html" title="Lingua">EN</a>
+  <a class="pill" id="to-dashboard" href="/">Torna alla dashboard</a>
+  <button type="button" class="pill" id="print">Stampa</button>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Manuale"><p class="side-title">Manuale</p><ul><li><a href="index.html" aria-current="page">Manuale d&#x27;uso</a></li><li><a href="01-concetti.html">Concetti e glossario</a></li><li><a href="02-installazione.html">Installazione e setup</a></li><li><a href="03-dashboard.html">Dashboard</a></li><li><a href="04-ciclo-limet.html">Ciclo LIMET</a></li><li><a href="05-cerebro-graphify.html">CEREBRO e Graphify</a></li><li><a href="06-db-mcp.html">Database MCP</a></li><li><a href="07-hook-guardrail.html">Hook e guardrail</a></li><li><a href="08-repository-remoti.html">Repository remoti GitHub e GitLab</a></li><li><a href="09-vscode.html">Uso da Visual Studio Code</a></li><li><a href="10-risoluzione-problemi.html">Risoluzione dei problemi</a></li><li><a href="11-comandi.html">Riferimento rapido dei comandi</a></li><li><a href="scenari.html">Scenari e copertura</a></li><li><a href="playground.html">Playground</a></li></ul></nav>
+  <main>
+    <nav class="crumbs" aria-label="breadcrumb"><a href="index.html">Manuale</a> › <span>Manuale d&#x27;uso</span></nav>
+    <article>
+<aside class="box box-note"><p class="box-title">Versioni collaudate</p><p>Plugin 0.3.0 · GitHub Copilot CLI 1.0.129 · 2026-12-20</p></aside>
+<h1 id="top">Manuale d'uso</h1>
+<p>Questo manuale descrive il plugin LIMET2-Copilot nella versione costruita dal
+repository. Per i dettagli visuali delle guide, usa i link interni invece di
+duplicare procedure e tabelle.</p>
+<h2 id="indice-uso">Come usare il manuale</h2>
+<ol>
+<li>Parti da <a href="01-concetti.html#cap-01-glossario">Concetti</a> se non hai mai usato il ciclo LIMET.</li>
+<li>Segui <a href="02-installazione.html#cap-02-installazione">Installazione</a> e verifica con <code>limet-doctor</code>.</li>
+<li>Consulta <a href="03-dashboard.html#cap-03-home">Dashboard</a> per configurazione e job.</li>
+<li>Usa <a href="04-ciclo-limet.html#cap-04-flusso">Ciclo LIMET</a> e <a href="05-cerebro-graphify.html#cap-05-cerebro">CEREBRO/Graphify</a> durante il lavoro.</li>
+<li>Apri <a href="scenari.html#scenari-matrice">Scenari</a> per i casi normali, errore, ripristino e trasversali.</li>
+<li>Usa <a href="playground.html#cap-pg-introduzione">Playground</a> per esercitarti senza toccare l'ambiente principale.</li>
+</ol>
+<h2 id="indice-workflow">Percorso rapido per una modifica</h2>
+<ol>
+<li>Apri <a href="04-ciclo-limet.html#cap-04-flusso"><code>limet-new</code></a> e approva il piano.</li>
+<li>Esegui una sola task con <a href="04-ciclo-limet.html#cap-04-flusso"><code>limet-task</code></a>.</li>
+<li>Chiedi a <a href="04-ciclo-limet.html#cap-04-test"><code>limet-test</code></a> il comando di prova; eseguilo tu e restituisci l'output.</li>
+<li>Richiedi il gate; una task è <code>done</code> solo con <code>VERDICT: pass</code>.</li>
+<li>Chiudi con <a href="04-ciclo-limet.html#cap-04-flusso"><code>limet-archive</code></a> e fai tu re-index e Graphify.</li>
+</ol>
+<p>La <a href="../workflow.html#ciclo">guida Workflow</a> mostra il quadro completo; questo Manuale aggiunge i passaggi, i documenti, gli stop point e gli esiti da registrare.</p>
+<h2 id="indice-capitoli">Capitoli</h2>
+<ul>
+<li><a href="01-concetti.html">Concetti e glossario</a></li>
+<li><a href="02-installazione.html">Installazione e setup</a></li>
+<li><a href="03-dashboard.html">Dashboard</a></li>
+<li><a href="04-ciclo-limet.html">Ciclo LIMET</a></li>
+<li><a href="05-cerebro-graphify.html">CEREBRO e Graphify</a></li>
+<li><a href="06-db-mcp.html">Database MCP</a></li>
+<li><a href="07-hook-guardrail.html">Hook e guardrail</a></li>
+<li><a href="08-repository-remoti.html">Repository remoti</a></li>
+<li><a href="09-vscode.html">Uso da VS Code</a></li>
+<li><a href="10-risoluzione-problemi.html">Risoluzione problemi</a></li>
+<li><a href="11-comandi.html">Riferimento rapido comandi</a></li>
+<li><a href="scenari.html">Catalogo scenari</a></li>
+<li><a href="playground.html">Playground</a></li>
+</ul>
+<h2 id="indice-regole">Regole da ricordare</h2>
+<ul>
+<li>Il re-index è un'operazione dell'utente.</li>
+<li>I comandi persistenti richiedono l'approvazione prevista dalle skill.</li>
+<li>Le collection, il Qdrant e la cartella dati principali non vengono usate dal playground.</li>
+<li>I comandi mostrati dalla dashboard sono da copiare o eseguire nel contesto corretto.</li>
+<li>Le funzioni GitHub/GitLab sono opt-in e spente per default.</li>
+</ul>
+<aside class="box box-warning"><p class="box-title">Attenzione</p>
+<p>Questo manuale non sostituisce le guide contestuali. Quando una pagina contiene
+un link “Guida”, quella destinazione è il riferimento dettagliato per
+impostazioni, installazione o diagnostica.</p>
+</aside>
+
+    </article>
+    <div class="pager"><span></span><a class="next" rel="next" href="01-concetti.html"><small>Successivo</small>Concetti e glossario</a></div>
+  </main>
+  <aside class="page-toc"><p class="side-title">In questa pagina</p><ul><li class="l2"><a href="#indice-uso">Come usare il manuale</a></li><li class="l2"><a href="#indice-workflow">Percorso rapido per una modifica</a></li><li class="l2"><a href="#indice-capitoli">Capitoli</a></li><li class="l2"><a href="#indice-regole">Regole da ricordare</a></li></ul></aside>
+</div>
+<script src="search-index.js"></script>
+<script src="../../assets/docs.js"></script>
+</body>
+</html>

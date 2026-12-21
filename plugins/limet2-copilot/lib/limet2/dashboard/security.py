@@ -15,6 +15,16 @@ from limet2.dashboard.errors import ApiError, error_response
 
 HEADER = "x-limet-token"
 PUBLIC_API = frozenset({"/api/health"})
+CSP = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; "
+    "connect-src 'self'; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "frame-ancestors 'none'"
+)
 
 
 def confined(base: str | Path, relative: str | Path) -> Path:
@@ -55,7 +65,28 @@ class SecurityMiddleware:
                     "Riapri la dashboard con `limet.py dashboard`",
                 )
                 return
-        await self.app(scope, receive, send)
+        async def send_with_csp(message):
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                content_type = next(
+                    (
+                        value.lower()
+                        for name, value in headers
+                        if name.lower() == b"content-type"
+                    ),
+                    b"",
+                )
+                if b"text/html" in content_type:
+                    headers.append(
+                        (
+                            b"content-security-policy",
+                            CSP.encode("ascii"),
+                        )
+                    )
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, receive, send_with_csp)
 
     @staticmethod
     async def _deny(scope: dict, receive: Any, send: Any, status: int, errore: str, causa: str = "", rimedio: str = "") -> None:
